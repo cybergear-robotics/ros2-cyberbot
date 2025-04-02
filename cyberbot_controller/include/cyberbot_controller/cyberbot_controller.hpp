@@ -5,7 +5,7 @@
 #include <rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/float64.hpp>
-#include <geometry_msgs/msg/twist.hpp>
+#include <sensor_msgs/msg/imu.hpp>
 
 namespace cyberbot_controller
 {
@@ -51,11 +51,16 @@ protected:
 
 
   //rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_subscriber_;
+  rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_subscription_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr height_subscriber_;
   double target_height_ = 200.0;
 
   void height_callback(const std_msgs::msg::Float64::SharedPtr msg);
-  void cmd_vel_callback(const geometry_msgs::msg::Twist::SharedPtr msg);
+  //void cmd_vel_callback(const geometry_msgs::msg::Twist::SharedPtr msg);
+  void imu_callback(const sensor_msgs::msg::Imu::SharedPtr msg);
+
+  
+
   std::vector<double> compute_joint_positions_from_height(double height);
 };
 

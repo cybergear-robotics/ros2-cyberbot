@@ -12,6 +12,13 @@ CyberbotController::CyberbotController() : controller_interface::ControllerInter
 controller_interface::CallbackReturn CyberbotController::on_init()
 {
   RCLCPP_INFO(get_node()->get_logger(), "CyberbotController initialized.");
+
+
+  auto node = get_node();
+  imu_subscription_ = node->create_subscription<sensor_msgs::msg::Imu>(
+    "/imu", 10, std::bind(&CyberbotController::imu_callback, this, std::placeholders::_1));
+
+  RCLCPP_INFO(node->get_logger(), "IMU Subscription initialized.");
   return CallbackReturn::SUCCESS;
 }
 
@@ -85,10 +92,21 @@ void CyberbotController::height_callback(const std_msgs::msg::Float64::SharedPtr
   target_height_ = msg->data;
 }
 
-void CyberbotController::cmd_vel_callback(const geometry_msgs::msg::Twist::SharedPtr msg)
+// void CyberbotController::cmd_vel_callback(const geometry_msgs::msg::Twist::SharedPtr msg)
+// {
+//   target_height_ += msg->linear.z;
+// }
+
+
+void CyberbotController::imu_callback(const sensor_msgs::msg::Imu::SharedPtr msg)
 {
-  target_height_ += msg->linear.z;
+  // Verarbeitung der IMU-Daten
+  RCLCPP_INFO(get_node()->get_logger(), "Received IMU data: Orientation x: %f, y: %f, z: %f, w: %f",
+              msg->orientation.x, msg->orientation.y, msg->orientation.z, msg->orientation.w);
+
+  // Hier können weitere Verarbeitungsschritte hinzugefügt werden
 }
+
 
 std::vector<double> CyberbotController::compute_joint_positions_from_height(double h)
 {

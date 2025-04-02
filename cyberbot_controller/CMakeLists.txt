@@ -8,10 +8,12 @@ find_package(controller_interface REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/cyberbot_controller.cpp
 )
+
 
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -24,6 +26,7 @@ ament_target_dependencies(${PROJECT_NAME}
   hardware_interface
   pluginlib
   lifecycle_msgs
+  sensor_msgs
 )
 
 pluginlib_export_plugin_description_file(controller_interface cyberbot_controller_plugin.xml)
