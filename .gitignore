@@ -1,5 +1,8 @@
 install
 log
 build
+*.egg-info/
+.pytest_cache/
 .vscode
 cyberbot_description/keys.sh
+__pycache__

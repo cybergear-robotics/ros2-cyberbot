@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <model name="test_robot">
+    <link name="base">
+      <inertial>
+        <mass>1.76333</mass>
+        <inertia><ixx>0.0141043</ixx><iyy>0.00813179</iyy><izz>0.0181699</izz></inertia>
+      </inertial>
+    </link>
+    <link name="wheel"><inertial><mass>1.00219</mass></inertial></link>
+    <link name="wheel_2"><inertial><mass>1.00219</mass></inertial></link>
+  </model>
+</sdf>
