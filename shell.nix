@@ -21,16 +21,19 @@ let
        controller-interface
        geometry-msgs
         hardware-interface
-       joint-state-publisher
-       lifecycle-msgs
+        joint-state-publisher
+        joy
+        lifecycle-msgs
        pluginlib
        rclcpp
        rcl-interfaces
        rclpy
+       rosbag2
        robot-state-publisher
         rviz2
-       sensor-msgs
-       urdf
+        sensor-msgs
+        teleop-twist-joy
+        urdf
        xacro
 
       # Diagnostics
