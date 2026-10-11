@@ -14,6 +14,7 @@ import yaml
 from .lqr import (
     DEFAULT_Q_DIAGONAL,
     DEFAULT_R_DIAGONAL,
+    DEFAULT_SAMPLE_PERIOD_S,
     LqrModel,
     calculate_discrete_lqr,
     gain_parameters,
@@ -33,9 +34,6 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--mcu-node", default="/mcu", help="MCU ROS node name.")
     parser.add_argument("--apply", action="store_true", help="Atomically write the gains to the MCU.")
     parser.add_argument("--yaml-output", type=Path, help="Write model and result to this YAML file.")
-    parser.add_argument("--sample-period", type=float, default=0.05, help="MCU control period in seconds.")
-    parser.add_argument("--com-height", type=float, default=0.12510979, help="Neutral COM height above axle in meters.")
-    parser.add_argument("--wheel-radius", type=float, default=0.085, help="Wheel radius in meters.")
     parser.add_argument("--rotational-damping", type=float, default=0.05, help="Wheel damping in Nm s/rad.")
     parser.add_argument("--body-servo-time-constant", type=float, default=0.30, help="Body servo time constant in seconds.")
     parser.add_argument("--q", type=float, nargs=6, default=DEFAULT_Q_DIAGONAL, metavar="Q", help="Six Q diagonal values.")
@@ -116,12 +114,10 @@ def main() -> None:
         robot = parse_robot_inertia(sdf_path)
         model = LqrModel(
             robot=robot,
-            com_height_above_axle_m=args.com_height,
-            wheel_radius_m=args.wheel_radius,
             rotational_damping_nm_s_per_rad=args.rotational_damping,
             body_servo_time_constant_s=args.body_servo_time_constant,
         )
-        result = calculate_discrete_lqr(model, args.sample_period, q, r)
+        result = calculate_discrete_lqr(model, DEFAULT_SAMPLE_PERIOD_S, q, r)
     except (OSError, ValueError) as error:
         raise SystemExit(f"LQR calculation failed: {error}") from error
 
@@ -131,7 +127,7 @@ def main() -> None:
         print(f"  {name}: {value:.9g}")
     print("Closed-loop pole magnitudes:", ", ".join(f"{abs(pole):.6f}" for pole in result.poles))
 
-    report = _report(sdf_path, model, result, args.sample_period, q, r)
+    report = _report(sdf_path, model, result, DEFAULT_SAMPLE_PERIOD_S, q, r)
     report["applied"] = False
 
     if args.apply:
