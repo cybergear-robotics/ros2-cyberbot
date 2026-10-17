@@ -20,7 +20,7 @@ def test_profile_round_trip_preserves_all_inputs(tmp_path):
         "balance_pitch_rad": -0.02,
     })
 
-    save_profile(path, expected)
+    path = save_profile(path, expected)
     actual = load_profile(path)
 
     assert actual == expected
@@ -37,6 +37,51 @@ def test_profile_round_trip_preserves_all_inputs(tmp_path):
         "cost.r.torque_mean", "cost.r.torque_differential",
         "cost.r.offset_mean", "cost.r.height_differential",
     }
+
+
+def test_profile_saves_new_versions_without_overwriting(tmp_path, monkeypatch):
+    from datetime import datetime
+    from cyberbot_mcu import tuning
+
+    class Clock:
+        @staticmethod
+        def now():
+            return datetime(2026, 10, 17, 14, 30, 25)
+
+    monkeypatch.setattr(tuning, "datetime", Clock)
+    path = tmp_path / "candidate.yaml"
+    path.write_text("original\n", encoding="ascii")
+    initial = TuningConfig.defaults()
+    updated = initial.with_updates({"cost.q.pitch": 200.0})
+
+    first = save_profile(path, initial)
+    second = save_profile(path, updated)
+
+    assert first.name == "candidate_v001_20261017_143025.yaml"
+    assert second.name == "candidate_v002_20261017_143025.yaml"
+    assert path.read_text(encoding="ascii") == "original\n"
+    assert load_profile(first) == initial
+    assert load_profile(second) == updated
+
+
+def test_tui_saves_using_original_base_and_loads_latest_snapshot(tmp_path):
+    from types import SimpleNamespace
+    from cyberbot_mcu.tui import LqrTui
+
+    base = tmp_path / "candidate.yaml"
+    ui = SimpleNamespace(_profile=base, _save_base=base, _config=TuningConfig.defaults())
+    LqrTui.save_profile(ui)
+    first = ui._profile
+    LqrTui.save_profile(ui)
+
+    assert first.name.startswith("candidate_v001_")
+    assert ui._profile.name.startswith("candidate_v002_")
+    assert ui._save_base == base
+    assert str(ui._profile) in ui._message
+    loaded = []
+    ui.set_values = loaded.append
+    LqrTui.load_profile(ui)
+    assert loaded[0]["cost.q.pitch"] == ui._config.values["cost.q.pitch"]
 
 
 def test_profile_rejects_unknown_parameter(tmp_path):

@@ -1,6 +1,7 @@
 """Configuration and profile helpers for interactive LQR tuning."""
 
 from dataclasses import dataclass, replace
+from datetime import datetime
 from pathlib import Path
 from typing import Mapping
 import math
@@ -168,11 +169,26 @@ def save_profile(
     path: Path,
     config: TuningConfig,
     parameter_names: tuple[str, ...] = TUNABLE_PARAMETER_NAMES,
-) -> None:
-    """Store tunable inputs only; gains and physical constants remain fixed."""
-    with path.open("w", encoding="ascii") as output_file:
+) -> Path:
+    """Store tunable inputs in a new versioned, timestamped profile."""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    version = 1
+    while True:
+        if any(path.parent.glob(f"{path.stem}_v{version:03d}_*{path.suffix}")):
+            version += 1
+            continue
+        destination = path.with_name(
+            f"{path.stem}_v{version:03d}_{timestamp}{path.suffix}"
+        )
+        try:
+            output_file = destination.open("x", encoding="ascii")
+            break
+        except FileExistsError:
+            version += 1
+    with output_file:
         yaml.safe_dump(
             {"parameters": {name: config.values[name] for name in parameter_names}},
             output_file,
             sort_keys=False,
         )
+    return destination

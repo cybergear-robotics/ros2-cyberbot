@@ -46,6 +46,7 @@ class LqrTui(Node):
         self._client = AsyncParameterClient(self, tuner_node)
         self._tuner_node = tuner_node
         self._profile = profile
+        self._save_base = profile
         self._config = TuningConfig.defaults()
         self._message = "Connecting to tuner..."
 
@@ -93,9 +94,9 @@ class LqrTui(Node):
         self._message = f"Loaded {self._profile}."
 
     def save_profile(self) -> None:
-        if not self._profile:
+        if not self._save_base:
             raise RuntimeError("start with --profile PATH to use load/save")
-        save_profile(self._profile, self._config)
+        self._profile = save_profile(self._save_base, self._config)
         self._message = f"Saved {self._profile}."
 
     def run(self, screen) -> None:
@@ -141,7 +142,7 @@ class LqrTui(Node):
                     self.save_profile()
                 elif key == ord("g"):
                     show_gains = not show_gains
-            except RuntimeError as error:
+            except (RuntimeError, OSError) as error:
                 self._message = str(error)
 
     def _edit_value(self, screen, name: str) -> None:
@@ -190,7 +191,8 @@ class LqrTui(Node):
 def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Interactive terminal UI for /lqr_tuner.")
     parser.add_argument("--tuner-node", default="/lqr_tuner", help="LQR tuner ROS node name.")
-    parser.add_argument("--profile", type=Path, help="Profile used by the load/save keys.")
+    parser.add_argument("--profile", type=Path,
+                        help="Profile to load and base path for new versioned snapshots.")
     return parser.parse_args()
 
 

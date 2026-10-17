@@ -79,6 +79,12 @@ numeric input, `g` to display the calculated gains, `l`/`s` to load/save the
 selected profile, and `r` to refresh values from the node. Q and R weights
 change logarithmically with `+`/`-`; physical parameters use a linear step.
 
+Each press of `s` creates a new file next to the `--profile` path, for example
+`default_v001_20261017_143025.yaml`. Versions increment across saves and TUI
+restarts; existing profiles are never overwritten. The status line shows the
+saved path, and `l` then reloads that latest snapshot. Restart with
+`--profile PATH` to load a different saved profile.
+
 Profiles contain inputs only, never stale calculated gains:
 
 ```yaml
