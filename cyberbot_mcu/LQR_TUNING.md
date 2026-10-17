@@ -1,74 +1,94 @@
-# LQR Parameter Reference
+# Coupled LQR Parameter Reference
 
-The controller uses the state vector
+The controller is a neutral-pose, gain-scheduled-ready coupled LQR. It uses
+common and differential coordinates, not independent left and right plants.
 
 ```text
-x = [wheel_position, pitch, wheel_velocity, pitch_rate, body_offset, body_offset_rate]
-u = [wheel_torque, requested_body_offset_rate]
+x = [forward_position, pitch, forward_velocity, pitch_rate,
+     mean_offset, mean_offset_rate, yaw, yaw_rate, roll, roll_rate,
+     differential_height, differential_height_rate]
+u = [torque_mean, torque_differential, offset_mean, height_differential]
 u = -K x
 ```
 
-`wheel_torque` is the torque command for each wheel. `requested_body_offset_rate`
-is integrated to a leg/body position target by the MCU. The signs of the gain
-matrix are calculated automatically; tune model values and weights, not the
-individual twelve `lqr.k.*` parameters.
+The MCU maps the outputs to left/right wheel torques, one shared fore-aft
+offset, and opposite leg heights. `Twist.angular.z` remains a yaw-rate command; without it the
+controller holds its current heading.
 
-## Fixed Model Values
+`configure` publishes all 48 scalar entries of the `4 x 12` matrix in one
+request, together with `balance_pitch_rad` (49 parameters total). The MCU
+accepts a gain set only after it has received every gain. The height contract
+uses the NVS key `lqr_height_v3`, storing the nominal sample period with the
+gains. Old offset/50-ms gain sets and mismatched-period sets are not loaded.
+RUNNING is refused until a new gain set has been accepted.
 
-These values describe the robot or firmware. They are deliberately not exposed
-by `lqr_tuner`, the TUI, or tuning profiles. Change them only when the physical
-robot or the fixed control period changes, then calculate a new gain set.
+## Manual Pitch Reference
 
-| Value | Unit | Effect on the model |
-| --- | --- | --- |
-| `body_mass_kg` | kg | Rigid base mass. More mass needs more wheel force and changes the coupled balance dynamics. |
-| `body_pitch_inertia_kg_m2` | kg m^2 | Resistance to pitching. A larger value makes the body rotate more slowly for the same torque. |
-| `wheel_mass_kg` | kg | Combined mass of both wheel links. A larger value increases translational inertia. |
-| `com_height_above_axle_m` | m | Distance from axle to body center of mass. A higher COM increases gravity's overturning effect and makes balancing less forgiving. |
-| `wheel_radius_m` | m | Effective rolling radius. It converts wheel torque to ground force and rotational damping to linear damping. Use the measured loaded radius. |
-| `gravity_mps2` | m/s^2 | Gravity in the model. This is normally the fixed local value `9.81`. |
-| `sample_period_s` | s | Discrete LQR period. It is fixed at `0.05 s`; a different actual controller period requires a new discrete design. |
+`balance_pitch_rad` defaults to zero, permits either sign within +/-5 degrees,
+and is persisted separately on the MCU. The shared LQR pitch error is
+`measured_pitch - balance_pitch_rad`; safety checks and wheel-housing odometry
+still use measured pitch. Manual MCU updates are accepted in IDLE or RUNNING.
+The new reference applies directly on the next control snapshot, without a
+ramp; large steps can cause abrupt outputs.
 
-The masses and pitch inertia come from the SDF `base`, `wheel`, and `wheel_2`
-links. Moving legs and linkages are not included in this planar approximation.
+The tuner/TUI exposes this value and stores it in profiles. Without simulation
+auto-apply, tuner edits do not change hardware. Use the same profile with
+`configure --profile ... --apply --yaml-output ...` in IDLE after preflight.
+Changing trim does not change K; it is a manual reference, not automatic gain
+or equilibrium adaptation.
 
-## Runtime Tuning Parameters
+## Manual Live Updates
 
-Only the following ten values are published by `/lqr_tuner` and adjustable in
-`lqr_tui`.
+The MCU accepts complete gain sets and manual pitch changes during RUNNING.
+A bundled gain/trim update activates coherently; each control cycle reads one
+snapshot. Invalid/incomplete batches activate nothing and accepted public
+values are restored. Controller and odometry state are not reset.
 
-| Parameter | Unit | Increasing the value generally does this |
-| --- | --- | --- |
-| `model.rotational_damping_nm_s_per_rad` | Nm s/rad | Models more passive wheel loss. The calculated controller generally relies less on active velocity damping. If set too high, the real robot can be underdamped. |
-| `model.body_servo_time_constant_s` | s | Models a slower body-shift actuator. The body-offset control becomes more conservative; values that are too small assume unrealistically fast legs. |
-| `cost.q.wheel_position` | 1/m^2 | Penalizes travel from the odometry origin more strongly. This improves return-to-origin behavior but can oppose intentional motion. |
-| `cost.q.wheel_pitch` | 1/rad^2 | Prioritizes upright pitch. Higher values normally make balance tighter and increase wheel-torque demand. |
-| `cost.q.wheel_velocity` | 1/(m/s)^2 | Penalizes rolling speed. It adds translational damping and reduces coasting. |
-| `cost.q.wheel_pitch_rate` | 1/(rad/s)^2 | Penalizes angular rate. It damps pitch oscillation, but excessive weighting can react to gyro noise. |
-| `cost.q.body_offset` | 1/m^2 | Keeps the leg/body shift near neutral. Higher values return the body to center more strongly. |
-| `cost.q.body_offset_rate` | 1/(m/s)^2 | Penalizes measured body-shift speed. It smooths leg motion. |
-| `cost.r.wheel_torque` | cost/(Nm)^2 | Makes wheel torque expensive. Higher values reduce torque, giving a slower and less aggressive balance response. |
-| `cost.r.body_offset_rate` | cost/(m/s)^2 | Makes commanded body-shift rate expensive. Higher values reduce and slow body shifting. |
+Flash persistence is deferred until IDLE and retried on failure. Rebooting
+before persistence can restore the previous saved values. Gain and trim NVS
+entries are separate, not power-loss-atomic as a pair. The sample period
+remains read-only. Tuner edits still require an explicit transfer to affect
+hardware; automatic closed-loop hardware gain tuning is not enabled.
 
-`Q` weights state errors; `R` weights actuator effort. Multiplying every Q and
-R value by the same positive factor leaves the LQR trade-off essentially
-unchanged. Tune their ratios instead.
+Manual live tests require a secured robot, an explicitly approved candidate,
+recorded telemetry, and immediate abort capability. Firmware acceptance alone
+does not prove a safe transition between arbitrary gain sets.
 
-## Practical Tuning Order
+## Model Inputs
 
-1. Keep all fixed model values fixed during a tuning session. Verify the 50 ms
-   control period and the physical neutral pose before beginning.
-2. Identify the body servo lag and effective wheel damping from measurements.
-   These are model parameters, not preference settings.
-3. Set `cost.q.wheel_pitch` and `cost.r.wheel_torque` for the basic balance
-   versus wheel-torque trade-off.
-4. Increase `cost.q.wheel_pitch_rate` or `cost.q.wheel_velocity` only enough
-   to remove observed oscillation.
-5. Tune the body-offset Q/R values after wheel balance is stable.
-6. Change one ratio at a time and retain the YAML profile and matching logged
-   telemetry for every candidate.
+The model reads base mass plus pitch, roll, and yaw inertia from `base`; it
+reads each wheel separately and includes the four moving links of each
+linkage. The linkage masses are a neutral-pose approximation. Recalculate
+gains after changing the neutral height, linkage geometry, wheel geometry, or
+control period.
 
-The MCU limits requested body-offset rate to `0.08 m/s` and body offset to
-`+-0.03 m`. The linear LQR model does not include these saturations. A candidate
-that is stable near the neutral pose can therefore behave differently after a
-limit is reached.
+Roll is a supported, compliant mode, not a lateral inverted pendulum.
+Positive differential height raises the right body attachment (positive y):
+`roll_reference ~= 2 * differential_height / wheel_track`. The net roll support
+stiffness/damping are configurable approximations requiring identification;
+defaults `8 Nm/rad` and `0.8 Nm s/rad` are not hardware-validated measurements.
+
+The fixed values are COM height, wheel radius, wheel track, gravity, and the
+nominal control period. Runtime tuning exposes damping, servo lag, support stiffness,
+manual pitch reference, all twelve Q weights, and all four R weights.
+The locomotion task remains IMU-notification-driven: it runs immediately when
+a complete sample is published, not on a separate timer. The solver default
+is `1/225 s` (about 4.444 ms), matching the nominal DMP output rate. Measured
+intervals remain in use for integration; scheduling jitter/coalesced samples
+are visible in diagnostics and are not a guarantee of exact periodic timing.
+
+The MCU exposes its configured period as read-only `lqr.sample_period_s`.
+Configure and simulation auto-apply verify it before writing gains. For a
+different DMP divider, set `--sample-period-s` identically at configure/tuner
+startup. The tuner publishes `solver.sample_period_s` read-only and the TUI
+reads it for gain previews. No online gain adaptation is performed.
+
+## Safety Limits
+
+The MCU limits each wheel to `4 Nm`, each linkage offset to `+-0.03 m`, and
+the common fore-aft offset rate to `0.08 m/s`. Differential height is limited
+to `+-0.01 m` (each leg relative to neutral), its rate to `0.02 m/s`, and the
+mean height remains neutral. It enters `IDLE` on pitch above
+`0.70 rad`, roll above `0.45 rad`, invalid linkage kinematics, or sustained
+wheel overspeed. The LQR design does not model saturation, so validate every
+candidate in simulation before a secured, explicitly approved hardware run.

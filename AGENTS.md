@@ -23,13 +23,26 @@
   ros2 run cyberbot_mcu configure --apply --yaml-output lqr.yaml
   ```
 
-- `configure` reads the base mass and pitch inertia plus both wheel masses
-  from `cyberbot_description/sdf/robot.sdf`. It deliberately excludes moving
-  leg and linkage masses.
-- The MCU exposes twelve `lqr.k.*` double parameters. The configurator sends
+- `configure` reads base mass plus pitch, roll, and yaw inertia; both wheel
+  masses; and both linkage masses from `cyberbot_description/sdf/robot.sdf`.
+- The MCU exposes forty-eight `lqr.k.*` double parameters for a coupled
+  four-by-twelve gain matrix. The configurator sends
   them in one `SetParameters` request because micro-ROS does not implement
   `SetParametersAtomically`. Firmware accepts and activates gains only after
   receiving the complete set.
+- The fourth LQR output controls differential leg height, not differential
+  fore-aft offset. Gains use NVS key `lqr_height_v3`, including their nominal
+  sample period. Old offset-based/50-ms gains are not reused. `/running` fails
+  without an accepted set.
+- `balance_pitch_rad` is a separate double parameter (default zero, +/-5
+  degrees). It changes the LQR reference, not IMU calibration or attitude
+  safety checks. Changes require `IDLE`. The configurator sends it with the
+  48 gains (49 parameters total); tuner edits alone do not change hardware.
+- Locomotion remains IMU-notification-driven. The default solver period is
+  `1/225 s`, matching nominal DMP output. The MCU exposes read-only
+  `lqr.sample_period_s`; configure and simulation auto-apply check it before
+  sending gains. For another DMP rate, set matching `--sample-period-s` at
+  configure/tuner startup. Real execution intervals remain measured.
 - Always store a YAML report for a gain set that is applied to hardware.
 
 ### Robot State Services

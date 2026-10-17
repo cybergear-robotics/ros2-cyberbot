@@ -1,16 +1,8 @@
-"""Build and solve the discrete LQR model used by the MCU.
+"""Build and solve the coupled discrete LQR model used by the MCU.
 
-The controller state is ``x = [wheel_position, pitch, wheel_velocity,
-pitch_rate, body_offset, body_offset_rate]``. Its inputs are the torque for
-each wheel and the commanded body-offset rate. The first input is applied to
-two wheels, while the second input is represented as a first-order body-servo
-lag so that it matches the MCU's leg-position control path.
-
-The linearized equations are formed in :func:`continuous_state_space` and
-then discretized at the MCU control period in :func:`calculate_discrete_lqr`.
-The resulting two rows of K implement ``u = -Kx``, exactly as evaluated in
-the MCU. Gain order is explicit in ``GAIN_NAMES`` because the MCU parameter
-server accepts twelve scalar parameters rather than a matrix.
+The model uses common and differential coordinates for the two wheels and
+linkages.  This keeps pitch/forward balance coupled to yaw and roll instead of
+running two incompatible copies of a planar controller.
 """
 
 from dataclasses import dataclass
@@ -23,48 +15,52 @@ from scipy.linalg import eigvals, solve_discrete_are
 from scipy.signal import cont2discrete
 
 
-GAIN_NAMES = (
-    "lqr.k.wheel_position",
-    "lqr.k.wheel_pitch",
-    "lqr.k.wheel_velocity",
-    "lqr.k.wheel_pitch_rate",
-    "lqr.k.wheel_body_offset",
-    "lqr.k.wheel_body_offset_rate",
-    "lqr.k.body_position",
-    "lqr.k.body_pitch",
-    "lqr.k.body_velocity",
-    "lqr.k.body_pitch_rate",
-    "lqr.k.body_offset",
-    "lqr.k.body_offset_rate",
+STATE_NAMES = (
+    "forward_position", "pitch", "forward_velocity", "pitch_rate",
+    "mean_offset", "mean_offset_rate", "yaw", "yaw_rate", "roll",
+    "roll_rate", "differential_height", "differential_height_rate",
+)
+INPUT_NAMES = ("torque_mean", "torque_differential", "offset_mean", "height_differential")
+GAIN_NAMES = tuple(
+    f"lqr.k.{input_name}.{state_name}"
+    for input_name in INPUT_NAMES
+    for state_name in STATE_NAMES
 )
 
-DEFAULT_Q_DIAGONAL = (10.0, 150.0, 10.0, 20.0, 20.0, 5.0)
-DEFAULT_R_DIAGONAL = (10.0, 100.0)
-DEFAULT_SAMPLE_PERIOD_S = 0.05
+DEFAULT_Q_DIAGONAL = (10.0, 150.0, 10.0, 20.0, 20.0, 5.0, 8.0, 3.0, 180.0, 25.0, 30.0, 8.0)
+DEFAULT_R_DIAGONAL = (10.0, 10.0, 100.0, 100.0)
+# The MCU runs on each complete IMU sample, nominally 225 Hz (DMP divider 0).
+DEFAULT_SAMPLE_PERIOD_S = 1.0 / 225.0
+BALANCE_PITCH_LIMIT_RAD = math.radians(5.0)
 
 
 @dataclass(frozen=True)
 class RobotInertia:
-    """Physical values extracted from the robot SDF."""
+    """Mass and inertia values extracted from the robot SDF."""
 
     body_mass_kg: float
     body_pitch_inertia_kg_m2: float
-    wheel_mass_kg: float
+    body_roll_inertia_kg_m2: float
+    body_yaw_inertia_kg_m2: float
+    left_wheel_mass_kg: float
+    right_wheel_mass_kg: float
+    left_linkage_mass_kg: float
+    right_linkage_mass_kg: float
 
 
 @dataclass(frozen=True)
 class LqrModel:
-    """Physical and actuator values not fully represented by the SDF.
+    """Physical values for a neutral-pose, coupled robot linearization."""
 
-    ``RobotInertia`` comes from the CAD-exported SDF. COM height, wheel
-    radius, damping, and servo lag are runtime or firmware properties and
-    stay configurable until their authoritative sources are in the robot SDF.
-    """
     robot: RobotInertia
     com_height_above_axle_m: float = 0.12510979
     wheel_radius_m: float = 0.085
+    wheel_track_m: float = 0.40
     rotational_damping_nm_s_per_rad: float = 0.05
+    yaw_damping_nm_s_per_rad: float = 0.08
     body_servo_time_constant_s: float = 0.30
+    roll_support_stiffness_nm_per_rad: float = 8.0
+    roll_support_damping_nm_s_per_rad: float = 0.8
     gravity_mps2: float = 9.81
 
 
@@ -99,125 +95,116 @@ def _link_inertial(root: ET.Element, link_name: str) -> ET.Element:
     return inertial
 
 
-def parse_robot_inertia(sdf_path: Path) -> RobotInertia:
-    """Read the model quantities used by the planar balance approximation.
+def _link_mass(root: ET.Element, link_name: str) -> float:
+    return _required_float(_link_inertial(root, link_name), "mass", link_name)
 
-    The body is the rigid ``base`` link only. Moving legs and linkages are
-    deliberately excluded because including them needs a pose-dependent
-    inertia model. The two wheel links are summed because the plant models
-    their shared translation and commands equal torque to both.
+
+def parse_robot_inertia(sdf_path: Path) -> RobotInertia:
+    """Read base, wheel, and moving linkage masses from the robot SDF.
+
+    Linkage mass is evaluated at the neutral pose by the reduced model.  The
+    gains must be recalculated for a changed neutral height.
     """
     root = ET.parse(sdf_path).getroot()
     base_inertial = _link_inertial(root, "base")
     inertia = base_inertial.find("inertia")
     if inertia is None:
         raise ValueError("link 'base' has no inertia element")
-
-    # The MCU derives pitch rate from the IMU y gyro component, so Iyy is the
-    # matching body inertia. The SDF inertia is expressed about the base COM.
-    body_pitch_inertia = _required_float(inertia, "iyy", "base inertia")
-    body_mass = _required_float(base_inertial, "mass", "base")
-    wheel_mass = sum(
-        _required_float(_link_inertial(root, name), "mass", name)
-        for name in ("wheel", "wheel_2")
+    left_linkage_mass = sum(_link_mass(root, name) for name in (
+        "leg_top_other", "leg_bottom_other", "leg_top_motor", "linkage",
+    ))
+    right_linkage_mass = sum(_link_mass(root, name) for name in (
+        "leg_top_other_2", "leg_bottom_other_2", "leg_top_motor_2", "linkage_2",
+    ))
+    return RobotInertia(
+        body_mass_kg=_required_float(base_inertial, "mass", "base"),
+        body_pitch_inertia_kg_m2=_required_float(inertia, "iyy", "base inertia"),
+        body_roll_inertia_kg_m2=_required_float(inertia, "ixx", "base inertia"),
+        body_yaw_inertia_kg_m2=_required_float(inertia, "izz", "base inertia"),
+        left_wheel_mass_kg=_link_mass(root, "wheel"),
+        right_wheel_mass_kg=_link_mass(root, "wheel_2"),
+        left_linkage_mass_kg=left_linkage_mass,
+        right_linkage_mass_kg=right_linkage_mass,
     )
-    return RobotInertia(body_mass, body_pitch_inertia, wheel_mass)
 
 
 def _validate_model(model: LqrModel) -> None:
-    values = (
-        model.robot.body_mass_kg,
-        model.robot.body_pitch_inertia_kg_m2,
-        model.robot.wheel_mass_kg,
-        model.com_height_above_axle_m,
-        model.wheel_radius_m,
-        model.rotational_damping_nm_s_per_rad,
-        model.body_servo_time_constant_s,
-        model.gravity_mps2,
-    )
+    values = (*model.robot.__dict__.values(), model.com_height_above_axle_m,
+              model.wheel_radius_m, model.wheel_track_m,
+              model.rotational_damping_nm_s_per_rad, model.yaw_damping_nm_s_per_rad,
+              model.body_servo_time_constant_s, model.gravity_mps2,
+              model.roll_support_stiffness_nm_per_rad,
+              model.roll_support_damping_nm_s_per_rad)
     if not all(math.isfinite(value) and value > 0.0 for value in values):
         raise ValueError("all model values must be finite and positive")
 
 
 def continuous_state_space(model: LqrModel) -> tuple[np.ndarray, np.ndarray]:
-    """Build the continuous plant ``xdot = A x + B u`` used for LQR.
+    """Build the neutral-pose coupled plant ``xdot = A x + B u``.
 
-    The first four states are the wheeled-inverted-pendulum model. ``I_axle``
-    moves the SDF COM inertia to the wheel axle via the parallel axis theorem.
-    Rotational wheel damping is converted to linear damping at the tire
-    contact point. The last two states model the body servo response.
+    Mean torque controls the sagittal inverted pendulum. Differential torque
+    controls yaw. Differential leg HEIGHT controls roll: positive height
+    difference raises the right body attachment (positive body-y). The
+    supported body rolls toward ``2 * differential_height / wheel_track``.
+    Net support stiffness/damping approximate compliance at the neutral pose;
+    they must be identified, not mistaken for CAD-derived dynamics.
     """
     _validate_model(model)
-    body_mass = model.robot.body_mass_kg
-    wheel_mass = model.robot.wheel_mass_kg
-    com_height = model.com_height_above_axle_m
-    inertia_axle = model.robot.body_pitch_inertia_kg_m2 + body_mass * com_height**2
-    damping = model.rotational_damping_nm_s_per_rad / model.wheel_radius_m**2
-    denominator = (
-        wheel_mass * body_mass * com_height**2
-        + inertia_axle * (wheel_mass + body_mass)
-    )
+    robot = model.robot
+    linkage_mass = robot.left_linkage_mass_kg + robot.right_linkage_mass_kg
+    body_mass = robot.body_mass_kg + linkage_mass
+    wheel_mass = robot.left_wheel_mass_kg + robot.right_wheel_mass_kg
+    height = model.com_height_above_axle_m
+    pitch_inertia = robot.body_pitch_inertia_kg_m2 + body_mass * height ** 2
+    damping = model.rotational_damping_nm_s_per_rad / model.wheel_radius_m ** 2
+    denominator = wheel_mass * body_mass * height ** 2 + pitch_inertia * (wheel_mass + body_mass)
 
-    a21 = body_mass**2 * model.gravity_mps2 * com_height**2 / denominator
-    a31 = body_mass * model.gravity_mps2 * com_height * (wheel_mass + body_mass) / denominator
-    a22 = -damping * (body_mass * com_height**2 + inertia_axle) / denominator
-    a32 = -body_mass * com_height * damping / denominator
-    b_wheel_position = (body_mass * com_height**2 + inertia_axle) / denominator
-    b_wheel_pitch = body_mass * com_height / denominator
-    b_body_pitch = -body_mass * model.gravity_mps2 / inertia_axle
+    a = np.zeros((len(STATE_NAMES), len(STATE_NAMES)))
+    b = np.zeros((len(STATE_NAMES), len(INPUT_NAMES)))
+    a[0, 2] = 1.0
+    a[1, 3] = 1.0
+    a[2, 1] = body_mass ** 2 * model.gravity_mps2 * height ** 2 / denominator
+    a[2, 2] = -damping * (body_mass * height ** 2 + pitch_inertia) / denominator
+    a[3, 1] = body_mass * model.gravity_mps2 * height * (wheel_mass + body_mass) / denominator
+    a[3, 2] = -body_mass * height * damping / denominator
+    a[3, 4] = -body_mass * model.gravity_mps2 / pitch_inertia
+    b[2, 0] = (body_mass * height ** 2 + pitch_inertia) * 2.0 / (denominator * model.wheel_radius_m)
+    b[3, 0] = body_mass * height * 2.0 / (denominator * model.wheel_radius_m)
 
-    # Rows 0/1 integrate wheel position and pitch. Rows 2/3 contain their
-    # coupled acceleration dynamics. Rows 4/5 are the body-servo model.
-    a = np.array([
-        [0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0, 0.0, 0.0],
-        [0.0, a21, a22, 0.0, 0.0, 0.0],
-        [0.0, a31, a32, 0.0, b_body_pitch, 0.0],
-        [0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
-        [0.0, 0.0, 0.0, 0.0, 0.0, -1.0 / model.body_servo_time_constant_s],
-    ])
-    # Torque is per wheel; both equal wheel torques produce 2*tau/r force.
-    # The second input is the requested body-offset rate.
-    b = np.array([
-        [0.0, 0.0],
-        [0.0, 0.0],
-        [b_wheel_position * 2.0 / model.wheel_radius_m, 0.0],
-        [b_wheel_pitch * 2.0 / model.wheel_radius_m, 0.0],
-        [0.0, 0.0],
-        [0.0, 1.0 / model.body_servo_time_constant_s],
-    ])
+    a[4, 5] = 1.0
+    a[5, 5] = -1.0 / model.body_servo_time_constant_s
+    b[5, 2] = 1.0 / model.body_servo_time_constant_s
+
+    a[6, 7] = 1.0
+    yaw_inertia = robot.body_yaw_inertia_kg_m2 + body_mass * (model.wheel_track_m * 0.5) ** 2
+    a[7, 7] = -model.yaw_damping_nm_s_per_rad / yaw_inertia
+    b[7, 1] = model.wheel_track_m / (model.wheel_radius_m * yaw_inertia)
+
+    a[8, 9] = 1.0
+    roll_inertia = robot.body_roll_inertia_kg_m2 + body_mass * height ** 2
+    a[9, 8] = -model.roll_support_stiffness_nm_per_rad / roll_inertia
+    a[9, 9] = -model.roll_support_damping_nm_s_per_rad / roll_inertia
+    a[9, 10] = 2.0 * model.roll_support_stiffness_nm_per_rad / (model.wheel_track_m * roll_inertia)
+    a[10, 11] = 1.0
+    a[11, 11] = -1.0 / model.body_servo_time_constant_s
+    b[11, 3] = 1.0 / model.body_servo_time_constant_s
     return a, b
 
 
-def calculate_discrete_lqr(
-    model: LqrModel,
-    sample_period_s: float,
-    q_diagonal: tuple[float, ...] = DEFAULT_Q_DIAGONAL,
-    r_diagonal: tuple[float, ...] = DEFAULT_R_DIAGONAL,
-) -> LqrResult:
-    """Discretize the plant and solve the infinite-horizon discrete LQR.
-
-    ``cont2discrete`` produces zero-order-hold matrices for the MCU period.
-    The discrete Riccati equation is required because the MCU applies gains
-    once per control cycle. Closed-loop poles are checked against the unit
-    circle before gains can be sent to the MCU.
-    """
+def calculate_discrete_lqr(model: LqrModel, sample_period_s: float,
+                           q_diagonal: tuple[float, ...] = DEFAULT_Q_DIAGONAL,
+                           r_diagonal: tuple[float, ...] = DEFAULT_R_DIAGONAL) -> LqrResult:
+    """Discretize the coupled plant and solve the infinite-horizon DARE."""
     if not math.isfinite(sample_period_s) or sample_period_s <= 0.0:
         raise ValueError("sample period must be finite and positive")
-    if len(q_diagonal) != 6 or len(r_diagonal) != 2:
-        raise ValueError("Q needs six and R needs two positive diagonal values")
+    if len(q_diagonal) != len(STATE_NAMES) or len(r_diagonal) != len(INPUT_NAMES):
+        raise ValueError(f"Q needs {len(STATE_NAMES)} and R needs {len(INPUT_NAMES)} positive diagonal values")
     if not all(math.isfinite(value) and value > 0.0 for value in (*q_diagonal, *r_diagonal)):
         raise ValueError("Q and R values must be finite and positive")
-
     a, b = continuous_state_space(model)
-    ad, bd, _, _, _ = cont2discrete(
-        (a, b, np.eye(a.shape[0]), np.zeros((a.shape[0], b.shape[1]))), sample_period_s
-    )
-    q = np.diag(q_diagonal)
-    r = np.diag(r_diagonal)
-    # P solves the DARE. This form returns K for the convention u = -Kx.
-    p = solve_discrete_are(ad, bd, q, r)
-    gains = np.linalg.solve(bd.T @ p @ bd + r, bd.T @ p @ ad)
+    ad, bd, _, _, _ = cont2discrete((a, b, np.eye(a.shape[0]), np.zeros((a.shape[0], b.shape[1]))), sample_period_s)
+    p = solve_discrete_are(ad, bd, np.diag(q_diagonal), np.diag(r_diagonal))
+    gains = np.linalg.solve(bd.T @ p @ bd + np.diag(r_diagonal), bd.T @ p @ ad)
     poles = eigvals(ad - bd @ gains)
     if not np.all(np.isfinite(gains)) or not np.all(np.isfinite(poles)):
         raise ValueError("LQR calculation produced non-finite values")
@@ -227,12 +214,25 @@ def calculate_discrete_lqr(
 
 
 def gain_parameters(result: LqrResult) -> dict[str, float]:
-    """Flatten K row-major into the MCU's fixed twelve-parameter contract.
+    """Flatten the coupled gain matrix into the MCU parameter contract."""
+    expected_shape = (len(INPUT_NAMES), len(STATE_NAMES))
+    if result.gains.shape != expected_shape:
+        raise ValueError(f"expected a {expected_shape[0]}-by-{expected_shape[1]} LQR gain matrix")
+    return {name: float(value) for name, value in zip(GAIN_NAMES, result.gains.reshape(-1), strict=True)}
 
-    The first row controls wheel torque, the second body-offset rate; each
-    row follows the state order documented in this module.
-    """
-    if result.gains.shape != (2, 6):
-        raise ValueError("expected a two-by-six LQR gain matrix")
-    values = result.gains.reshape(-1)
-    return {name: float(value) for name, value in zip(GAIN_NAMES, values, strict=True)}
+
+def controller_parameters(result: LqrResult, balance_pitch_rad: float) -> dict[str, float]:
+    """Send a complete gain set plus the bounded manual balance reference."""
+    if not math.isfinite(balance_pitch_rad) or abs(balance_pitch_rad) > BALANCE_PITCH_LIMIT_RAD:
+        raise ValueError("balance_pitch_rad must be finite and within +/-5 degrees")
+    return {**gain_parameters(result), "balance_pitch_rad": float(balance_pitch_rad)}
+
+
+def validate_mcu_sample_period(mcu_period_s: float, solver_period_s: float) -> None:
+    """Reject a gain transfer if the firmware's nominal IMU period differs."""
+    if (not math.isfinite(mcu_period_s) or mcu_period_s <= 0.0
+            or not math.isfinite(solver_period_s) or solver_period_s <= 0.0
+            or not math.isclose(mcu_period_s, solver_period_s, rel_tol=0.0, abs_tol=1e-9)):
+        raise ValueError(
+            f"MCU sample period {mcu_period_s!r} s does not match solver period {solver_period_s!r} s"
+        )

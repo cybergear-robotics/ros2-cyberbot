@@ -3,6 +3,7 @@
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Mapping
+import math
 
 import yaml
 
@@ -10,9 +11,12 @@ from .lqr import (
     DEFAULT_Q_DIAGONAL,
     DEFAULT_R_DIAGONAL,
     DEFAULT_SAMPLE_PERIOD_S,
+    BALANCE_PITCH_LIMIT_RAD,
+    INPUT_NAMES,
     LqrModel,
     LqrResult,
     RobotInertia,
+    STATE_NAMES,
     calculate_discrete_lqr,
 )
 
@@ -20,41 +24,47 @@ from .lqr import (
 PARAMETER_DEFAULTS = {
     "model.body_mass_kg": 1.76333,
     "model.body_pitch_inertia_kg_m2": 0.00813179,
-    "model.wheel_mass_kg": 2.00438,
+    "model.body_roll_inertia_kg_m2": 0.0141043,
+    "model.body_yaw_inertia_kg_m2": 0.0181699,
+    "model.left_wheel_mass_kg": 1.00219,
+    "model.right_wheel_mass_kg": 1.00219,
+    "model.left_linkage_mass_kg": 0.722,
+    "model.right_linkage_mass_kg": 0.722,
     "model.com_height_above_axle_m": 0.12510979,
     "model.wheel_radius_m": 0.085,
+    "model.wheel_track_m": 0.40,
     "model.rotational_damping_nm_s_per_rad": 0.05,
     "model.body_servo_time_constant_s": 0.30,
+    "model.roll_support_stiffness_nm_per_rad": 8.0,
+    "model.roll_support_damping_nm_s_per_rad": 0.8,
+    "balance_pitch_rad": 0.0,
     "model.gravity_mps2": 9.81,
     "solver.sample_period_s": DEFAULT_SAMPLE_PERIOD_S,
-    "cost.q.wheel_position": DEFAULT_Q_DIAGONAL[0],
-    "cost.q.wheel_pitch": DEFAULT_Q_DIAGONAL[1],
-    "cost.q.wheel_velocity": DEFAULT_Q_DIAGONAL[2],
-    "cost.q.wheel_pitch_rate": DEFAULT_Q_DIAGONAL[3],
-    "cost.q.body_offset": DEFAULT_Q_DIAGONAL[4],
-    "cost.q.body_offset_rate": DEFAULT_Q_DIAGONAL[5],
-    "cost.r.wheel_torque": DEFAULT_R_DIAGONAL[0],
-    "cost.r.body_offset_rate": DEFAULT_R_DIAGONAL[1],
+    **{f"cost.q.{name}": value for name, value in zip(STATE_NAMES, DEFAULT_Q_DIAGONAL)},
+    **{f"cost.r.{name}": value for name, value in zip(INPUT_NAMES, DEFAULT_R_DIAGONAL)},
 }
 
 PARAMETER_DESCRIPTIONS = {
     "model.body_mass_kg": "Rigid base mass used by the planar model in kg.",
     "model.body_pitch_inertia_kg_m2": "Base pitch inertia about its center of mass in kg m^2.",
-    "model.wheel_mass_kg": "Combined mass of both wheel links in kg.",
+    "model.body_roll_inertia_kg_m2": "Base roll inertia in kg m^2.",
+    "model.body_yaw_inertia_kg_m2": "Base yaw inertia in kg m^2.",
+    "model.left_wheel_mass_kg": "Left wheel mass in kg.",
+    "model.right_wheel_mass_kg": "Right wheel mass in kg.",
+    "model.left_linkage_mass_kg": "Neutral-pose left linkage mass in kg.",
+    "model.right_linkage_mass_kg": "Neutral-pose right linkage mass in kg.",
     "model.com_height_above_axle_m": "Neutral center-of-mass height above the wheel axle in m.",
     "model.wheel_radius_m": "Effective rolling radius in m.",
+    "model.wheel_track_m": "Lateral distance between wheel contact points in m.",
     "model.rotational_damping_nm_s_per_rad": "Effective wheel rotational damping in Nm s/rad.",
     "model.body_servo_time_constant_s": "First-order body-offset servo time constant in s.",
+    "model.roll_support_stiffness_nm_per_rad": "Identified net roll support stiffness in Nm/rad.",
+    "model.roll_support_damping_nm_s_per_rad": "Identified roll support damping in Nm s/rad.",
+    "balance_pitch_rad": "Manual balance pitch reference in rad; +/-5 degrees, MCU accepts manual changes in IDLE or RUNNING.",
     "model.gravity_mps2": "Gravity used by the model in m/s^2.",
-    "solver.sample_period_s": "Actual LQR control period in s.",
-    "cost.q.wheel_position": "Q weight for wheel position.",
-    "cost.q.wheel_pitch": "Q weight for pitch.",
-    "cost.q.wheel_velocity": "Q weight for wheel velocity.",
-    "cost.q.wheel_pitch_rate": "Q weight for pitch rate.",
-    "cost.q.body_offset": "Q weight for body offset.",
-    "cost.q.body_offset_rate": "Q weight for body-offset rate.",
-    "cost.r.wheel_torque": "R weight for per-wheel torque.",
-    "cost.r.body_offset_rate": "R weight for requested body-offset rate.",
+    "solver.sample_period_s": "Nominal IMU-driven LQR period in s; fixed at tuner startup and checked against MCU.",
+    **{f"cost.q.{name}": f"Q weight for {name.replace('_', ' ')}." for name in STATE_NAMES},
+    **{f"cost.r.{name}": f"R weight for {name.replace('_', ' ')}." for name in INPUT_NAMES},
 }
 
 Q_PARAMETER_NAMES = tuple(name for name in PARAMETER_DEFAULTS if name.startswith("cost.q."))
@@ -62,9 +72,15 @@ R_PARAMETER_NAMES = tuple(name for name in PARAMETER_DEFAULTS if name.startswith
 FIXED_PARAMETER_NAMES = (
     "model.body_mass_kg",
     "model.body_pitch_inertia_kg_m2",
-    "model.wheel_mass_kg",
+    "model.body_roll_inertia_kg_m2",
+    "model.body_yaw_inertia_kg_m2",
+    "model.left_wheel_mass_kg",
+    "model.right_wheel_mass_kg",
+    "model.left_linkage_mass_kg",
+    "model.right_linkage_mass_kg",
     "model.com_height_above_axle_m",
     "model.wheel_radius_m",
+    "model.wheel_track_m",
     "model.gravity_mps2",
     "solver.sample_period_s",
 )
@@ -90,6 +106,10 @@ class TuningConfig:
                 raise ValueError(f"unknown LQR tuning parameter: {name}")
             if not isinstance(value, (float, int)):
                 raise ValueError(f"{name} must be numeric")
+            if name == "balance_pitch_rad" and (
+                not math.isfinite(value) or abs(value) > BALANCE_PITCH_LIMIT_RAD
+            ):
+                raise ValueError("balance_pitch_rad must be finite and within +/-5 degrees")
             values[name] = float(value)
         return replace(self, values=values)
 
@@ -99,12 +119,20 @@ class TuningConfig:
             robot=RobotInertia(
                 values["model.body_mass_kg"],
                 values["model.body_pitch_inertia_kg_m2"],
-                values["model.wheel_mass_kg"],
+                values["model.body_roll_inertia_kg_m2"],
+                values["model.body_yaw_inertia_kg_m2"],
+                values["model.left_wheel_mass_kg"],
+                values["model.right_wheel_mass_kg"],
+                values["model.left_linkage_mass_kg"],
+                values["model.right_linkage_mass_kg"],
             ),
             com_height_above_axle_m=values["model.com_height_above_axle_m"],
             wheel_radius_m=values["model.wheel_radius_m"],
+            wheel_track_m=values["model.wheel_track_m"],
             rotational_damping_nm_s_per_rad=values["model.rotational_damping_nm_s_per_rad"],
             body_servo_time_constant_s=values["model.body_servo_time_constant_s"],
+            roll_support_stiffness_nm_per_rad=values["model.roll_support_stiffness_nm_per_rad"],
+            roll_support_damping_nm_s_per_rad=values["model.roll_support_damping_nm_s_per_rad"],
             gravity_mps2=values["model.gravity_mps2"],
         )
 
@@ -112,8 +140,8 @@ class TuningConfig:
         return calculate_discrete_lqr(
             self.model(),
             self.values["solver.sample_period_s"],
-            tuple(self.values[name] for name in Q_PARAMETER_NAMES),
-            tuple(self.values[name] for name in R_PARAMETER_NAMES),
+            tuple(self.values[f"cost.q.{name}"] for name in STATE_NAMES),
+            tuple(self.values[f"cost.r.{name}"] for name in INPUT_NAMES),
         )
 
 

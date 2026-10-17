@@ -1,6 +1,7 @@
 """Calculate and optionally configure the MCU LQR controller."""
 
 import argparse
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 import sys
@@ -12,14 +13,17 @@ from rclpy.parameter_client import AsyncParameterClient
 import yaml
 
 from .lqr import (
-    DEFAULT_Q_DIAGONAL,
-    DEFAULT_R_DIAGONAL,
     DEFAULT_SAMPLE_PERIOD_S,
+    INPUT_NAMES,
     LqrModel,
+    STATE_NAMES,
     calculate_discrete_lqr,
+    controller_parameters,
     gain_parameters,
     parse_robot_inertia,
+    validate_mcu_sample_period,
 )
+from .tuning import TUNABLE_PARAMETER_NAMES, TuningConfig, load_profile
 
 
 def _arguments() -> argparse.Namespace:
@@ -34,10 +38,14 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--mcu-node", default="/mcu", help="MCU ROS node name.")
     parser.add_argument("--apply", action="store_true", help="Atomically write the gains to the MCU.")
     parser.add_argument("--yaml-output", type=Path, help="Write model and result to this YAML file.")
-    parser.add_argument("--rotational-damping", type=float, default=0.05, help="Wheel damping in Nm s/rad.")
-    parser.add_argument("--body-servo-time-constant", type=float, default=0.30, help="Body servo time constant in seconds.")
-    parser.add_argument("--q", type=float, nargs=6, default=DEFAULT_Q_DIAGONAL, metavar="Q", help="Six Q diagonal values.")
-    parser.add_argument("--r", type=float, nargs=2, default=DEFAULT_R_DIAGONAL, metavar="R", help="Two R diagonal values.")
+    parser.add_argument("--profile", type=Path, help="Load the same input profile as lqr_tuner; CLI values override it.")
+    parser.add_argument("--balance-pitch-rad", type=float, help="Manual balance reference in rad, within +/-5 degrees.")
+    parser.add_argument("--sample-period-s", type=float, default=DEFAULT_SAMPLE_PERIOD_S,
+                        help="Nominal IMU-driven control period in s (default: 1/225). Must match the MCU.")
+    parser.add_argument("--rotational-damping", type=float, help="Wheel damping in Nm s/rad.")
+    parser.add_argument("--body-servo-time-constant", type=float, help="Body servo time constant in seconds.")
+    parser.add_argument("--q", type=float, nargs=12, metavar="Q", help="Twelve Q diagonal values.")
+    parser.add_argument("--r", type=float, nargs=4, metavar="R", help="Four R diagonal values.")
     return parser.parse_args()
 
 
@@ -52,6 +60,7 @@ def _report(
     sample_period_s: float,
     q: tuple[float, ...],
     r: tuple[float, ...],
+    balance_pitch_rad: float = 0.0,
 ) -> dict:
     gains = gain_parameters(result)
     return {
@@ -60,12 +69,22 @@ def _report(
         "model": {
             "body_mass_kg": model.robot.body_mass_kg,
             "body_pitch_inertia_kg_m2": model.robot.body_pitch_inertia_kg_m2,
-            "wheel_mass_kg": model.robot.wheel_mass_kg,
+            "body_roll_inertia_kg_m2": model.robot.body_roll_inertia_kg_m2,
+            "body_yaw_inertia_kg_m2": model.robot.body_yaw_inertia_kg_m2,
+            "left_wheel_mass_kg": model.robot.left_wheel_mass_kg,
+            "right_wheel_mass_kg": model.robot.right_wheel_mass_kg,
+            "left_linkage_mass_kg": model.robot.left_linkage_mass_kg,
+            "right_linkage_mass_kg": model.robot.right_linkage_mass_kg,
             "com_height_above_axle_m": model.com_height_above_axle_m,
             "wheel_radius_m": model.wheel_radius_m,
+            "wheel_track_m": model.wheel_track_m,
             "rotational_damping_nm_s_per_rad": model.rotational_damping_nm_s_per_rad,
+            "yaw_damping_nm_s_per_rad": model.yaw_damping_nm_s_per_rad,
             "body_servo_time_constant_s": model.body_servo_time_constant_s,
+            "roll_support_stiffness_nm_per_rad": model.roll_support_stiffness_nm_per_rad,
+            "roll_support_damping_nm_s_per_rad": model.roll_support_damping_nm_s_per_rad,
         },
+        "balance_pitch_rad": balance_pitch_rad,
         "sample_period_s": sample_period_s,
         "q_diagonal": list(q),
         "r_diagonal": list(r),
@@ -76,10 +95,21 @@ def _report(
     }
 
 
-def _apply_gains(node, mcu_node: str, gains: dict[str, float]) -> None:
+def _apply_gains(node, mcu_node: str, gains: dict[str, float], sample_period_s: float) -> None:
     client = AsyncParameterClient(node, mcu_node)
     if not client.wait_for_services(timeout_sec=10.0):
         raise RuntimeError(f"parameter services for {mcu_node} are unavailable")
+
+    period_future = client.get_parameters(["lqr.sample_period_s"])
+    rclpy.spin_until_future_complete(node, period_future, timeout_sec=10.0)
+    period_response = period_future.result()
+    if (period_response is None or len(period_response.values) != 1
+            or period_response.values[0].type != Parameter.Type.DOUBLE.value):
+        raise RuntimeError("MCU does not expose lqr.sample_period_s; update the firmware before applying gains")
+    try:
+        validate_mcu_sample_period(period_response.values[0].double_value, sample_period_s)
+    except ValueError as error:
+        raise RuntimeError(str(error)) from error
 
     parameters = [Parameter(name, Parameter.Type.DOUBLE, value) for name, value in gains.items()]
     # micro-ROS rclc_parameter does not implement SetParametersAtomically.
@@ -108,16 +138,29 @@ def _apply_gains(node, mcu_node: str, gains: dict[str, float]) -> None:
 def main() -> None:
     args = _arguments()
     sdf_path = args.sdf or _default_sdf_path()
-    q = tuple(args.q)
-    r = tuple(args.r)
     try:
+        config = TuningConfig.defaults().with_updates({"solver.sample_period_s": args.sample_period_s})
+        if args.profile:
+            config = load_profile(args.profile, defaults=config, allowed_parameters=TUNABLE_PARAMETER_NAMES)
+        updates = {}
+        for option, name in (
+            (args.balance_pitch_rad, "balance_pitch_rad"),
+            (args.rotational_damping, "model.rotational_damping_nm_s_per_rad"),
+            (args.body_servo_time_constant, "model.body_servo_time_constant_s"),
+        ):
+            if option is not None:
+                updates[name] = option
+        if args.q is not None:
+            updates.update(zip((f"cost.q.{name}" for name in STATE_NAMES), args.q, strict=True))
+        if args.r is not None:
+            updates.update(zip((f"cost.r.{name}" for name in INPUT_NAMES), args.r, strict=True))
+        config = config.with_updates(updates)
+        q = tuple(config.values[f"cost.q.{name}"] for name in STATE_NAMES)
+        r = tuple(config.values[f"cost.r.{name}"] for name in INPUT_NAMES)
         robot = parse_robot_inertia(sdf_path)
-        model = LqrModel(
-            robot=robot,
-            rotational_damping_nm_s_per_rad=args.rotational_damping,
-            body_servo_time_constant_s=args.body_servo_time_constant,
-        )
-        result = calculate_discrete_lqr(model, DEFAULT_SAMPLE_PERIOD_S, q, r)
+        model = replace(config.model(), robot=robot)
+        result = calculate_discrete_lqr(model, args.sample_period_s, q, r)
+        parameters = controller_parameters(result, config.values["balance_pitch_rad"])
     except (OSError, ValueError) as error:
         raise SystemExit(f"LQR calculation failed: {error}") from error
 
@@ -127,17 +170,19 @@ def main() -> None:
         print(f"  {name}: {value:.9g}")
     print("Closed-loop pole magnitudes:", ", ".join(f"{abs(pole):.6f}" for pole in result.poles))
 
-    report = _report(sdf_path, model, result, DEFAULT_SAMPLE_PERIOD_S, q, r)
+    print(f"Manual balance pitch reference: {config.values['balance_pitch_rad']:.9g} rad")
+    print(f"Nominal IMU-driven sample period: {args.sample_period_s:.9g} s")
+    report = _report(sdf_path, model, result, args.sample_period_s, q, r, config.values["balance_pitch_rad"])
     report["applied"] = False
 
     if args.apply:
         rclpy.init(args=None)
         node = rclpy.create_node("lqr_configurator")
         try:
-            _apply_gains(node, args.mcu_node, gains)
+            _apply_gains(node, args.mcu_node, parameters, args.sample_period_s)
             report["applied"] = True
             report["mcu_node"] = args.mcu_node
-            print(f"Applied all {len(gains)} gains atomically to {args.mcu_node}.")
+            print(f"Applied all {len(gains)} gains and balance_pitch_rad to {args.mcu_node}.")
         except RuntimeError as error:
             raise SystemExit(f"MCU configuration failed: {error}") from error
         finally:

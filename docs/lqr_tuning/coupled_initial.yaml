@@ -1,0 +1,22 @@
+parameters:
+  model.rotational_damping_nm_s_per_rad: 0.05
+  model.body_servo_time_constant_s: 0.3
+  model.roll_support_stiffness_nm_per_rad: 8.0
+  model.roll_support_damping_nm_s_per_rad: 0.8
+  balance_pitch_rad: 0.008726646259971648
+  cost.q.forward_position: 10.0
+  cost.q.pitch: 150.0
+  cost.q.forward_velocity: 10.0
+  cost.q.pitch_rate: 20.0
+  cost.q.mean_offset: 20.0
+  cost.q.mean_offset_rate: 5.0
+  cost.q.yaw: 8.0
+  cost.q.yaw_rate: 3.0
+  cost.q.roll: 180.0
+  cost.q.roll_rate: 25.0
+  cost.q.differential_height: 30.0
+  cost.q.differential_height_rate: 8.0
+  cost.r.torque_mean: 10.0
+  cost.r.torque_differential: 10.0
+  cost.r.offset_mean: 100.0
+  cost.r.height_differential: 100.0

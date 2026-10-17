@@ -21,13 +21,22 @@ from .tuning import (
 
 PARAMETER_NAMES = TUNABLE_PARAMETER_NAMES
 LINEAR_STEPS = {
+    "balance_pitch_rad": 0.0017453292519943296,
     "model.body_mass_kg": 0.05,
     "model.body_pitch_inertia_kg_m2": 0.0005,
-    "model.wheel_mass_kg": 0.05,
+    "model.body_roll_inertia_kg_m2": 0.0005,
+    "model.body_yaw_inertia_kg_m2": 0.0005,
+    "model.left_wheel_mass_kg": 0.05,
+    "model.right_wheel_mass_kg": 0.05,
+    "model.left_linkage_mass_kg": 0.05,
+    "model.right_linkage_mass_kg": 0.05,
     "model.com_height_above_axle_m": 0.002,
     "model.wheel_radius_m": 0.001,
+    "model.wheel_track_m": 0.005,
     "model.rotational_damping_nm_s_per_rad": 0.005,
     "model.body_servo_time_constant_s": 0.01,
+    "model.roll_support_stiffness_nm_per_rad": 0.5,
+    "model.roll_support_damping_nm_s_per_rad": 0.05,
 }
 
 
@@ -49,10 +58,11 @@ class LqrTui(Node):
     def refresh(self) -> None:
         if not self._client.wait_for_services(timeout_sec=1.0):
             raise RuntimeError(f"parameter services for {self._tuner_node} are unavailable")
-        values = self._wait(self._client.get_parameters(PARAMETER_NAMES))
+        names = (*PARAMETER_NAMES, "solver.sample_period_s")
+        values = self._wait(self._client.get_parameters(names))
         updates = {
             name: value.double_value
-            for name, value in zip(PARAMETER_NAMES, values.values, strict=True)
+            for name, value in zip(names, values.values, strict=True)
             if value.type == Parameter.Type.DOUBLE.value
         }
         self._config = self._config.with_updates(updates)
@@ -79,7 +89,7 @@ class LqrTui(Node):
         if not self._profile:
             raise RuntimeError("start with --profile PATH to use load/save")
         config = load_profile(self._profile, self._config, TUNABLE_PARAMETER_NAMES)
-        self.set_values(config.values)
+        self.set_values({name: config.values[name] for name in PARAMETER_NAMES})
         self._message = f"Loaded {self._profile}."
 
     def save_profile(self) -> None:
@@ -150,19 +160,30 @@ class LqrTui(Node):
             self._message = "Enter a finite decimal number."
 
     def _draw(self, screen, width: int, selected: int, show_gains: bool) -> None:
+        height, _ = screen.getmaxyx()
+        if height < 7 or width < 2:
+            screen.addstr(0, 0, "Terminal too small"[:max(0, width - 1)])
+            return
         result = self._config.calculate()
         maximum_pole = max(abs(pole) for pole in result.poles)
-        screen.addstr(0, 0, f"LQR Tuner: {self._tuner_node}  max |pole|={maximum_pole:.6f}")
-        screen.addstr(1, 0, "Up/down: select  +/-: adjust  e: edit  r: refresh  l/s: profile  g: gains  q: quit")
+        screen.addstr(0, 0, f"LQR Tuner: {self._tuner_node}  max |pole|={maximum_pole:.6f}"[:width - 1])
+        screen.addstr(1, 0, "Up/down: select  +/-: adjust  e: edit  r: refresh  l/s: profile  g: gains  q: quit"[:width - 1])
         if show_gains:
-            for row, (name, value) in enumerate(gain_parameters(result).items(), start=3):
-                screen.addstr(row, 0, f"{name:36} {value: .8g}")
+            gains = list(gain_parameters(result).items())[:height - 4]
+            for row, (name, value) in enumerate(gains, start=3):
+                screen.addstr(row, 0, f"{name:36} {value: .8g}"[:width - 1])
         else:
-            for row, name in enumerate(PARAMETER_NAMES, start=3):
-                marker = ">" if row - 3 == selected else " "
-                screen.addstr(row, 0, f"{marker} {name:42} {self._config.values[name]: .9g}")
-            screen.addstr(22, 0, PARAMETER_DESCRIPTIONS[PARAMETER_NAMES[selected]][:width - 1])
-        height, _ = screen.getmaxyx()
+            # Reserve separate footer rows for description and status. Scroll
+            # the list on smaller terminals so the selected parameter stays visible.
+            visible_rows = min(len(PARAMETER_NAMES), height - 6)
+            first = max(0, min(selected - visible_rows + 1, len(PARAMETER_NAMES) - visible_rows))
+            screen.addstr(2, 0, f"Parameters {first + 1}-{first + visible_rows}/{len(PARAMETER_NAMES)}"[:width - 1])
+            for index in range(first, first + visible_rows):
+                name = PARAMETER_NAMES[index]
+                marker = ">" if index == selected else " "
+                screen.addstr(3 + index - first, 0,
+                              f"{marker} {name:42} {self._config.values[name]: .9g}"[:width - 1])
+            screen.addstr(height - 3, 0, PARAMETER_DESCRIPTIONS[PARAMETER_NAMES[selected]][:width - 1])
         screen.addstr(height - 1, 0, self._message[:width - 1])
 
 
