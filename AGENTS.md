@@ -36,8 +36,12 @@
   without an accepted set.
 - `balance_pitch_rad` is a separate double parameter (default zero, +/-5
   degrees). It changes the LQR reference, not IMU calibration or attitude
-  safety checks. Changes require `IDLE`. The configurator sends it with the
+  safety checks. Firmware accepts manually requested changes in `IDLE` or
+  `RUNNING`; bundled gains/trim activate coherently for each control cycle.
+  Persistence is deferred until `IDLE`. The configurator sends it with the
   48 gains (49 parameters total); tuner edits alone do not change hardware.
+  This capability does not authorize automatic hardware gain tuning or
+  unapproved live experiments; retain the safety workflow below.
 - Locomotion remains IMU-notification-driven. The default solver period is
   `1/225 s`, matching nominal DMP output. The MCU exposes read-only
   `lqr.sample_period_s`; configure and simulation auto-apply check it before
@@ -80,8 +84,12 @@
   `status_fault`, `fault_mask`, `warning`, `temperature`, `no_response`, and
   `status_stale`. An error level means missing/stale motor feedback or a motor
   fault; a warning level indicates a motor warning.
-- `battery` reports battery communication or low-voltage conditions. Its
-  `cold_boot` value reflects the under-voltage flag.
+- `battery` reports battery communication, low-voltage, or latched discharge
+  overcurrent conditions. `overcurrent_alarm` indicates the latched fault and
+  `overcurrent_limit_a` reports the configured threshold (default 2 A). An
+  overcurrent alarm logs an error, changes RUNNING to IDLE, and blocks further
+  RUNNING requests until MCU restart. Alarm polling defaults to 500 ms; this is
+  not a hardware current cutoff. The old `cold_boot` value is removed.
 - `transport/can` exposes CAN transmit throughput and pressure through
   `tx_complete_rate_hz`, `tx_queue_in_use`, `tx_queue_high_watermark`, and
   `tx_queue_depth`. A warning means the transmit queue reached its capacity.
@@ -89,6 +97,13 @@
   contain interval statistics: `rate_hz`, `execution_us_avg`, and
   `execution_us_max`. Use them to detect control-rate loss or execution-time
   regressions during a tuning run.
+- While RUNNING, `control/linkage_mean` and `control/linkage_height` expose
+  `position_m`, `target_m`, `rate_raw_abs_max_mps`,
+  `rate_filtered_abs_max_mps`, `rate_requested_abs_max_mps`, `rate_limit_mps`,
+  `saturation_fraction`, and `feedback_age_ms_max`. Maxima and the rate-limit
+  saturation fraction cover the preceding diagnostic window, not just one
+  downsampled ROS message. Feedback ages are MCU receipt ages, not motor-side
+  acquisition timestamps.
 
 ## Hardware LQR Safety Workflow
 
