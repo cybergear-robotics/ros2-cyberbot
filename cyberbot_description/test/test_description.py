@@ -35,6 +35,14 @@ def test_sdf_joint_limits():
         assert float(axis.findtext('limit/upper')) > 0
 
 
+def test_rviz_status_panel():
+    config = yaml.safe_load((PACKAGE / 'rviz' / 'description.rviz').read_text())
+    panels = {panel['Class']: panel for panel in config['Panels']}
+    assert panels['cyberbot_rviz_plugins/RobotStatusPanel']['Name'] == 'Roboterstatus'
+    dependencies = ET.parse(PACKAGE / 'package.xml').getroot().findall('exec_depend')
+    assert 'cyberbot_rviz_plugins' in {dependency.text for dependency in dependencies}
+
+
 def test_rviz_topics_and_frames():
     config = yaml.safe_load((PACKAGE / 'rviz' / 'description.rviz').read_text())
     manager = config['Visualization Manager']

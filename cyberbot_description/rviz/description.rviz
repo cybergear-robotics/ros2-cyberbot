@@ -1,6 +1,8 @@
 Panels:
   - Class: rviz_common/Displays
     Name: Displays
+  - Class: cyberbot_rviz_plugins/RobotStatusPanel
+    Name: Roboterstatus
 Visualization Manager:
   Class: ""
   Displays:
@@ -100,6 +102,8 @@ Visualization Manager:
     Saved: ~
 Window Geometry:
   Displays:
+    collapsed: false
+  Roboterstatus:
     collapsed: false
   Height: 850
   Width: 1280
