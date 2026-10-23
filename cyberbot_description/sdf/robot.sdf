@@ -711,9 +711,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Joint from base to leg_top_other -->
@@ -726,9 +726,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Link leg_top_motor -->
@@ -950,9 +950,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Joint from leg_top_motor to linkage -->
@@ -965,9 +965,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Joint from base to leg_top_motor -->
@@ -980,9 +980,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Link leg_top_other_2 -->
@@ -1073,9 +1073,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Joint from base to leg_top_other_2 -->
@@ -1088,9 +1088,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Link leg_top_motor_2 -->
@@ -1312,9 +1312,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Joint from leg_top_motor_2 to linkage_2 -->
@@ -1327,9 +1327,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <!-- Joint from base to leg_top_motor_2 -->
@@ -1342,9 +1342,9 @@
                 <limit>
                     <effort>10</effort>
                     <velocity>6</velocity>
+                    <lower>-3.141592653589793</lower>
+                    <upper>3.141592653589793</upper>
                 </limit>
-                <lower>-3.141592653589793</lower>
-                <upper>3.141592653589793</upper>
             </axis>
         </joint>
         <ros2_control name="cyberbot" type="system">

@@ -30,9 +30,11 @@ let
        rclpy
        rosbag2
        robot-state-publisher
+       sdformat-urdf
         rviz2
         sensor-msgs
         teleop-twist-joy
+        tf2-ros
         urdf
        xacro
 
