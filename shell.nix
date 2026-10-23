@@ -65,5 +65,11 @@ in pkgs.mkShell {
     echo "ROS 2 Jazzy environment"
     echo "ROS_DISTRO=$ROS_DISTRO"
     echo ""
+
+    if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build); then
+      source ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"}
+    else
+      echo "Cyberbot build failed; the workspace setup was not sourced. The shell remains available for repairs." >&2
+    fi
   '';
 }
