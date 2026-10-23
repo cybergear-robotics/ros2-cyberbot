@@ -1,0 +1,7 @@
+<library path="cyberbot_rviz_plugins">
+  <class name="cyberbot_rviz_plugins/RobotStatusPanel"
+         type="cyberbot_rviz_plugins::RobotStatusPanel"
+         base_class_type="rviz_common::Panel">
+    <description>Robot telemetry overview, including battery voltage and charge.</description>
+  </class>
+</library>
