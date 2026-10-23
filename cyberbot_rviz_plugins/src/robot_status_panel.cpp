@@ -25,8 +25,12 @@ RobotStatusPanel::RobotStatusPanel(QWidget * parent)
   voltage_ = new QLabel("--", group);
   current_ = new QLabel("--", group);
   current_->setToolTip("Batteriestrom in Ampere, unveraendert aus /battery. "
-    "MCU-Konvention: positiv beim Entladen, negativ beim Laden.");
+    "Negativ beim Entladen, positiv beim Laden (ROS-Konvention).");
   percentage_ = new QLabel("--", group);
+  remaining_time_ = new QLabel("--", group);
+  remaining_time_->setToolTip(
+    "Geschaetzte Restdauer bei konstantem Entladestrom: charge [Ah] / (-current [A]). "
+    "Beim Laden oder ohne Entladestrom nicht verfuegbar.");
   charge_ = new QProgressBar(group);
   charge_->setRange(0, 100);
   charge_->setTextVisible(false);
@@ -42,6 +46,7 @@ RobotStatusPanel::RobotStatusPanel(QWidget * parent)
   form->addRow("Strom", current_);
   form->addRow("Ladezustand", percentage_);
   form->addRow(charge_);
+  form->addRow("Restdauer", remaining_time_);
   form->addRow(status_);
   layout->addWidget(group);
   layout->addStretch();
@@ -85,6 +90,7 @@ void RobotStatusPanel::updateBattery()
   QString voltage = "--";
   QString current = "--";
   QString percentage = "--";
+  QString remaining_time = "--";
   QString status;
   int percent = 0;
   bool valid_percentage = false;
@@ -106,6 +112,12 @@ void RobotStatusPanel::updateBattery()
     if (valid_current) {
       current = QString::number(message->current, 'f', 2) + " A";
     }
+    if (valid_current && message->current < 0 &&
+      std::isfinite(message->charge) && message->charge >= 0)
+    {
+      const double hours = static_cast<double>(message->charge) / (-message->current);
+      remaining_time = QString::number(hours, 'f', 2) + " h";
+    }
     if (valid_percentage) {
       percent = static_cast<int>(std::lround(message->percentage * 100));
       percentage = QString::number(percent) + " %";
@@ -118,6 +130,7 @@ void RobotStatusPanel::updateBattery()
   voltage_->setText(voltage);
   current_->setText(current);
   percentage_->setText(percentage);
+  remaining_time_->setText(remaining_time);
   charge_->setEnabled(valid_percentage);
   charge_->setValue(percent);
   status_->setText(status);

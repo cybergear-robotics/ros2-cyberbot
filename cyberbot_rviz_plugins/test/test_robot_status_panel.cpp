@@ -28,11 +28,13 @@ public:
     check(panel->status_->text().contains("Keine Daten"), "Initial no-data state");
     check(panel->voltage_->text() == "--", "No fabricated initial voltage");
     check(panel->current_->text() == "--", "No fabricated initial current");
+    check(panel->remaining_time_->text() == "--", "No fabricated initial remaining time");
 
     auto message = std::make_shared<sensor_msgs::msg::BatteryState>();
     message->present = true;
     message->voltage = 24.1F;
-    message->current = 1.25F;
+    message->current = -1.25F;
+    message->charge = 2.5F;
     for (float fraction : {0.0F, 0.5F, 0.87F, 1.0F}) {
       message->percentage = fraction;
       panel->battery_->message = message;
@@ -40,9 +42,10 @@ public:
       panel->updateBattery();
       const auto percent = static_cast<int>(std::lround(fraction * 100));
       check(panel->voltage_->text() == "24.10 V", "Voltage formatting");
-      check(panel->current_->text() == "1.25 A", "Current formatting");
+      check(panel->current_->text() == "-1.25 A", "Current formatting");
       check(panel->percentage_->text() == QString::number(percent) + " %", "Fraction to percent");
       check(panel->charge_->isEnabled() && panel->charge_->value() == percent, "Charge bar");
+      check(panel->remaining_time_->text() == "2.00 h", "Remaining time uses Ah, not percentage");
     }
 
     for (float current : {0.0F, -1.25F, 1.25F}) {
@@ -50,6 +53,8 @@ public:
       panel->updateBattery();
       check(panel->current_->text() == QString::number(current, 'f', 2) + " A",
         "Zero and signed current are valid");
+      check(panel->remaining_time_->text() == (current < 0 ? "2.00 h" : "--"),
+        "Remaining time requires discharge current");
     }
     for (float invalid : {std::numeric_limits<float>::quiet_NaN(),
       std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()})
@@ -57,11 +62,28 @@ public:
       message->current = invalid;
       panel->updateBattery();
       check(panel->current_->text() == "--", "Invalid current is not displayed as zero");
+      check(panel->remaining_time_->text() == "--", "Invalid current hides remaining time");
       check(panel->status_->text().contains("ungueltig"), "Invalid current status");
       check(panel->voltage_->text() == "24.10 V", "Invalid current preserves valid voltage");
       check(panel->percentage_->text() == "100 %", "Invalid current preserves valid charge");
     }
-    message->current = 1.25F;
+    message->current = -1.25F;
+
+    for (float invalid : {-0.1F, std::numeric_limits<float>::quiet_NaN(),
+      std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()})
+    {
+      message->charge = invalid;
+      panel->updateBattery();
+      check(panel->remaining_time_->text() == "--", "Invalid charge hides remaining time");
+      check(panel->current_->text() == "-1.25 A", "Invalid charge preserves current");
+    }
+    message->charge = 0.0F;
+    panel->updateBattery();
+    check(panel->remaining_time_->text() == "0.00 h", "Empty battery has zero remaining time");
+    message->charge = 0.625F;
+    panel->updateBattery();
+    check(panel->remaining_time_->text() == "0.50 h", "Fractional remaining hours");
+    message->charge = 2.5F;
 
     for (float invalid : {-0.1F, 1.1F, std::numeric_limits<float>::quiet_NaN(),
       std::numeric_limits<float>::infinity()})
@@ -71,6 +93,7 @@ public:
       check(panel->percentage_->text() == "--", "Invalid charge is not zero percent");
       check(!panel->charge_->isEnabled(), "Invalid charge disables bar");
       check(panel->voltage_->text() == "24.10 V", "Fields validated independently");
+      check(panel->remaining_time_->text() == "2.00 h", "Remaining time independent of percentage");
     }
     message->percentage = 0.5F;
     message->voltage = std::numeric_limits<float>::quiet_NaN();
@@ -83,6 +106,7 @@ public:
     check(panel->status_->text() == "Keine Batterie gemeldet", "Absent battery");
     check(panel->percentage_->text() == "--", "Absent battery hides cached values");
     check(panel->current_->text() == "--", "Absent battery hides current");
+    check(panel->remaining_time_->text() == "--", "Absent battery hides remaining time");
 
     message->present = true;
     message->voltage = 24.1F;
@@ -91,11 +115,13 @@ public:
     check(panel->status_->text().contains("veraltet"), "Stale receive timeout");
     check(panel->voltage_->text() == "--", "Stale values are hidden");
     check(panel->current_->text() == "--", "Stale current is hidden");
+    check(panel->remaining_time_->text() == "--", "Stale remaining time is hidden");
     check(!panel->charge_->isEnabled(), "Stale bar disabled");
     panel->battery_->received = std::chrono::steady_clock::now();
     panel->updateBattery();
     check(panel->status_->text() == "Empfang aktiv", "Recovery after timeout");
-    check(panel->current_->text() == "1.25 A", "Current recovers after timeout");
+    check(panel->current_->text() == "-1.25 A", "Current recovers after timeout");
+    check(panel->remaining_time_->text() == "2.00 h", "Remaining time recovers after timeout");
 
     int changes = 0;
     const auto connection = QObject::connect(
@@ -134,6 +160,7 @@ public:
     check(panel->percentage_->text() == "42 %", "ROS reception and Qt timer update");
     check(panel->voltage_->text() == "23.50 V", "Received voltage");
     check(panel->current_->text() == "-0.75 A", "Received current retains MCU sign");
+    check(panel->remaining_time_->text() == "3.33 h", "Received discharge current gives remaining time");
 
     // RViz adds docks in panel-list order, then optionally restores saved geometry.
     QMainWindow window;

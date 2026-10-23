@@ -41,6 +41,7 @@ private:
   QLabel * voltage_;
   QLabel * current_;
   QLabel * percentage_;
+  QLabel * remaining_time_;
   QProgressBar * charge_;
   QLabel * status_;
 };
