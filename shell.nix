@@ -33,6 +33,7 @@ let
        sdformat-urdf
         rviz2
         sensor-msgs
+        std-srvs
         teleop-twist-joy
         tf2-ros
         urdf

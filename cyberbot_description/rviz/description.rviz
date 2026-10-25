@@ -3,6 +3,8 @@ Panels:
     Name: Displays
   - Class: cyberbot_rviz_plugins/RobotStatusPanel
     Name: Roboterstatus
+  - Class: cyberbot_rviz_plugins/RobotCommandsPanel
+    Name: Roboterbefehle
 Visualization Manager:
   Class: ""
   Displays:

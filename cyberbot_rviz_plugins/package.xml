@@ -2,7 +2,7 @@
 <package format="3">
   <name>cyberbot_rviz_plugins</name>
   <version>0.0.0</version>
-  <description>Cyberbot telemetry panels for RViz.</description>
+  <description>Cyberbot telemetry and command panels for RViz.</description>
   <maintainer email="johannes.fischer@fischejo.de">Johannes Fischer</maintainer>
   <license>MIT</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -10,6 +10,7 @@
   <depend>rclcpp</depend>
   <depend>rviz_common</depend>
   <depend>sensor_msgs</depend>
+  <depend>std_srvs</depend>
   <depend>qtbase5-dev</depend>
   <test_depend>ament_cmake_test</test_depend>
   <export>

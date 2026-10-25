@@ -39,6 +39,7 @@ def test_rviz_status_panel():
     config = yaml.safe_load((PACKAGE / 'rviz' / 'description.rviz').read_text())
     panels = {panel['Class']: panel for panel in config['Panels']}
     assert panels['cyberbot_rviz_plugins/RobotStatusPanel']['Name'] == 'Roboterstatus'
+    assert panels['cyberbot_rviz_plugins/RobotCommandsPanel']['Name'] == 'Roboterbefehle'
     dependencies = ET.parse(PACKAGE / 'package.xml').getroot().findall('exec_depend')
     assert 'cyberbot_rviz_plugins' in {dependency.text for dependency in dependencies}
 
