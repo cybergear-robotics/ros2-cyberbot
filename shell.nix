@@ -72,7 +72,7 @@ in pkgs.mkShell {
     echo "ROS_DISTRO=$ROS_DISTRO"
     echo ""
 
-    if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build); then
+    if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build --packages-skip cyberbot_gazebo --cmake-force-configure); then
       source ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"}
     else
       echo "Cyberbot build failed; the workspace setup was not sourced. The shell remains available for repairs." >&2
