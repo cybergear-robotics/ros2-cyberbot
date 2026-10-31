@@ -58,6 +58,53 @@ def test_rviz_topics_and_frames():
     assert scan['Topic']['Reliability Policy'] == 'Best Effort'
 
 
+def test_rviz_has_no_camera_image_panels():
+    config = yaml.safe_load((PACKAGE / 'rviz' / 'description.rviz').read_text())
+    assert not any(display['Class'] in ('rviz_default_plugins/Image',
+                                        'rviz_default_plugins/Camera')
+                   for display in config['Visualization Manager']['Displays'])
+
+
+def test_rviz_rgb_point_cloud():
+    config = yaml.safe_load((PACKAGE / 'rviz' / 'description.rviz').read_text())
+    clouds = [display for display in config['Visualization Manager']['Displays']
+              if display['Class'] == 'rviz_default_plugins/PointCloud2']
+    assert len(clouds) == 1
+    cloud = clouds[0]
+    assert cloud['Enabled'] and cloud['Value']
+    assert cloud['Topic']['Value'] == '/camera/camera/depth/color/points'
+    assert cloud['Topic']['Reliability Policy'] == 'Best Effort'
+    assert cloud['Topic']['Durability Policy'] == 'Volatile'
+    assert cloud['Topic']['Depth'] == 1
+    assert cloud['Position Transformer'] == 'XYZ'
+    assert cloud['Color Transformer'] == 'RGB8'
+    assert cloud['Decay Time'] == 0
+    assert not any(display['Class'] == 'rviz_default_plugins/DepthCloud'
+                   for display in config['Visualization Manager']['Displays'])
+
+
+def test_hardware_sensor_frame_transform(monkeypatch):
+    launch = runpy.run_path(str(PACKAGE / 'launch' / 'description.launch.py'))
+    nodes = []
+    node_class = launch['Node']
+
+    def capture_node(**kwargs):
+        nodes.append(kwargs)
+        return node_class(**kwargs)
+
+    monkeypatch.setitem(launch['generate_launch_description'].__globals__, 'Node', capture_node)
+    launch['generate_launch_description']()
+    sensor_frame = next(node for node in nodes if node.get('name') == 'base_to_base_link')
+    assert sensor_frame['package'] == 'tf2_ros'
+    assert sensor_frame['executable'] == 'static_transform_publisher'
+    assert sensor_frame['arguments'] == [
+        '--x', '0', '--y', '0', '--z', '0',
+        '--roll', '0', '--pitch', '0', '--yaw', '0',
+        '--frame-id', 'base', '--child-frame-id', 'base_link',
+    ]
+    assert not any('camera_link' in node.get('arguments', []) for node in nodes)
+
+
 @pytest.mark.parametrize('sim_time', ['true', '1', 'false', '0'])
 @pytest.mark.parametrize('preview', ['true', '1', 'false', '0'])
 def test_ground_defaults_follow_launch_booleans(sim_time, preview):

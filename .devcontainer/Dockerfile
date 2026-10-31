@@ -15,6 +15,9 @@ RUN apt update && DEBIAN_FRONTEND=noninteractive apt install -y \
     ros-jazzy-ros2-control \
     ros-jazzy-ros-gz \
     ros-jazzy-gz-ros2-control \
+    ros-jazzy-robot-localization \
+    ros-jazzy-slam-toolbox \
+    ros-jazzy-nav2-map-server \
     openscad \
     meshlab
     

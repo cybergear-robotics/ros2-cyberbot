@@ -43,7 +43,12 @@ let
        diagnostic-msgs
        rqt
        rqt-console
-       rqt-runtime-monitor
+        rqt-runtime-monitor
+
+      # Local odometry, 2D SLAM and occupancy-map export
+        robot-localization
+        slam-toolbox
+        nav2-map-server
     ];
   };
 

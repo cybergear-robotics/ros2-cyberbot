@@ -55,6 +55,24 @@ Visualization Manager:
       Alpha: 1
       Decay Time: 0
       Use Fixed Frame: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Kamera 3D RGB
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /camera/camera/depth/color/points
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Filter size: 10
+      Position Transformer: XYZ
+      Color Transformer: RGB8
+      Style: Flat Squares
+      Size (Pixels): 3
+      Size (m): 0.01
+      Alpha: 1
+      Decay Time: 0
     - Class: rviz_default_plugins/TF
       Name: TF
       Enabled: false

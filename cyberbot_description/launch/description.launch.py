@@ -124,6 +124,18 @@ def generate_launch_description():
             parameters=[{'use_sim_time': use_sim_time}]
         ),
         Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='base_to_base_link',
+            # Hardware sensors use base_link; the camera driver owns its mounting TF.
+            arguments=[
+                '--x', '0', '--y', '0', '--z', '0',
+                '--roll', '0', '--pitch', '0', '--yaw', '0',
+                '--frame-id', 'base', '--child-frame-id', 'base_link',
+            ],
+            parameters=[{'use_sim_time': use_sim_time}]
+        ),
+        Node(
             package='cyberbot_description',
             executable='body_pose',
             output='screen',
