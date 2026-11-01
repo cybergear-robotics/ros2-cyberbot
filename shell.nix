@@ -1,10 +1,18 @@
-{ pkgs ? import <nixpkgs> {
+{
+  # Nixpkgs matches the ROS overlay's flake.lock.
+  pkgs ? import (builtins.fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/e72e4f299401a3689d4b3d5fc6496b11db7064eb.tar.gz";
+    sha256 = "1nswjajlz49f219vav8kndzvz5w0549f73ip4fprm65ywflk5yzi";
+  }) {
     overlays = [
-      (import "${builtins.fetchTarball {
-        url = "https://github.com/lopsided98/nix-ros-overlay/archive/master.tar.gz";
-      }}/overlay.nix")
+      (import "${
+        builtins.fetchTarball {
+          url = "https://github.com/lopsided98/nix-ros-overlay/archive/814d97b0b7236c0834fc079effa55acabb269926.tar.gz";
+          sha256 = "0qfnfakmirws49bj5z6j6jqj7xc3faawdgjdl7wpyp81qqhi9q3k";
+        }
+      }/overlay.nix")
     ];
-  }
+  },
 }:
 
 let
@@ -16,43 +24,44 @@ let
       ament-cmake
       ament-cmake-core
       ament-cmake-python
-       ament-cmake-pytest
-       ament-index-python
-       controller-interface
-       geometry-msgs
-        hardware-interface
-        joint-state-publisher
-        joy
-        lifecycle-msgs
-       pluginlib
-       rclcpp
-       rcl-interfaces
-       rclpy
-       rosbag2
-       robot-state-publisher
-       sdformat-urdf
-        rviz2
-        sensor-msgs
-        std-srvs
-        teleop-twist-joy
-        tf2-ros
-        urdf
-       xacro
+      ament-cmake-pytest
+      ament-index-python
+      controller-interface
+      geometry-msgs
+      hardware-interface
+      joint-state-publisher
+      joy
+      lifecycle-msgs
+      pluginlib
+      rclcpp
+      rcl-interfaces
+      rclpy
+      rosbag2
+      robot-state-publisher
+      sdformat-urdf
+      rviz2
+      sensor-msgs
+      std-srvs
+      teleop-twist-joy
+      tf2-ros
+      urdf
+      xacro
 
       # Diagnostics
-       diagnostic-msgs
-       rqt
-       rqt-console
-        rqt-runtime-monitor
+      diagnostic-msgs
+      rqt
+      rqt-console
+      rqt-runtime-monitor
 
       # Local odometry, 2D SLAM and occupancy-map export
-        robot-localization
-        slam-toolbox
-        nav2-map-server
+      robot-localization
+      slam-toolbox
+      nav2-map-server
     ];
   };
 
-in pkgs.mkShell {
+in
+pkgs.mkShell {
   packages = [
     rosEnv
     pkgs.colcon
@@ -65,17 +74,29 @@ in pkgs.mkShell {
   ];
 
   shellHook = ''
+    # Local workspace include/library paths must survive the compiler wrapper.
+    export NIX_ENFORCE_PURITY=0
     export PYTHONPATH="${pkgs.python3Packages.numpy}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.pyyaml}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.scipy}/${pkgs.python3.sitePackages}''${PYTHONPATH:+:$PYTHONPATH}"
-    export QT_PLUGIN_PATH="${pkgs.qt5.qtbase.bin}/lib/qt-5.15.19/plugins:${pkgs.qt5.qtwayland.bin}/lib/qt-5.15.19/plugins''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+    export QT_PLUGIN_PATH="${pkgs.qt5.qtbase.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}:${pkgs.qt5.qtwayland.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 
     echo "ROS 2 Jazzy environment"
     echo "ROS_DISTRO=$ROS_DISTRO"
     echo ""
 
-    if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build --packages-skip cyberbot_gazebo --cmake-force-configure); then
+    cyberbot-build() {
+      if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build --packages-skip cyberbot_gazebo cyberbot_controller "$@"); then
+        source ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"}
+      else
+        echo "Cyberbot build failed; the workspace setup was not sourced." >&2
+        return 1
+      fi
+    }
+
+    if [ -f ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"} ]; then
       source ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"}
     else
-      echo "Cyberbot build failed; the workspace setup was not sourced. The shell remains available for repairs." >&2
+      echo "Workspace not built yet. Run cyberbot-build."
     fi
+    echo "Run cyberbot-build after workspace changes (no build on shell startup)."
   '';
 }
