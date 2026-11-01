@@ -1,5 +1,9 @@
 # Cyberbot MCU Tools
 
+For passive rosbag recording, compact offline analysis, comparison, and explicit
+`running`/`idle` service commands, see [EXPERIMENTS.md](EXPERIMENTS.md).
+Recording never changes robot state or tuning parameters.
+
 See [LQR_TUNING.md](LQR_TUNING.md) or the German
 [LQR_TUNING_DE.md](LQR_TUNING_DE.md) for the model, every tuning parameter,
 and their expected effect on the controller.

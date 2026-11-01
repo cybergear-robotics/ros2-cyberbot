@@ -17,6 +17,7 @@ install(PROGRAMS
   scripts/configure
   scripts/lqr_tuner
   scripts/lqr_tui
+  scripts/experiment
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -26,6 +27,12 @@ if(BUILD_TESTING)
     APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
   )
   ament_add_pytest_test(test_tuning test/test_tuning.py
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
+  )
+  ament_add_pytest_test(test_experiment test/test_experiment.py
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
+  )
+  ament_add_pytest_test(test_experiment_analysis test/test_experiment_analysis.py
     APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
   )
 endif()
