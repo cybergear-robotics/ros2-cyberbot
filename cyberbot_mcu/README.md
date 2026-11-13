@@ -4,6 +4,12 @@ For passive rosbag recording, compact offline analysis, comparison, and explicit
 `running`/`idle` service commands, see [EXPERIMENTS.md](EXPERIMENTS.md).
 Recording never changes robot state or tuning parameters.
 
+Analysis supports historical telemetry V1 (40 doubles, wheel-based position and
+velocity errors) and current V2 (44 doubles, body-origin errors plus body position,
+velocity, target position, and reference mode). The short digest shows available
+`wheel_*` and `body_*` errors separately and V2 sample counts for HOLDING, DRIVING,
+and SETTLING; wheel errors are never relabeled as body errors.
+
 See [LQR_TUNING.md](LQR_TUNING.md) or the German
 [LQR_TUNING_DE.md](LQR_TUNING_DE.md) for the model, every tuning parameter,
 and their expected effect on the controller.

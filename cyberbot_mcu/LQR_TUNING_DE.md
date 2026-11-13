@@ -13,7 +13,7 @@ Base; der Regler arbeitet mit gemeinsamen und differentiellen Groessen.
 
 ```text
 Zustaende:
-x = [forward_position, pitch, forward_velocity, pitch_rate,
+x = [body_position, pitch, body_velocity, pitch_rate,
      mean_offset, mean_offset_rate, yaw, yaw_rate, roll, roll_rate,
      differential_height, differential_height_rate]
 
@@ -26,6 +26,31 @@ u = -K x_error
 LQR-Kosten:
 J = Summe(x_error^T Q x_error + u^T R u)
 ```
+
+Index 0/2 beschreibt den sagittalen Ursprung des Frames `base`, NICHT den
+Schwerpunkt oder die Raeder. Die Firmware nutzt exakte Geometrie. Python nutzt
+die Neutral-Linearisierung mit `H_base = 0.12510979 - 0.108809 = 0.01630079 m`:
+`body_position = wheel_position - H_base * pitch + mean_offset` und
+`body_velocity = wheel_velocity - H_base * pitch_rate + mean_offset_rate`.
+Physisch vorwaerts ist Modell -X, `mean_offset` ist Achse +X relativ zu base.
+Exakt gilt `p = s + offset*cos(pitch) - H_base*sin(pitch)`. Die `0.108809 m`
+sind die Attachment-Hoehe, NICHT CoM (SDF-Base-CoM: `0.102967 m`).
+Vor der Diskretisierung gilt `A_neu = T A_alt inv(T)`, `B_neu = T B_alt`.
+Q bleibt diagonal in den neuen Koordinaten. Alte `cost.q.forward_*`-Profile
+werden abgelehnt, nicht automatisch umbenannt. Die Gain-Namen sind die
+Vertragskennung, ohne zusaetzlichen Vertragsparameter. Reports enthalten
+`state_names`, `input_names` und `model.neutral_base_height_above_axle_m`.
+`body_position` ist nur in HOLDING der Fehler zur gespeicherten Halteposition,
+kein integrierter Fahrweg. In Velocity/Settling setzt die Runtime den
+Positionsfehler auf null, entsprechend `K[:, 0] = 0`. Der Solver prueft sowohl
+den vollen HOLDING-Kreis als auch die reduzierte Matrix
+`(Ad - Bd @ K_velocity)[1:, 1:]`: alle elf Pole muessen strikt im Einheitskreis
+liegen. Der gewollte Translationspol bei 1 im vollen Velocity-Kreis bleibt
+unberuecksichtigt. Auch bei stabilem HOLDING werden instabile Velocity-Gains
+abgelehnt. Reports enthalten die elf `velocity_settling_reduced_poles` neben
+den zwoelf HOLDING-`closed_loop_poles`. Das ist eine idealisierte lineare
+Offline-Pruefung, keine Hardware- oder Saettigungsgarantie.
+Telemetrie V2 nutzt Koerperzustandsnamen; historische V1-Radnamen bleiben erhalten.
 
 Die vier Ausgangsnamen bedeuten:
 
@@ -197,9 +222,9 @@ dimensionslos betrachtet, hat dessen Q-Gewicht die inverse quadrierte Einheit.
 
 | Parameter | Standard | Zustandseinheit | Bedeutung und typische Wirkung bei Erhoehung |
 | --- | ---: | --- | --- |
-| `cost.q.forward_position` | 10 | m | Abweichung der mittleren Radposition vom integrierten Fahrsollweg. Staerkeres Positionshalten bzw. Rueckkehren zum Haltepunkt. Kann nach Stoerungen kraeftige Gegenbewegungen verlangen. Nicht pauschal Abstand zu Weltkoordinate null. |
+| `cost.q.body_position` | 10 | m | Fehler der sagittalen Base-Ursprungsposition zur gespeicherten Halteposition nur in HOLDING, nicht Radposition oder CoM. In Velocity/Settling ist dieser Fehler null; kein integrierter Fahrweg. |
 | `cost.q.pitch` | 150 | rad | Pitchfehler gegen `balance_pitch_rad`. Aufrechte bzw. getrimmte Balance wird wichtiger; typischerweise straffere Korrektur und mehr Aktorbedarf. |
-| `cost.q.forward_velocity` | 10 | m/s | Abweichung der mittleren Radgeschwindigkeit von der Fahrvorgabe. Staerkere Geschwindigkeitsnachfuehrung und Beruhigung des Nachrollens bei Sollgeschwindigkeit null. Sprunghafte Vorgaben koennen dadurch staerkere Reaktionen ausloesen. |
+| `cost.q.body_velocity` | 10 | m/s | Abweichung der sagittalen Base-Ursprungsgeschwindigkeit von der Fahrvorgabe, nicht Radgeschwindigkeit oder CoM. Staerkere Geschwindigkeitsnachfuehrung. Sprunghafte Vorgaben koennen staerkere Reaktionen ausloesen. |
 | `cost.q.pitch_rate` | 20 | rad/s | Pitch-Winkelgeschwindigkeit. Staerkere Beruhigung von Vor-/Rueckwaertsschwingen; hohe Werte koennen Gyro-Rauschen und Verzoegerungen staerker in die Regelung tragen. |
 | `cost.q.mean_offset` | 20 | m | Gemeinsamer Vorwaerts-/Rueckwaerts-Offset der Linkages relativ zur Neutralpose. Staerkeres Zurueckfuehren zur Mitte; kann die Nutzung der Beine fuer Pitch-Ausgleich einschraenken. NICHT gemeinsame Beinhoehe. |
 | `cost.q.mean_offset_rate` | 5 | m/s | Gemessene, gefilterte Rate dieses gemeinsamen Offsets. Schnelle Vor-/Rueckwaertsbewegungen der Beine werden teurer; typischerweise ruhigere Bewegung, aber mehr Bedeutung von Ratenmessung und Filterverzoegerung. |
@@ -346,7 +371,7 @@ ros2 run cyberbot_mcu configure \
 
 Erst `--apply` schreibt auf die MCU. Der Konfigurator sendet 48 Gains und
 `balance_pitch_rad` gemeinsam. Die MCU aktiviert nur vollstaendige Gainsaetze;
-die nominale Periode wird unter `lqr_height_v3` mitgespeichert. Alte
+die nominale Periode wird unter `lqr_body_v4` mitgespeichert. Alte
 Offset-/50-ms-Gains werden nicht wiederverwendet.
 
 Hardwareaenderungen nur nach ausdruecklicher Freigabe, mit mechanisch

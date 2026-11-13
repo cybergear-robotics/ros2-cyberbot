@@ -15,7 +15,7 @@ from cyberbot_mcu.experiment_analysis import (  # noqa: E402
 )
 
 
-def telemetry(t, sequence=1):
+def telemetry(t, sequence=1, version=1, mode=0):
     # Literal firmware indices deliberately independent of the implementation map.
     a = [0.0] * 40
     a[0:5] = [1.0, t, float(sequence), 0.004, 0.006]
@@ -23,6 +23,11 @@ def telemetry(t, sequence=1):
     a[17:25] = [2.0, 3.0, 0.04, 0.05, 1.0, 3.0, 0.02, 0.05]
     a[25:29] = [0.03, 0.04, 0.01, 0.01]
     a[33:40] = [0.11, -0.12, 2.0, -3.0, 0.0, 0.0, 0.008]
+    if version == 2:
+        a[0] = 2.0
+        a[5] = 0.2 if mode == 0 else 0.0
+        a[37] = 0.1
+        a += [1.2, 0.4, 1.0, float(mode)]
     return {"data": a, "layout": {"dim": [], "data_offset": 0}}
 
 
@@ -42,7 +47,8 @@ def recording(tmp_path, rows):
     return path
 
 
-def test_known_firmware_mapping_and_lazy_ros(tmp_path, monkeypatch):
+@pytest.mark.parametrize("version", [1, 2])
+def test_known_firmware_mapping_and_lazy_ros(tmp_path, monkeypatch, version):
     original_import = builtins.__import__
 
     def no_ros(name, *args, **kwargs):
@@ -50,16 +56,31 @@ def test_known_firmware_mapping_and_lazy_ros(tmp_path, monkeypatch):
         return original_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", no_ros)
-    path = recording(tmp_path, [row(t, telemetry(t, i + 1)) for i, t in enumerate([1, 1.1, 1.2])])
+    path = recording(tmp_path, [row(t, telemetry(t, i + 1, version)) for i, t in enumerate([1, 1.1, 1.2])])
     report = analyse(path)
     metrics = report["metrics"]
     for name, expected in [("pitch_error_rad", 0.1), ("roll_error_rad", 0.9),
-                           ("yaw_error_rad", 0.7), ("forward_position_error_m", 0.2),
+                           ("yaw_error_rad", 0.7),
                            ("dt_s", 0.004), ("feedback_age_s", 0.006),
                            ("sample_age_s", 0.008), ("left_torque_nm", 0.11),
                            ("right_torque_nm", -0.12), ("offset_tracking_error_m", 0.02),
                            ("height_tracking_error_m", 0.03)]:
         assert metrics[name]["mean"] == pytest.approx(expected)
+    coordinate = "wheel" if version == 1 else "body"
+    assert metrics[f"{coordinate}_position_error_m"]["mean"] == pytest.approx(0.2)
+    assert metrics[f"{coordinate}_velocity_error_mps"]["mean"] == pytest.approx(0.3)
+    assert "forward_position_error_m" not in metrics
+    other = "body" if version == 1 else "wheel"
+    assert f"{other}_position_error_m" not in metrics
+    assert report["telemetry"]["supported_versions"] == [1, 2]
+    assert report["telemetry"]["version_samples"][str(version)] == 3
+    if version == 2:
+        for name, expected in [("body_position_m", 1.2), ("body_velocity_mps", 0.4),
+                               ("body_target_position_m", 1.0)]:
+            assert metrics[name]["mean"] == pytest.approx(expected)
+            assert name in format_summary(report)
+        assert metrics["body_reference_mode_samples"] == {"holding": 3, "driving": 0, "settling": 0}
+        assert "body_reference_mode_samples" in format_summary(report)
     assert metrics["torque_mean_nm_limiting"]["fraction"] == 1
     assert metrics["torque_differential_nm_limiting"]["fraction"] == 0
     assert metrics["offset_rate_mps_limiting"]["fraction"] == 1
@@ -70,6 +91,49 @@ def test_known_firmware_mapping_and_lazy_ros(tmp_path, monkeypatch):
     assert report["data_quality"]["topics"]["/control/telemetry"]["median_rate_hz"] == pytest.approx(10)
     assert "missing_state_timeline" in report["data_quality"]["flags"]
     json.dumps(report, allow_nan=False)
+
+
+def test_mixed_versions_keep_error_coordinates_and_segments_separate(tmp_path):
+    rows = [row(1, telemetry(1)), row(1.01, telemetry(1.01, 2)),
+            row(1.02, telemetry(1.02, 3, 2, mode=1)),
+            row(1.03, telemetry(1.03, 4, 2, mode=2))]
+    report = analyse(recording(tmp_path, rows))
+    metrics = report["metrics"]
+    assert report["telemetry"]["version_samples"] == {"1": 2, "2": 2}
+    assert report["telemetry"]["segment_count"] == 2
+    assert metrics["left_wheel_travel_rad"] == pytest.approx(0.04)
+    assert metrics["wheel_position_error_m"]["mean"] == pytest.approx(0.2)
+    assert metrics["body_position_error_m"]["abs_max"] == 0
+    assert metrics["body_velocity_error_mps"]["mean"] == pytest.approx(0.4 - 0.1)
+    assert metrics["body_reference_mode_samples"] == {"holding": 0, "driving": 1, "settling": 1}
+    json.dumps(report, allow_nan=False)
+
+
+@pytest.mark.parametrize("version,size", [(1, 39), (1, 44), (2, 40), (2, 43), (2, 45), (3, 44), (True, 40)])
+def test_schema_version_and_exact_size_required(tmp_path, version, size):
+    sample = telemetry(1)
+    sample["data"] = (sample["data"] + [0.0] * size)[:size]
+    sample["data"][0] = version
+    report = analyse(recording(tmp_path, [row(1, sample)]))
+    assert report["telemetry"]["running_samples"] == 0
+    assert report["data_quality"]["unsupported_schema_samples"] == 1
+
+
+@pytest.mark.parametrize("mode", [-1, 3, 0.5, True, float("nan")])
+def test_invalid_body_reference_mode_excluded(tmp_path, mode):
+    sample = telemetry(1, version=2)
+    sample["data"][43] = mode
+    report = analyse(recording(tmp_path, [row(1, sample)]))
+    assert report["telemetry"]["running_samples"] == 0
+    assert report["data_quality"]["topics"]["/control/telemetry"]["invalid_samples"] == 1
+
+
+def test_comparison_does_not_equate_wheel_and_body_errors(tmp_path):
+    baseline = analyse(recording(tmp_path, [row(1, telemetry(1))]))
+    current = analyse(recording(tmp_path, [row(1, telemetry(1, version=2))]))
+    comparison = compare_reports(current, baseline)
+    assert comparison["metrics"]["body_position_error_m.mean"]["delta"] is None
+    assert comparison["metrics"]["wheel_position_error_m.mean"]["delta"] is None
 
 
 def test_gaps_split_and_no_integration_or_spectrum_across_gaps(tmp_path):
@@ -156,10 +220,11 @@ def test_joint_nan_fields_and_odometry_gaps(tmp_path):
     assert "/joint_states" not in report["data_quality"]["missing_topics"]
 
 
-def test_observational_oscillation_requires_long_contiguous_segment(tmp_path):
+@pytest.mark.parametrize("version", [1, 2])
+def test_observational_oscillation_requires_long_contiguous_segment(tmp_path, version):
     rows = []
     for i, t in enumerate(np.linspace(1, 7, 601)):
-        sample = telemetry(float(t), i + 1)
+        sample = telemetry(float(t), i + 1, version)
         sample["data"][6] = 0.01 * np.sin(2 * np.pi * 2 * t) + 0.002 * t
         rows.append(row(float(t), sample))
     report = analyse(recording(tmp_path, rows))

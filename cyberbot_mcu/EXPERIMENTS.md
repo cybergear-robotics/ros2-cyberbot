@@ -118,11 +118,50 @@ lueckenlose Uebertragung; Zaehler und Zeitluecken werden ausgewertet.
 
 ## Grenzen und Tuning-Zyklus
 
-Die Analyse nutzt das dokumentierte Telemetrieformat v1 und erkennt unbekannte
-Formate sowie ungueltige Messwerte. RUNNING-Auswahl folgt der beobachteten
+Die Analyse unterstuetzt Telemetrie v1 und v2 und verwirft unbekannte Versionen,
+falsche Laengen, nichtleere Layouts und ungueltige Messwerte. RUNNING-Auswahl
+folgt der beobachteten
 Diagnose-Zustandsfolge; ohne diese dient ausschliesslich die Reglertelemetrie
 als RUNNING-Indiz. Diagnosezeiten sind Empfangszeiten, keine exakten
 Service-Umschaltzeitpunkte.
+
+### Telemetrie-Schema
+
+`/control/telemetry` ist `std_msgs/Float64MultiArray` mit leerem `layout.dim`
+und `data_offset=0`. Index 0 bezeichnet die Version. V1 hat exakt 40 Doubles
+(320 Datenbytes, maximal 340 serialisierte CDR-Bytes), V2 exakt 44 Doubles
+(352 Datenbytes, maximal 372 CDR-Bytes), jeweils ohne Transport-Framing.
+Die bisherigen Indices 0 bis 39 behalten ihre Position; nur die Bedeutung von
+5 und 7 wechselt von Rad- zu Body-Koordinaten. Alle Einheiten sind SI.
+
+| Index | V1 | V2 |
+| --- | --- | --- |
+| 5 | `wheel_position_error_m` | `body_position_error_m` |
+| 7 | `wheel_velocity_error_mps` | `body_velocity_error_mps` |
+| 39 | `sample_age_s` | `sample_age_s` |
+| 40 | nicht vorhanden | `body_position_m` |
+| 41 | nicht vorhanden | `body_velocity_mps` |
+| 42 | nicht vorhanden | `body_target_position_m` |
+| 43 | nicht vorhanden | `body_reference_mode`: 0 HOLDING, 1 DRIVING, 2 SETTLING |
+
+V1-Fehler bleiben historisch radbasiert und werden nicht als Body-Fehler
+umgedeutet. V2 nutzt den sagittalen Ursprung des Roboterrumpfs, nicht Raeder
+oder Schwerpunkt. Fehler sind Messung minus Referenz. In HOLDING ist der
+Positionsfehler Body-Position minus Halteposition; in DRIVING und SETTLING ist
+er exakt null, da die Positionsrueckstellung ausgeschaltet ist. Der
+Geschwindigkeitsfehler ist Body-Geschwindigkeit minus kommandierter
+Geschwindigkeit (Index 37), nicht die absolute Body-Geschwindigkeit.
+
+JSON- und Markdown-Berichte zeigen die V2-Zusatzmesswerte sowie die Anzahl
+der RUNNING-Samples je Referenzmodus (`body_reference_mode_samples`).
+Der kurze Digest zeigt die verfuegbaren Positions- und Geschwindigkeitsfehler
+getrennt als `wheel_*` (V1) und `body_*` (V2) sowie die V2-Samplezahlen fuer
+HOLDING, DRIVING und SETTLING, einschliesslich null Samples in einem Modus.
+`telemetry.supported_versions` nennt beide Formate, `version_samples` deren
+RUNNING-Samplezahlen. Bei gemischten Aufnahmen werden Rad- und Body-Fehler
+getrennt aggregiert und Schemawechsel trennen zusammenhaengende Abschnitte.
+Vergleiche bilden keine Deltas zwischen Rad- und Body-Fehlern. Die
+Berichtsversion `schema_version` ist unabhaengig von der Telemetrieversion.
 
 Kennzahlen umfassen Lage- und Positionsfehler, Odometrie, Radgeschwindigkeit
 und -weg, angeforderte Drehmomente, Begrenzung der Stellgroessen,

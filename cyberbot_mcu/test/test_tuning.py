@@ -30,7 +30,7 @@ def test_profile_round_trip_preserves_all_inputs(tmp_path):
         "model.roll_support_stiffness_nm_per_rad",
         "model.roll_support_damping_nm_s_per_rad",
         "balance_pitch_rad",
-        "cost.q.forward_position", "cost.q.pitch", "cost.q.forward_velocity",
+        "cost.q.body_position", "cost.q.pitch", "cost.q.body_velocity",
         "cost.q.pitch_rate", "cost.q.mean_offset", "cost.q.mean_offset_rate",
         "cost.q.yaw", "cost.q.yaw_rate", "cost.q.roll", "cost.q.roll_rate",
         "cost.q.differential_height", "cost.q.differential_height_rate",
@@ -137,6 +137,27 @@ def test_configurator_report_contains_pitch_and_height_model():
     assert "roll_support_stiffness_nm_per_rad" in report["model"]
     assert "lqr.k.height_differential.differential_height" in report["gains"]
     assert report["sample_period_s"] == pytest.approx(1 / 225)
+    assert report["state_names"][0:4:2] == ["body_position", "body_velocity"]
+    assert report["model"]["neutral_base_height_above_axle_m"] == pytest.approx(0.01630079)
+    assert len(report["input_names"]) == 4
+    assert len(report["gains"]) == 48
+    assert len(report["velocity_settling_reduced_poles"]) == 11
+    assert all(abs(complex(pole["real"], pole["imag"])) < 1
+               for pole in report["velocity_settling_reduced_poles"])
+
+
+@pytest.mark.parametrize("name", ["cost.q.forward_position", "cost.q.forward_velocity",
+                                 "lqr.k.torque_mean.forward_position",
+                                 "lqr.k.torque_mean.forward_velocity"])
+def test_profile_rejects_old_wheel_contract_even_with_new_names(tmp_path, name):
+    path = tmp_path / "legacy.yaml"
+    path.write_text(yaml.safe_dump({"parameters": {
+        "cost.q.body_position": 42.0, name: 10.0,
+    }}), encoding="ascii")
+    with pytest.raises(ValueError, match="unknown LQR tuning parameter"):
+        load_profile(path)
+    with pytest.raises(ValueError, match="unknown LQR tuning parameter"):
+        TuningConfig.defaults().with_updates({name: 10.0})
 
 
 def test_tuner_period_is_read_only():

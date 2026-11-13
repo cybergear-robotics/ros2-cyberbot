@@ -14,10 +14,10 @@ from pathlib import Path
 import numpy as np
 
 
-# Exact v1 order from components/node/include/node/control_telemetry.h.
+# Historical v1 coordinates are wheel-based; v2 uses the sagittal body origin.
 TELEMETRY_V1 = (
     "version", "timestamp_s", "sequence", "dt_s", "feedback_age_s",
-    "forward_position_error_m", "pitch_error_rad", "forward_velocity_error_mps",
+    "wheel_position_error_m", "pitch_error_rad", "wheel_velocity_error_mps",
     "pitch_rate_error_rad_s", "mean_offset_error_m", "mean_offset_rate_error_mps",
     "yaw_error_rad", "yaw_rate_error_rad_s", "roll_error_rad", "roll_rate_error_rad_s",
     "differential_height_error_m", "differential_height_rate_error_mps",
@@ -30,6 +30,12 @@ TELEMETRY_V1 = (
     "right_torque_nm", "left_wheel_rate_rad_s", "right_wheel_rate_rad_s",
     "target_velocity_mps", "target_yaw_rate_rad_s", "sample_age_s",
 )
+TELEMETRY_V2 = (
+    TELEMETRY_V1[:5] + ("body_position_error_m", "pitch_error_rad", "body_velocity_error_mps")
+    + TELEMETRY_V1[8:]
+    + ("body_position_m", "body_velocity_mps", "body_target_position_m", "body_reference_mode")
+)
+TELEMETRY_SCHEMAS = {1: TELEMETRY_V1, 2: TELEMETRY_V2}
 INDEX = {name: index for index, name in enumerate(TELEMETRY_V1)}
 EXPECTED_TOPICS = (
     "/control/telemetry", "/diagnostics", "/imu/data", "/odom", "/joint_states",
@@ -175,7 +181,10 @@ def analyse(path: Path) -> dict:
                 raise ValueError("invalid message")
             if topic == "/control/telemetry":
                 data = message["data"]
-                if not isinstance(data, (list, tuple)) or len(data) != 40 or data[0] != 1:
+                if (not isinstance(data, (list, tuple)) or not data
+                        or isinstance(data[0], bool) or not isinstance(data[0], (int, float))
+                        or data[0] not in TELEMETRY_SCHEMAS
+                        or len(data) != len(TELEMETRY_SCHEMAS[data[0]])):
                     unknown_schema += 1
                     raise ValueError("unsupported telemetry schema")
                 layout = message.get("layout", {})
@@ -183,6 +192,8 @@ def analyse(path: Path) -> dict:
                     unknown_schema += 1
                     raise ValueError("unsupported telemetry layout")
                 data = [_number(v) for v in data]
+                if data[0] == 2 and data[43] not in (0, 1, 2):
+                    raise ValueError("invalid body reference mode")
                 if (data[1] < 0 or data[2] < 0 or data[2] >= 2**32
                         or not data[2].is_integer() or data[3] <= 0
                         or min(data[4], data[39]) < 0):
@@ -382,7 +393,7 @@ def analyse(path: Path) -> dict:
             seq_dt = (int(row[1][2]) - int(previous[1][2])) % 2**32
             split = (host_dt <= 0 or host_dt > threshold or mcu_dt <= 0
                      or mcu_dt > threshold or seq_dt == 0 or seq_dt >= 2**31
-                     or row[2] != previous[2] + 1
+                     or row[2] != previous[2] + 1 or row[1][0] != previous[1][0]
                      or (transitions and epoch(row[0]) != epoch(previous[0])))
         if split:
             segments.append([])
@@ -398,14 +409,24 @@ def analyse(path: Path) -> dict:
 
     metrics = {}
     if selected:
-        data = np.asarray([row[1] for row in selected])
+        data = np.asarray([row[1][:40] for row in selected])
         for name in (
             "pitch_error_rad", "roll_error_rad", "yaw_error_rad",
-            "forward_position_error_m", "forward_velocity_error_mps",
             "left_torque_nm", "right_torque_nm", "left_wheel_rate_rad_s",
             "right_wheel_rate_rad_s", "dt_s", "feedback_age_s", "sample_age_s",
         ):
             metrics[name] = _stats(data[:, INDEX[name]])
+        for version, schema in TELEMETRY_SCHEMAS.items():
+            version_data = np.asarray([row[1] for row in selected if row[1][0] == version])
+            if not len(version_data):
+                continue
+            for index in ((5, 7) if version == 1 else (5, 7, 40, 41, 42)):
+                metrics[schema[index]] = _stats(version_data[:, index])
+            if version == 2:
+                metrics["body_reference_mode_samples"] = {
+                    name: int(np.sum(version_data[:, 43] == mode))
+                    for mode, name in enumerate(("holding", "driving", "settling"))
+                }
         for coordinate in ("offset", "height"):
             metrics[f"{coordinate}_tracking_error_m"] = _stats(
                 data[:, INDEX[f"{coordinate}_m"]] - data[:, INDEX[f"target_{coordinate}_m"]])
@@ -520,6 +541,7 @@ def analyse(path: Path) -> dict:
             "Observational only; no stability verdict, model identification, or universal success score.",
             "Control telemetry exists only RUNNING; diagnostics use last observed receipt-time state, not exact service transition time.",
             "Telemetry errors are measured minus reference; IMU attitudes are not reference errors.",
+            "V1 position/velocity errors are wheel-based; V2 errors use the sagittal body origin. V2 position error is zero in DRIVING/SETTLING; velocity error is relative to commanded velocity.",
             "Wheel torques are commanded, not measured; linkage limited rates precede coordinate clamping.",
             "Feedback age is MCU receipt age; telemetry is downsampled and can miss control-loop peaks.",
             "Travel integrates only contiguous observed intervals; gaps are not filled. Statistics are sample-weighted.",
@@ -528,7 +550,10 @@ def analyse(path: Path) -> dict:
         "data_quality": {"flags": flags, "missing_topics": missing,
                          "invalid_records": invalid_records, "invalid_joint_fields": nonfinite_fields,
                          "unsupported_schema_samples": unknown_schema, "topics": quality_topics},
-        "telemetry": {"supported_version": 1, "running_samples": len(selected),
+        "telemetry": {"supported_versions": [1, 2],
+                      "version_samples": {str(v): sum(row[1][0] == v for row in selected)
+                                          for v in TELEMETRY_SCHEMAS},
+                      "running_samples": len(selected),
                       "excluded_by_state": len(telemetry) - len(selected),
                       "segment_count": len(segments), "gap_threshold_s": threshold,
                       "observed_duration_s": sum(s[-1][1][1]-s[0][1][1] for s in segments),

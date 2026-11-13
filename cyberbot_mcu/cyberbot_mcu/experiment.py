@@ -78,12 +78,18 @@ def print_digest(report):
     telemetry = report["telemetry"]
     print(f"RUNNING samples={telemetry['running_samples']} segments={telemetry['segment_count']} "
           f"observed_s={telemetry['observed_duration_s']:.4g}")
-    for name in ("pitch_error_rad", "roll_error_rad", "forward_position_error_m",
+    for name in ("pitch_error_rad", "roll_error_rad",
+                 "wheel_position_error_m", "wheel_velocity_error_mps",
+                 "body_position_error_m", "body_velocity_error_mps",
                  "odom_forward_speed_mps", "left_torque_nm", "right_torque_nm",
                  "dt_s", "feedback_age_s", "offset_tracking_error_m", "height_tracking_error_m"):
         value = report["metrics"].get(name)
         if value:
             print(f"{name}: mean={value['mean']:.4g} rms={value['rms']:.4g} max_abs={value['abs_max']:.4g}")
+    modes = report["metrics"].get("body_reference_mode_samples")
+    if modes is not None:
+        print("body_reference_mode_samples: " + " ".join(
+            f"{name}={modes[name]}" for name in ("holding", "driving", "settling")))
     for name, value in report["metrics"].items():
         if name.endswith("_limiting"):
             print(f"{name}: fraction={value['fraction']:.4g}")

@@ -65,6 +65,8 @@ PARAMETER_DESCRIPTIONS = {
     "model.gravity_mps2": "Gravity used by the model in m/s^2.",
     "solver.sample_period_s": "Nominal IMU-driven LQR period in s; fixed at tuner startup and checked against MCU.",
     **{f"cost.q.{name}": f"Q weight for {name.replace('_', ' ')}." for name in STATE_NAMES},
+    "cost.q.body_position": "Q weight for saved base-origin holding-position error in m; zero error outside HOLDING, not integrated travel.",
+    "cost.q.body_velocity": "Q weight for sagittal base-origin velocity error in m/s (not wheel velocity or CoM).",
     **{f"cost.r.{name}": f"R weight for {name.replace('_', ' ')}." for name in INPUT_NAMES},
 }
 

@@ -96,6 +96,51 @@ def test_offline_cli_analysis_and_comparison(tmp_path, capsys):
     assert paths[1].with_suffix(".comparison.json").exists()
 
 
+@pytest.mark.parametrize("versions", [(1,), (2,), (1, 2)])
+def test_offline_digest_preserves_wheel_and_body_coordinates(tmp_path, capsys, versions):
+    records = []
+    for version in versions:
+        for mode in range(3):
+            sequence = len(records) + 1
+            data = [0.0] * (40 if version == 1 else 44)
+            data[:5] = [float(version), sequence * 0.01, float(sequence), 0.004, 0.006]
+            data[5] = 0.2 if version == 1 else 0.0
+            data[7] = 0.3 if version == 1 else 0.5
+            if version == 2:
+                data[40:] = [1.2, 0.6, 1.2, float(mode)]
+                data[37] = 0.1
+            records.append({"receipt_s": sequence * 0.01, "topic": "/control/telemetry",
+                            "message": {"data": data, "layout": {"dim": [], "data_offset": 0}}})
+    path = tmp_path / "telemetry.jsonl"
+    path.write_text("\n".join(json.dumps(record) for record in records) + "\n")
+    experiment.main(["analyse", str(path)])
+    output = capsys.readouterr().out
+    assert "forward_position_error_m" not in output
+    assert "forward_velocity_error_mps" not in output
+    for version, coordinate, position, velocity in [(1, "wheel", "0.2", "0.3"),
+                                                    (2, "body", "0", "0.5")]:
+        if version in versions:
+            assert f"{coordinate}_position_error_m: mean={position} rms={position} max_abs={position}\n" in output
+            assert f"{coordinate}_velocity_error_mps: mean={velocity} rms={velocity} max_abs={velocity}\n" in output
+        else:
+            assert f"{coordinate}_position_error_m" not in output
+            assert f"{coordinate}_velocity_error_mps" not in output
+    if 2 in versions:
+        assert "body_reference_mode_samples: holding=1 driving=1 settling=1\n" in output
+    else:
+        assert "body_reference_mode_samples" not in output
+
+
+def test_digest_shows_zero_mode_counts(capsys):
+    experiment.print_digest({
+        "source": "fixture", "data_quality": {"flags": []},
+        "telemetry": {"running_samples": 1, "segment_count": 1, "observed_duration_s": 0},
+        "metrics": {"body_reference_mode_samples": {"holding": 1, "driving": 0, "settling": 0}},
+        "diagnostics": {"alert_count": 0},
+    })
+    assert "body_reference_mode_samples: holding=1 driving=0 settling=0\n" in capsys.readouterr().out
+
+
 def test_snapshot_reads_all_gains_and_flags_missing_values(monkeypatch):
     from types import SimpleNamespace
     from cyberbot_mcu.lqr import GAIN_NAMES

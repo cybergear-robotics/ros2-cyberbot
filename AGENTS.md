@@ -31,9 +31,17 @@
   `SetParametersAtomically`. Firmware accepts and activates gains only after
   receiving the complete set.
 - The fourth LQR output controls differential leg height, not differential
-  fore-aft offset. Gains use NVS key `lqr_height_v3`, including their nominal
+  fore-aft offset. State indices 0/2 are `body_position`/`body_velocity`
+  (sagittal base origin, not wheels or CoM). Gains use NVS key `lqr_body_v4`, including their nominal
   sample period. Old offset-based/50-ms gains are not reused. `/running` fails
-  without an accepted set.
+  without an accepted set. Old `cost.q.forward_*` profiles are rejected; the
+  gain-name change identifies the contract without an additional parameter.
+- Body projection is `p = s + offset*cos(pitch) - H_base*sin(pitch)` with
+  `H_base = 0.12510979 - 0.108809 m` (attachment height, not CoM).
+  `body_position` is saved holding-position error only in HOLDING, never an
+  integrated driving path. Velocity/settling suppresses position error.
+  The solver requires stable HOLDING poles and eleven stable reduced
+  velocity/settling poles, excluding the intentional translation pole at 1.
 - `balance_pitch_rad` is a separate double parameter (default zero, +/-5
   degrees). It changes the LQR reference, not IMU calibration or attitude
   safety checks. Firmware accepts manually requested changes in `IDLE` or

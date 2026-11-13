@@ -16,7 +16,7 @@ from scipy.signal import cont2discrete
 
 
 STATE_NAMES = (
-    "forward_position", "pitch", "forward_velocity", "pitch_rate",
+    "body_position", "pitch", "body_velocity", "pitch_rate",
     "mean_offset", "mean_offset_rate", "yaw", "yaw_rate", "roll",
     "roll_rate", "differential_height", "differential_height_rate",
 )
@@ -31,6 +31,10 @@ DEFAULT_Q_DIAGONAL = (10.0, 150.0, 10.0, 20.0, 20.0, 5.0, 8.0, 3.0, 180.0, 25.0,
 DEFAULT_R_DIAGONAL = (10.0, 10.0, 100.0, 100.0)
 # The MCU runs on each complete IMU sample, nominally 225 Hz (DMP divider 0).
 DEFAULT_SAMPLE_PERIOD_S = 1.0 / 225.0
+# Neutral base-frame origin above the axle, matching firmware geometry. This
+# is NOT the CoM height: 0.108809 m is the attachment height above base;
+# the SDF base CoM is at 0.102967 m above base.
+NEUTRAL_BASE_HEIGHT_ABOVE_AXLE_M = 0.12510979 - 0.108809
 BALANCE_PITCH_LIMIT_RAD = math.radians(5.0)
 
 
@@ -68,6 +72,7 @@ class LqrModel:
 class LqrResult:
     gains: np.ndarray
     poles: np.ndarray
+    velocity_poles: np.ndarray
     ad: np.ndarray
     bd: np.ndarray
 
@@ -140,7 +145,15 @@ def _validate_model(model: LqrModel) -> None:
 
 
 def continuous_state_space(model: LqrModel) -> tuple[np.ndarray, np.ndarray]:
-    """Build the neutral-pose coupled plant ``xdot = A x + B u``.
+    """Build the neutral-pose coupled plant in base-origin coordinates.
+
+    First construct the wheel-coordinate plant, then transform with z = T x:
+    body_position = wheel_position - H_base * pitch + mean_offset,
+    body_velocity = wheel_velocity - H_base * pitch_rate + mean_offset_rate.
+    Physical forward is model -X; offset is axle +X relative to base.
+    Exact projection: p = s + offset * cos(pitch) - H_base * sin(pitch).
+    This is the neutral-pose linearization of firmware's exact geometry, not
+    a CoM coordinate. The CoM height below is only a dynamics parameter.
 
     Mean torque controls the sagittal inverted pendulum. Differential torque
     controls yaw. Differential leg HEIGHT controls roll: positive height
@@ -188,13 +201,18 @@ def continuous_state_space(model: LqrModel) -> tuple[np.ndarray, np.ndarray]:
     a[10, 11] = 1.0
     a[11, 11] = -1.0 / model.body_servo_time_constant_s
     b[11, 3] = 1.0 / model.body_servo_time_constant_s
-    return a, b
+    transform = np.eye(len(STATE_NAMES))
+    transform[0, 1] = -NEUTRAL_BASE_HEIGHT_ABOVE_AXLE_M
+    transform[0, 4] = 1.0
+    transform[2, 3] = -NEUTRAL_BASE_HEIGHT_ABOVE_AXLE_M
+    transform[2, 5] = 1.0
+    return transform @ a @ np.linalg.inv(transform), transform @ b
 
 
 def calculate_discrete_lqr(model: LqrModel, sample_period_s: float,
                            q_diagonal: tuple[float, ...] = DEFAULT_Q_DIAGONAL,
                            r_diagonal: tuple[float, ...] = DEFAULT_R_DIAGONAL) -> LqrResult:
-    """Discretize the coupled plant and solve the infinite-horizon DARE."""
+    """Solve the DARE with Q diagonal in the new base-origin coordinates."""
     if not math.isfinite(sample_period_s) or sample_period_s <= 0.0:
         raise ValueError("sample period must be finite and positive")
     if len(q_diagonal) != len(STATE_NAMES) or len(r_diagonal) != len(INPUT_NAMES):
@@ -209,8 +227,16 @@ def calculate_discrete_lqr(model: LqrModel, sample_period_s: float,
     if not np.all(np.isfinite(gains)) or not np.all(np.isfinite(poles)):
         raise ValueError("LQR calculation produced non-finite values")
     if np.max(np.abs(poles)) >= 1.0:
-        raise ValueError("calculated closed-loop system is not asymptotically stable")
-    return LqrResult(gains=gains, poles=poles, ad=ad, bd=bd)
+        raise ValueError("calculated HOLDING closed-loop system is not asymptotically stable")
+    # Runtime suppresses position error in velocity/settling mode. Position
+    # cannot drive the other states, so exclude its intentional unit pole.
+    velocity_poles = eigvals(ad[1:, 1:] - bd[1:, :] @ gains[:, 1:])
+    if not np.all(np.isfinite(velocity_poles)) or np.max(np.abs(velocity_poles)) >= 1.0:
+        raise ValueError(
+            "calculated velocity/settling closed-loop system is not asymptotically "
+            "stable in its 11 non-position states (position feedback disabled)"
+        )
+    return LqrResult(gains=gains, poles=poles, velocity_poles=velocity_poles, ad=ad, bd=bd)
 
 
 def gain_parameters(result: LqrResult) -> dict[str, float]:

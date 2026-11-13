@@ -16,6 +16,7 @@ from .lqr import (
     DEFAULT_SAMPLE_PERIOD_S,
     INPUT_NAMES,
     LqrModel,
+    NEUTRAL_BASE_HEIGHT_ABOVE_AXLE_M,
     STATE_NAMES,
     calculate_discrete_lqr,
     controller_parameters,
@@ -44,7 +45,8 @@ def _arguments() -> argparse.Namespace:
                         help="Nominal IMU-driven control period in s (default: 1/225). Must match the MCU.")
     parser.add_argument("--rotational-damping", type=float, help="Wheel damping in Nm s/rad.")
     parser.add_argument("--body-servo-time-constant", type=float, help="Body servo time constant in seconds.")
-    parser.add_argument("--q", type=float, nargs=12, metavar="Q", help="Twelve Q diagonal values.")
+    parser.add_argument("--q", type=float, nargs=12, metavar="Q",
+                        help=f"Q diagonal in base-origin coordinates, ordered as: {', '.join(STATE_NAMES)}.")
     parser.add_argument("--r", type=float, nargs=4, metavar="R", help="Four R diagonal values.")
     return parser.parse_args()
 
@@ -76,6 +78,7 @@ def _report(
             "left_linkage_mass_kg": model.robot.left_linkage_mass_kg,
             "right_linkage_mass_kg": model.robot.right_linkage_mass_kg,
             "com_height_above_axle_m": model.com_height_above_axle_m,
+            "neutral_base_height_above_axle_m": NEUTRAL_BASE_HEIGHT_ABOVE_AXLE_M,
             "wheel_radius_m": model.wheel_radius_m,
             "wheel_track_m": model.wheel_track_m,
             "rotational_damping_nm_s_per_rad": model.rotational_damping_nm_s_per_rad,
@@ -86,11 +89,16 @@ def _report(
         },
         "balance_pitch_rad": balance_pitch_rad,
         "sample_period_s": sample_period_s,
+        "state_names": list(STATE_NAMES),
+        "input_names": list(INPUT_NAMES),
         "q_diagonal": list(q),
         "r_diagonal": list(r),
         "gains": gains,
         "closed_loop_poles": [
             {"real": float(pole.real), "imag": float(pole.imag)} for pole in result.poles
+        ],
+        "velocity_settling_reduced_poles": [
+            {"real": float(pole.real), "imag": float(pole.imag)} for pole in result.velocity_poles
         ],
     }
 
