@@ -90,6 +90,7 @@ pkgs.mkShell {
     pkgs.python3Packages.pytest
     pkgs.python3Packages.pyyaml
     pkgs.python3Packages.scipy
+    pkgs.python3Packages.cma
   ];
 
   shellHook = ''

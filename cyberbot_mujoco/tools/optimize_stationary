@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Optimize simulation-only stationary LQR weights against a standard impulse."""
+"""Optimize simulation-only stationary LQR weights with CMA-ES."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import os
 from pathlib import Path
-import random
 import subprocess
 import tempfile
+import warnings
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 import yaml
@@ -30,10 +31,17 @@ DEFAULT_PARAMETERS = (
 def arguments():
     share = Path(get_package_share_directory("cyberbot_mujoco"))
     parser = argparse.ArgumentParser(
-        description="Optimize a simulation profile using repeatable forward and reverse impulses.")
-    parser.add_argument("--profile", type=Path, default=share / "config/stationary.yaml")
+        description="Optimize a simulation profile with batch-capable CMA-ES.")
+    parser.add_argument("--profile", type=Path, default=share / "config/stationary_v2.yaml")
     parser.add_argument("--output", type=Path, default=Path("stationary_optimized.yaml"))
-    parser.add_argument("--iterations", type=int, default=20)
+    parser.add_argument("--generations", "--iterations", dest="generations", type=int, default=20,
+                        help="CMA-ES generations; --iterations remains as a compatible alias.")
+    parser.add_argument("--population", type=int, default=0,
+                        help="Population per generation; zero uses the CMA-ES default.")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Parallel candidate processes; headless mode is required above one.")
+    parser.add_argument("--sigma", type=float, default=0.6,
+                        help="Initial standard deviation in logarithmic parameter space.")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--duration-s", type=float, default=6.0)
     parser.add_argument("--disturbance-start-s", type=float, default=1.0)
@@ -45,33 +53,43 @@ def arguments():
                         help="Only apply the positive impulse instead of testing both signs.")
     parser.add_argument("--headless", action="store_true",
                         help="Disable the viewer and run faster than real time.")
-    parser.add_argument("--domain-id", type=int, default=228,
-                        help="Isolated ROS domain used by the child simulations.")
+    parser.add_argument("--domain-id", type=int, default=220,
+                        help="First isolated ROS domain; parallel workers use following IDs.")
     parser.add_argument("--parameters", nargs="+", default=list(DEFAULT_PARAMETERS))
     return parser.parse_args()
 
 
 def metric_score(metric):
+    """Score recovery while explicitly penalizing oscillation and rapid wobble."""
     if (not metric.get("disturbance_applied")
             or metric.get("controller_state") != "running"):
         return 1e6
-    score = (
+    peak_tilt = max(metric["maximum_pitch_rad"], metric["maximum_roll_rad"])
+    if peak_tilt > math.radians(15):
+        return 1e6 + peak_tilt
+    return (
         metric["path_length_m"]
         + 0.5 * metric["final_displacement_m"]
         + 0.15 * metric["settling_time_s"]
-        + 0.2 * metric["maximum_pitch_rad"]
-        + 0.2 * metric["maximum_roll_rad"]
+        + 6.0 * metric["pitch_rms_rad"]
+        + 6.0 * metric["roll_rms_rad"]
+        + 0.25 * metric["pitch_rate_rms_rad_s"]
+        + 0.25 * metric["roll_rate_rms_rad_s"]
+        + 0.05 * metric["maximum_pitch_rate_rad_s"]
+        + 0.05 * metric["maximum_roll_rate_rad_s"]
+        + metric["maximum_pitch_rad"]
+        + metric["maximum_roll_rad"]
+        + 0.01 * metric["pitch_oscillation_count"]
+        + 0.01 * metric["roll_oscillation_count"]
+        + (0.0 if metric["settled"] else 0.25)
     )
-    if max(metric["maximum_pitch_rad"], metric["maximum_roll_rad"]) > math.radians(35):
-        score += 100.0
-    return score
 
 
 def write_profile(path, parameters):
     path.write_text(yaml.safe_dump({"parameters": parameters}, sort_keys=False), encoding="ascii")
 
 
-def run_scenario(profile, args, force, directory, number):
+def run_scenario(profile, args, force, directory, number, domain_id):
     axis = 0 if args.axis == "x" else 1
     vector = [0.0, 0.0, 0.0]
     vector[axis] = force
@@ -83,7 +101,7 @@ def run_scenario(profile, args, force, directory, number):
         disturbance_duration_s=args.disturbance_duration_s,
         disturbance_force_n=vector, metrics_path=metrics)
     simulator = Path(get_package_prefix("cyberbot_mujoco")) / "lib/cyberbot_mujoco/simulator"
-    environment = dict(os.environ, ROS_DOMAIN_ID=str(args.domain_id), ROS_LOCALHOST_ONLY="1")
+    environment = dict(os.environ, ROS_DOMAIN_ID=str(domain_id), ROS_LOCALHOST_ONLY="1")
     if args.headless:
         environment.pop("DISPLAY", None)
         environment.pop("WAYLAND_DISPLAY", None)
@@ -96,67 +114,139 @@ def run_scenario(profile, args, force, directory, number):
     return json.loads(metrics.read_text(encoding="utf-8"))
 
 
-def evaluate(parameters, args, evaluation):
+def evaluate(parameters, args, evaluation, domain_id):
     with tempfile.TemporaryDirectory(prefix="cyberbot_optimize_") as temporary:
         directory = Path(temporary)
         profile = directory / "candidate.yaml"
         write_profile(profile, parameters)
         forces = [args.force_n] if args.one_direction else [args.force_n, -args.force_n]
         try:
-            metrics = [run_scenario(profile, args, force, directory, number)
+            metrics = [run_scenario(profile, args, force, directory, number, domain_id)
                        for number, force in enumerate(forces)]
         except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
-            print(f"{evaluation:03d}: rejected ({error})", flush=True)
-            return 1e6, []
+            return {"evaluation": evaluation, "score": 1e6, "metrics": [], "error": str(error)}
     scores = [metric_score(metric) for metric in metrics]
-    # Include the worst direction so a low average cannot hide an asymmetric response.
     score = sum(scores) / len(scores) + 0.25 * max(scores)
+    return {"evaluation": evaluation, "score": score, "metrics": metrics, "error": ""}
+
+
+def evaluate_batch(candidates, args, first_evaluation):
+    """Evaluate chunks so no two live processes ever share a ROS domain."""
+    results = []
+    for offset in range(0, len(candidates), args.workers):
+        chunk = candidates[offset:offset + args.workers]
+        with ThreadPoolExecutor(max_workers=len(chunk)) as executor:
+            futures = [executor.submit(
+                evaluate, parameters, args, first_evaluation + offset + index,
+                args.domain_id + index)
+                for index, parameters in enumerate(chunk)]
+            results.extend(future.result() for future in futures)
+    return results
+
+
+def print_result(result):
+    if result["error"]:
+        print(f"{result['evaluation']:04d}: rejected ({result['error']})", flush=True)
+        return
     summary = ", ".join(
-        f"path={item['path_length_m']:.3f}m settle={item['settling_time_s']:.2f}s"
-        for item in metrics)
-    print(f"{evaluation:03d}: score={score:.5f} {summary}", flush=True)
-    return score, metrics
+        f"path={item['path_length_m']:.3f}m settle={item['settling_time_s']:.2f}s "
+        f"pitch_rms={math.degrees(item['pitch_rms_rad']):.2f}deg "
+        f"rate_rms={item['pitch_rate_rms_rad_s']:.2f}rad/s"
+        for item in result["metrics"])
+    print(f"{result['evaluation']:04d}: score={result['score']:.5f} {summary}", flush=True)
 
 
 def main():
     args = arguments()
-    if args.iterations < 0 or args.duration_s <= 0 or args.force_n <= 0:
-        raise SystemExit("iterations must be non-negative; duration and force must be positive")
+    if (args.generations < 0 or args.population < 0 or args.workers < 1
+            or args.duration_s <= 0 or args.force_n <= 0 or args.sigma <= 0):
+        raise SystemExit("generations/population must be non-negative; workers, duration, force and sigma positive")
+    if args.workers > 1 and not args.headless:
+        raise SystemExit("parallel workers require --headless; replay selected candidates with the viewer")
+    if args.domain_id < 0 or args.domain_id + args.workers - 1 > 232:
+        raise SystemExit("ROS domain range must remain between 0 and 232")
     unknown = set(args.parameters) - set(TUNABLE_PARAMETER_NAMES)
     if unknown:
         raise SystemExit(f"parameter is not tunable: {sorted(unknown)[0]}")
+    try:
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="Could not import matplotlib.pyplot.*")
+            import cma
+    except ImportError as error:
+        raise SystemExit("CMA-ES requires the Python 'cma' package; re-enter the provided Nix shell") from error
+
     document = yaml.safe_load(args.profile.read_text(encoding="ascii"))
     source_parameters = dict(document.get("parameters", {}))
     config = load_profile(args.profile, TuningConfig.defaults(), TUNABLE_PARAMETER_NAMES)
-    best = dict(source_parameters)
+    baseline = dict(source_parameters)
+    initial_values = {}
     for name in args.parameters:
         value = config.values[name]
         if value <= 0:
             raise SystemExit(f"optimized parameter must be positive: {name}")
-        best[name] = value
-    initial = dict(best)
-    best_score, best_metrics = evaluate(best, args, 0)
-    randomizer = random.Random(args.seed)
-    for iteration in range(1, args.iterations + 1):
-        progress = iteration / max(1, args.iterations)
-        sigma = 0.8 * (1.0 - progress) + 0.12
-        candidate = dict(best)
-        for name in args.parameters:
-            lower = initial[name] / 10.0
-            upper = initial[name] * 10.0
-            candidate[name] = min(upper, max(lower,
-                best[name] * math.exp(randomizer.gauss(0.0, sigma))))
-        score, metrics = evaluate(candidate, args, iteration)
-        if score < best_score:
-            best_score, best, best_metrics = score, candidate, metrics
-            print(f"     new best: {best_score:.5f}", flush=True)
+        baseline[name] = value
+        initial_values[name] = value
+
+    baseline_result = evaluate(baseline, args, 0, args.domain_id)
+    baseline_result["parameters"] = dict(baseline)
+    baseline_result["generation"] = -1
+    baseline_result["new_best"] = True
+    print_result(baseline_result)
+    best = dict(baseline)
+    best_score = baseline_result["score"]
+    best_metrics = baseline_result["metrics"]
+    history = [baseline_result]
+
+    dimension = len(args.parameters)
+    bound = math.log(10.0)
+    options = {
+        "bounds": [[-bound] * dimension, [bound] * dimension],
+        "seed": args.seed,
+        "verbose": -9,
+        "verb_log": 0,
+    }
+    if args.population:
+        options["popsize"] = args.population
+    strategy = cma.CMAEvolutionStrategy([0.0] * dimension, args.sigma, options)
+    evaluation = 1
+    completed_generations = 0
+    for generation in range(args.generations):
+        if strategy.stop():
+            break
+        solutions = strategy.ask()
+        candidates = []
+        for solution in solutions:
+            candidate = dict(baseline)
+            for name, coordinate in zip(args.parameters, solution):
+                candidate[name] = initial_values[name] * math.exp(float(coordinate))
+            candidates.append(candidate)
+        results = evaluate_batch(candidates, args, evaluation)
+        strategy.tell(solutions, [result["score"] for result in results])
+        for candidate, result in zip(candidates, results):
+            result["parameters"] = candidate
+            result["generation"] = generation
+            result["new_best"] = result["score"] < best_score
+            print_result(result)
+            if result["new_best"]:
+                best_score = result["score"]
+                best = dict(candidate)
+                best_metrics = result["metrics"]
+                print(f"      new best: {best_score:.5f}", flush=True)
+            history.append(result)
+        evaluation += len(candidates)
+        completed_generations += 1
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_profile(args.output, best)
     report = args.output.with_suffix(".json")
     report.write_text(json.dumps({
+        "optimizer": "CMA-ES",
         "score": best_score,
         "profile": str(args.output),
-        "iterations": args.iterations,
+        "generations": completed_generations,
+        "population": strategy.popsize,
+        "evaluations": len(history),
+        "workers": args.workers,
         "seed": args.seed,
         "disturbance": {
             "axis": args.axis, "force_n": args.force_n,
@@ -164,6 +254,7 @@ def main():
             "both_directions": not args.one_direction,
         },
         "metrics": best_metrics,
+        "history": history,
     }, indent=2) + "\n", encoding="utf-8")
     print(f"Bestes Profil: {args.output} (score={best_score:.5f})")
     print(f"Bericht: {report}")

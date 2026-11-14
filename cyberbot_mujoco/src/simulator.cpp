@@ -661,7 +661,18 @@ int run()
   double maximum_displacement = 0.0;
   double maximum_pitch = 0.0;
   double maximum_roll = 0.0;
-  double last_unsettled_time = disturbance_start + disturbance_duration;
+  double maximum_pitch_rate = 0.0;
+  double maximum_roll_rate = 0.0;
+  double pitch_squared_integral = 0.0;
+  double roll_squared_integral = 0.0;
+  double pitch_rate_squared_integral = 0.0;
+  double roll_rate_squared_integral = 0.0;
+  double recovery_duration = 0.0;
+  double quiet_since = -1.0;
+  int pitch_rate_sign = 0;
+  int roll_rate_sign = 0;
+  int pitch_oscillations = 0;
+  int roll_oscillations = 0;
   bool disturbance_applied = false;
   RCLCPP_INFO(node->get_logger(), "MuJoCo running: 225 Hz, 8 substeps, namespace %s", ns.c_str());
   while (rclcpp::ok() && !stop_requested && (duration == 0 || simulation.data()->time < duration)) {
@@ -741,13 +752,36 @@ int run()
         2.0 * (q.y * q.w - q.z * q.x), -1.0, 1.0));
       const double roll = std::atan2(
         2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y));
+      const double roll_rate = truth.twist.twist.angular.x;
+      const double pitch_rate = truth.twist.twist.angular.y;
       maximum_pitch = std::max(maximum_pitch, std::abs(pitch));
       maximum_roll = std::max(maximum_roll, std::abs(roll));
-      if (simulation.data()->time >= disturbance_start + disturbance_duration &&
-        (std::abs(pitch) > 0.017453292519943295 || std::abs(roll) > 0.017453292519943295 ||
-        std::hypot(truth.twist.twist.linear.x, truth.twist.twist.linear.y) > 0.02))
-      {
-        last_unsettled_time = simulation.data()->time;
+      maximum_pitch_rate = std::max(maximum_pitch_rate, std::abs(pitch_rate));
+      maximum_roll_rate = std::max(maximum_roll_rate, std::abs(roll_rate));
+      const double disturbance_end = disturbance_start + disturbance_duration;
+      if (disturbance_start >= 0 && simulation.data()->time >= disturbance_end) {
+        recovery_duration += control_period;
+        pitch_squared_integral += pitch * pitch * control_period;
+        roll_squared_integral += roll * roll * control_period;
+        pitch_rate_squared_integral += pitch_rate * pitch_rate * control_period;
+        roll_rate_squared_integral += roll_rate * roll_rate * control_period;
+        auto count_reversal = [](double rate, int & previous_sign, int & count) {
+            if (std::abs(rate) < 0.1) {return;}
+            const int sign = rate > 0 ? 1 : -1;
+            if (previous_sign != 0 && sign != previous_sign) {++count;}
+            previous_sign = sign;
+          };
+        count_reversal(pitch_rate, pitch_rate_sign, pitch_oscillations);
+        count_reversal(roll_rate, roll_rate_sign, roll_oscillations);
+        const bool quiet = std::abs(pitch) <= 0.017453292519943295 &&
+          std::abs(roll) <= 0.017453292519943295 && std::abs(pitch_rate) <= 0.05 &&
+          std::abs(roll_rate) <= 0.05 &&
+          std::hypot(truth.twist.twist.linear.x, truth.twist.twist.linear.y) <= 0.02;
+        if (quiet) {
+          if (quiet_since < 0) {quiet_since = simulation.data()->time;}
+        } else {
+          quiet_since = -1.0;
+        }
       }
     } else {
       // Lifecycle switches still need an update tick while physical time is frozen.
@@ -782,6 +816,10 @@ int run()
     std::ofstream output(metrics_path);
     if (!output) {throw std::runtime_error("Cannot write simulation metrics: " + metrics_path);}
     const double disturbance_end = disturbance_start + disturbance_duration;
+    const double quiet_duration = quiet_since < 0 ? 0.0 : simulation.data()->time - quiet_since;
+    const bool settled = quiet_duration >= 0.5;
+    const double settling_time = settled ? quiet_since - disturbance_end : recovery_duration;
+    const double metric_duration = std::max(recovery_duration, control_period);
     output << std::setprecision(17)
            << "{\n  \"disturbance_applied\": " << (disturbance_applied ? "true" : "false")
            << ",\n  \"disturbance_impulse_ns\": "
@@ -792,10 +830,21 @@ int run()
            << ",\n  \"final_displacement_m\": "
            << std::hypot(previous_x - initial_x, previous_y - initial_y)
            << ",\n  \"maximum_displacement_m\": " << maximum_displacement
-           << ",\n  \"settling_time_s\": "
-           << std::max(0.0, last_unsettled_time - disturbance_end)
+           << ",\n  \"settled\": " << (settled ? "true" : "false")
+           << ",\n  \"settling_time_s\": " << std::max(0.0, settling_time)
+           << ",\n  \"quiet_duration_s\": " << quiet_duration
            << ",\n  \"maximum_pitch_rad\": " << maximum_pitch
            << ",\n  \"maximum_roll_rad\": " << maximum_roll
+           << ",\n  \"maximum_pitch_rate_rad_s\": " << maximum_pitch_rate
+           << ",\n  \"maximum_roll_rate_rad_s\": " << maximum_roll_rate
+           << ",\n  \"pitch_rms_rad\": " << std::sqrt(pitch_squared_integral / metric_duration)
+           << ",\n  \"roll_rms_rad\": " << std::sqrt(roll_squared_integral / metric_duration)
+           << ",\n  \"pitch_rate_rms_rad_s\": "
+           << std::sqrt(pitch_rate_squared_integral / metric_duration)
+           << ",\n  \"roll_rate_rms_rad_s\": "
+           << std::sqrt(roll_rate_squared_integral / metric_duration)
+           << ",\n  \"pitch_oscillation_count\": " << pitch_oscillations
+           << ",\n  \"roll_oscillation_count\": " << roll_oscillations
            << ",\n  \"controller_state\": \"" << balance_display.state
            << "\",\n  \"controller_reason\": \"" << balance_display.reason << "\"\n}\n";
   }

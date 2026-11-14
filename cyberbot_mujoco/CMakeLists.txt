@@ -56,6 +56,9 @@ if(BUILD_TESTING)
   ament_add_pytest_test(mujoco_launch test/test_launch.py TIMEOUT 90
     APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
       PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)
+  ament_add_pytest_test(mujoco_optimizer test/test_optimizer.py TIMEOUT 30
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)
 endif()
 
 ament_package()

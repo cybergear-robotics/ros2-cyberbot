@@ -66,24 +66,29 @@ ros2 launch cyberbot_mujoco mujoco.launch.py \
   tuning_profile:=stationary_v2.yaml
 ```
 
-The simulation-only optimizer opens the viewer, evaluates the positive and
-negative pulse in real time, varies the sagittal Q/R weights, and writes a new
-profile without overwriting the input:
+The simulation-only optimizer uses CMA-ES in logarithmic parameter space,
+evaluates the positive and negative pulse, and writes a new profile without
+overwriting the input. A parallel unattended run can use a population of eight:
 
 ```bash
 ros2 run cyberbot_mujoco optimize_stationary \
   --profile "$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/stationary_v2.yaml" \
-  --output /tmp/stationary_optimized.yaml --iterations 20
+  --output /tmp/stationary_optimized.yaml --headless \
+  --generations 20 --population 8 --workers 4
 ```
 
-Each direction opens a viewer run so the disturbance response is visible. Add
-`--headless` for unattended optimization faster than real time.
+Workers receive distinct ROS domains. Without `--headless`, one serial viewer
+shows every direction; replay the final profile visibly after a parallel run.
+`--iterations` remains an alias for `--generations`.
 
-Its objective combines travelled path, final displacement, settling time and
-peak pitch/roll. Use `--axis y` and explicitly select roll-related Q/R parameters
-for a lateral roll test. Optimization is bounded to a factor of ten around the
-starting weights and runs in isolated ROS domain 228. The result is a simulation
-candidate only; it is not applied to `/mcu` or physical hardware.
+The objective combines travelled path, final displacement, settling time,
+pitch/roll RMS, angular-rate RMS and peaks, peak tilt and oscillation reversals. Settling
+requires 0.5 continuous seconds below the angle, angular-rate and velocity
+thresholds; candidates above 15 degrees or without a running controller are
+rejected. Use `--axis y` and explicitly select roll-related Q/R parameters for a
+lateral roll test. Parameters remain within a factor of ten of the starting
+weights. The JSON report stores every candidate and whether it became a new best.
+Results remain simulation candidates and are never applied to `/mcu`.
 
 ### Video recording
 

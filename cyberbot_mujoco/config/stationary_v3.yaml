@@ -1,0 +1,8 @@
+parameters:
+  balance_pitch_rad: -0.01217
+  cost.q.body_position: 173.96307707756833
+  cost.q.pitch: 1870.0168217366393
+  cost.q.body_velocity: 43.893148693964335
+  cost.q.pitch_rate: 4.45128170004408
+  cost.r.torque_mean: 1.7309808231168768
+  cost.r.offset_mean: 15.041105811040234
