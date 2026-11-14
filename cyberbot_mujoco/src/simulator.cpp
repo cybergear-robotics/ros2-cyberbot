@@ -170,7 +170,7 @@ int run()
   }
   const auto path = node->declare_parameter<std::string>("model_path", "");
   const auto urdf = node->declare_parameter<std::string>("robot_description", "");
-  const bool headless = node->declare_parameter("headless", true);
+  const bool headless = node->declare_parameter("headless", false);
   const bool realtime = node->declare_parameter("realtime", true);
   bool paused = node->declare_parameter("paused", false);
   const double duration = node->declare_parameter("duration_s", 0.0);
@@ -228,8 +228,9 @@ int run()
     auto controller = manager->load_controller(name);
     if (!controller) {throw std::runtime_error("Cannot load controller " + name);}
     if (name == balance_name) {
-      const auto result = controller->get_node()->set_parameter(rclcpp::Parameter("enabled", false));
-      if (!result.successful) {throw std::runtime_error("Cannot disable balance at startup");}
+      const auto result = controller->get_node()->set_parameter(
+        rclcpp::Parameter("enabled", true));
+      if (!result.successful) {throw std::runtime_error("Cannot set startup balance state");}
     }
     if (manager->configure_controller(name) != controller_interface::return_type::OK) {
       throw std::runtime_error("Cannot configure controller " + name);

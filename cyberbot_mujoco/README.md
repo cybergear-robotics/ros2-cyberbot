@@ -11,26 +11,39 @@ Keep the firmware repository next to this ROS repository for the existing
 
 ```bash
 cyberbot-build
-ros2 launch cyberbot_mujoco mujoco.launch.py headless:=false paused:=true
+ros2 launch cyberbot_mujoco mujoco.launch.py
 ```
+
+The launch calculates the default LQR bundle from the installed SDF, loads all
+48 gains into `/sim/balance_controller`, enables that controller and starts
+physics. It never contacts `/mcu`.
 
 The native viewer has a tracking camera; drag with the left/right mouse buttons
 to rotate/move and scroll to zoom. `headless:=true` requires no graphics context.
-The launch defaults to headless, balancing disabled, and physics running unless
-`paused:=true` is supplied. A disabled controller does not keep an unstable robot
-upright: it can fall. For a bounded, unregulated headless smoke test:
+The launch defaults to the graphical viewer, balancing enabled, and physics
+running. For a bounded headless smoke test:
 
 ```bash
 ros2 launch cyberbot_mujoco mujoco.launch.py headless:=true realtime:=false duration_s:=2.0
 ```
 
-Load a candidate into the **simulation only**, while paused:
+To load a custom candidate instead of the calculated default, start paused and
+configure the **simulation only**:
 
 ```bash
+ros2 launch cyberbot_mujoco mujoco.launch.py paused:=true
 ros2 run cyberbot_balance configure --mcu-node /sim/balance_controller --apply --yaml-output /tmp/cyberbot-sim-gains.yaml
-ros2 param set /sim/balance_controller enabled true
 ros2 service call /sim/simulator/resume std_srvs/srv/Trigger '{}'
 ```
+
+After resuming, verify that regulation actually started:
+
+```bash
+ros2 topic echo --once /sim/balance_controller/status
+```
+
+The report must say `state: running`. `disabled` usually means reset disabled the
+controller; `unconfigured` means no complete gain bundle was accepted.
 
 The solver's reduced-model stability check is not a guarantee that this physical
 plant balances. These are explicit simulation commands, not a hardware workflow.
@@ -53,7 +66,7 @@ localhost DDS domains. The launch namespace must be `/sim` or a descendant.
 | Endpoint | Meaning |
 | --- | --- |
 | `/sim/controller_manager` | Standard ros2_control manager/services |
-| `/sim/balance_controller` | Shared controller parameters; defaults disabled |
+| `/sim/balance_controller` | Shared controller parameters; defaults enabled with calculated gains |
 | `/sim/balance_controller/status` | Actual disabled/waiting/running/faulted state and reason |
 | `/sim/balance_controller/cmd_vel` | Stamped forward/yaw reference |
 | `/sim/imu/data` | Body-frame simulated IMU |
@@ -117,8 +130,10 @@ sensor delay/noise, model identification, timestep convergence, and bounded
 closed-loop perturbation tests are needed before transferring optimized gains to
 hardware. Nothing here authorizes automatic physical gain changes or flashing.
 
-An initial isolated two-second run with the existing default gains produced
-brief nonzero wheel effort but fell to approximately 90 degrees pitch. This was
-not a successful balance validation or a gain optimization. Use the controller
-status topic to distinguish latched safety shutdowns from continued regulation
-before diagnosing or tuning the plant.
+An isolated reproduction without a gain bundle reported `unconfigured`, commanded
+exactly 0 Nm, exceeded 38 degrees pitch after roughly 0.6 s and then lay near 90
+degrees. With the default calculated gains correctly applied, the same neutral
+start remained below 0.30 degrees pitch for 10 s and stayed `running`; however,
+wheel speed drifted to roughly 0.081 m/s, so this is not yet a stationary-balance,
+perturbation, or hardware-transfer validation. Use the controller status topic to
+distinguish configuration errors and latched safety shutdowns from regulation.

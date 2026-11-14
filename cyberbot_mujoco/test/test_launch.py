@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from cyberbot_mujoco.prepare import prepare_simulation
+from tuning.lqr import GAIN_NAMES
 
 
 def test_prepared_interfaces_and_simulation_isolation(tmp_path):
@@ -18,10 +19,12 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
                            "/sim/joint_state_broadcaster", "/sim/imu_sensor_broadcaster",
                            "/sim/balance_controller"}
     balance = config["/sim/balance_controller"]["ros__parameters"]
-    assert balance["enabled"] is False
+    assert balance["enabled"] is True
     assert balance["model_housing_compensation"] is True
+    assert all(isinstance(balance[name], float) for name in GAIN_NAMES)
     simulator = config["/sim/simulator"]["ros__parameters"]
     assert simulator["paused"] is True
+    assert simulator["headless"] is False
     assert Path(simulator["model_path"]).is_file()
     root = ET.fromstring(simulator["robot_description"])
     control = root.find("ros2_control")
@@ -30,8 +33,6 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     assert len(control.findall("sensor/state_interface")) == 10
     assert len(root.findall("joint")) == 10
     assert "/mcu" not in path.read_text()
-
-
 def test_reject_hardware_namespace(tmp_path):
     with pytest.raises(ValueError, match="namespaces"):
         prepare_simulation(tmp_path, namespace="/mcu")
@@ -43,7 +44,7 @@ def test_installed_launch_bounded_without_display():
     env.pop("WAYLAND_DISPLAY", None)
     result = subprocess.run([
         "ros2", "launch", "cyberbot_mujoco", "mujoco.launch.py", "headless:=true",
-        "realtime:=false", "paused:=false", "duration_s:=0.1"],
+        "realtime:=false", "duration_s:=0.1"],
         env=env, capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "MuJoCo running: 225 Hz, 8 substeps, namespace /sim" in result.stdout

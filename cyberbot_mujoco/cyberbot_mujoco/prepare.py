@@ -46,7 +46,7 @@ def hardware_description(sdf_path):
     return ET.tostring(robot, encoding="unicode")
 
 
-def prepare_simulation(directory, *, namespace="/sim", headless=True, realtime=True,
+def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
                        paused=False, duration_s=0.0, sdf_path=None, model_config=None):
     """Write a self-contained params file and MJCF in a caller-owned directory."""
     from ament_index_python.packages import get_package_share_directory
@@ -62,6 +62,14 @@ def prepare_simulation(directory, *, namespace="/sim", headless=True, realtime=T
     model.write_text(generate_model(sdf_path, model_config))
     params = directory / "runtime.yaml"
     config = yaml.safe_load((share / "config/controllers.yaml").read_text())
+    from tuning.lqr import (DEFAULT_SAMPLE_PERIOD_S, LqrModel,
+                            calculate_discrete_lqr, controller_parameters,
+                            parse_robot_inertia)
+    result = calculate_discrete_lqr(
+        LqrModel(parse_robot_inertia(Path(sdf_path))), DEFAULT_SAMPLE_PERIOD_S)
+    config["balance_controller"]["ros__parameters"].update(
+        controller_parameters(result, balance_pitch_rad=0.0))
+    config["balance_controller"]["ros__parameters"]["enabled"] = True
     manager = config["controller_manager"]["ros__parameters"]
     for name in ("joint_state_broadcaster", "imu_sensor_broadcaster", "balance_controller"):
         manager[name]["params_file"] = [str(params)]

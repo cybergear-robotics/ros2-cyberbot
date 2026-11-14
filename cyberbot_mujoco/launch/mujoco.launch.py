@@ -39,7 +39,7 @@ def start(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("namespace", default_value="/sim"),
-        DeclareLaunchArgument("headless", default_value="true"),
+        DeclareLaunchArgument("headless", default_value="false"),
         DeclareLaunchArgument("realtime", default_value="true"),
         DeclareLaunchArgument("paused", default_value="false"),
         DeclareLaunchArgument("duration_s", default_value="0.0"),
