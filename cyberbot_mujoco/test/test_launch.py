@@ -30,6 +30,10 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     assert balance["balance_pitch_rad"] == pytest.approx(-0.01217)
     assert all(isinstance(balance[name], float) for name in GAIN_NAMES)
     simulator = config["/sim/simulator"]["ros__parameters"]
+    balance = config["/sim/balance_controller"]["ros__parameters"]
+    assert balance["height_limit_m"] == 0.05
+    assert balance["height_rate_limit_mps"] == 0.07
+    assert balance["terrain_roll_level_gain_mps_per_rad"] == 0.75
     assert simulator["paused"] is True
     assert simulator["headless"] is False
     assert simulator["disturbance_start_s"] == pytest.approx(1.0)

@@ -22,5 +22,9 @@ balance_controller:
     use_sim_time: true
     enabled: true
     model_housing_compensation: true
+    # Five centimetres per side compensate a ten-centimetre one-wheel obstacle.
+    height_limit_m: 0.05
+    height_rate_limit_mps: 0.07
+    terrain_roll_level_gain_mps_per_rad: 0.75
     sensor_timeout_s: 0.05
     command_timeout_s: 0.5

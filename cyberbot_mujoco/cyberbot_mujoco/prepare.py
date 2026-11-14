@@ -62,7 +62,9 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     directory.mkdir(parents=True, exist_ok=True)
     if sdf_path is None:
         sdf_path = Path(get_package_share_directory("cyberbot_description")) / "sdf/robot.sdf"
-    share = Path(get_package_share_directory("cyberbot_mujoco"))
+    source_share = Path(__file__).resolve().parents[1]
+    share = source_share if (source_share / "config/controllers.yaml").is_file() else Path(
+        get_package_share_directory("cyberbot_mujoco"))
     model = directory / "robot.xml"
     model.write_text(generate_model(sdf_path, model_config))
     params = directory / "runtime.yaml"
