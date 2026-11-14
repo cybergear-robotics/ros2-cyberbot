@@ -15,7 +15,10 @@ from tuning.lqr import GAIN_NAMES
 def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     profile = tmp_path / "profile.yaml"
     profile.write_text("parameters:\n  balance_pitch_rad: -0.01217\n")
-    path = prepare_simulation(tmp_path, paused=True, tuning_profile=profile)
+    metrics = tmp_path / "metrics.json"
+    path = prepare_simulation(tmp_path, paused=True, tuning_profile=profile,
+                              disturbance_start_s=1.0, disturbance_force_n=(20.0, 0.0, 0.0),
+                              metrics_path=metrics)
     config = yaml.safe_load(path.read_text())
     assert set(config) == {"/sim/simulator", "/sim/controller_manager",
                            "/sim/joint_state_broadcaster", "/sim/imu_sensor_broadcaster",
@@ -28,6 +31,9 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     simulator = config["/sim/simulator"]["ros__parameters"]
     assert simulator["paused"] is True
     assert simulator["headless"] is False
+    assert simulator["disturbance_start_s"] == pytest.approx(1.0)
+    assert simulator["disturbance_force_n"] == [20.0, 0.0, 0.0]
+    assert simulator["metrics_path"] == str(metrics)
     assert Path(simulator["model_path"]).is_file()
     root = ET.fromstring(simulator["robot_description"])
     control = root.find("ros2_control")

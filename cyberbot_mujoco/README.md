@@ -45,12 +45,45 @@ ros2 service call /sim/simulator/resume std_srvs/srv/Trigger '{}'
 
 Reproducible tuning candidates belong in a tuner profile. A profile name is
 resolved below this package's `config/` directory; an absolute path can also be
-used. The stationary simulation candidate currently changes only the pitch
-reference while retaining the default calculated gains:
+used. The stationary simulation candidate contains a pitch trim and Q/R weights
+selected by the repeatable bidirectional impulse optimization below:
 
 ```bash
 ros2 launch cyberbot_mujoco mujoco.launch.py tuning_profile:=stationary.yaml
 ```
+
+### Reproducible disturbance and stationary optimization
+
+A visible run can apply a world-frame force pulse to the base. This is the
+repeatable equivalent of a ball impact; force times duration is the impulse.
+The following example applies `10 N * 0.08 s = 0.8 Ns` in the forward direction
+and writes recovery metrics:
+
+```bash
+ros2 launch cyberbot_mujoco mujoco.launch.py \
+  duration_s:=6 disturbance_start_s:=1 disturbance_duration_s:=0.08 \
+  disturbance_force_n:=10,0,0 metrics_path:=/tmp/cyberbot-impact.json \
+  tuning_profile:=stationary.yaml
+```
+
+The simulation-only optimizer opens the viewer, evaluates the positive and
+negative pulse in real time, varies the sagittal Q/R weights, and writes a new
+profile without overwriting the input:
+
+```bash
+ros2 run cyberbot_mujoco optimize_stationary \
+  --profile "$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/stationary.yaml" \
+  --output /tmp/stationary_optimized.yaml --iterations 20
+```
+
+Each direction opens a viewer run so the disturbance response is visible. Add
+`--headless` for unattended optimization faster than real time.
+
+Its objective combines travelled path, final displacement, settling time and
+peak pitch/roll. Use `--axis y` and explicitly select roll-related Q/R parameters
+for a lateral roll test. Optimization is bounded to a factor of ten around the
+starting weights and runs in isolated ROS domain 228. The result is a simulation
+candidate only; it is not applied to `/mcu` or physical hardware.
 
 After resuming, verify that regulation actually started:
 

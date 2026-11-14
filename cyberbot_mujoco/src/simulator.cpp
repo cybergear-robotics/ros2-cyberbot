@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <csignal>
 #include <future>
+#include <fstream>
+#include <iomanip>
 #include <thread>
 #include <utility>
 
@@ -256,15 +258,26 @@ int run()
   const bool realtime = node->declare_parameter("realtime", true);
   bool paused = node->declare_parameter("paused", false);
   const double duration = node->declare_parameter("duration_s", 0.0);
+  const double disturbance_start = node->declare_parameter("disturbance_start_s", -1.0);
+  const double disturbance_duration = node->declare_parameter("disturbance_duration_s", 0.08);
+  const auto disturbance_force = node->declare_parameter<std::vector<double>>(
+    "disturbance_force_n", {0.0, 0.0, 0.0});
+  const auto metrics_path = node->declare_parameter<std::string>("metrics_path", "");
   const int substeps = node->declare_parameter("physics_substeps", physics_substeps);
   const int rate = node->declare_parameter("control_rate_hz", 225);
   const auto balance_name = node->declare_parameter<std::string>("balance_controller", "balance_controller");
   const auto controllers = node->declare_parameter<std::vector<std::string>>(
     "controllers", {"joint_state_broadcaster", "imu_sensor_broadcaster", "balance_controller"});
   if (path.empty() || urdf.empty() || !std::isfinite(duration) || duration < 0 ||
-    substeps != physics_substeps || rate != 225)
+    substeps != physics_substeps || rate != 225 || disturbance_force.size() != 3 ||
+    !std::isfinite(disturbance_start) || !std::isfinite(disturbance_duration) ||
+    disturbance_duration < 0 ||
+    !std::all_of(disturbance_force.begin(), disturbance_force.end(), [](double value) {
+      return std::isfinite(value) && std::abs(value) <= 60.0;
+    }))
   {
-    throw std::runtime_error("Require model_path, robot_description, duration_s >= 0, substeps 8 and 225 Hz");
+    throw std::runtime_error(
+            "Require valid paths, duration, 3D disturbance <= 60 N, substeps 8 and 225 Hz");
   }
   Simulation simulation(path);
   // Jazzy treats a zero update timestamp as an unavailable simulation clock.
@@ -399,6 +412,18 @@ int run()
   auto next_frame = deadline;
   const auto wall_period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
     std::chrono::duration<double>(control_period));
+  const int base_body = simulation.base_body();
+  const auto * initial_position = simulation.data()->xpos + 3 * base_body;
+  const double initial_x = initial_position[0];
+  const double initial_y = initial_position[1];
+  double previous_x = initial_x;
+  double previous_y = initial_y;
+  double path_length = 0.0;
+  double maximum_displacement = 0.0;
+  double maximum_pitch = 0.0;
+  double maximum_roll = 0.0;
+  double last_unsettled_time = disturbance_start + disturbance_duration;
+  bool disturbance_applied = false;
   RCLCPP_INFO(node->get_logger(), "MuJoCo running: 225 Hz, 8 substeps, namespace %s", ns.c_str());
   while (rclcpp::ok() && !stop_requested && (duration == 0 || simulation.data()->time < duration)) {
     loop_executor->spin_some();
@@ -433,7 +458,16 @@ int run()
       }
       manager->write(now(), period);
       if (viewer) {viewer->apply_force();}
+      auto * base_wrench = simulation.data()->xfrc_applied + 6 * base_body;
+      const bool disturbing = disturbance_start >= 0 &&
+        simulation.data()->time >= disturbance_start &&
+        simulation.data()->time < disturbance_start + disturbance_duration;
+      if (disturbing) {
+        for (size_t axis = 0; axis < 3; ++axis) {base_wrench[axis] += disturbance_force[axis];}
+        disturbance_applied = true;
+      }
       simulation.step();
+      for (size_t axis = 0; axis < 3; ++axis) {base_wrench[axis] -= disturbing ? disturbance_force[axis] : 0.0;}
       nav_msgs::msg::Odometry truth;
       truth.header.stamp = now();
       truth.header.frame_id = "world";
@@ -456,6 +490,26 @@ int run()
       truth.twist.twist.linear.y = velocity[4];
       truth.twist.twist.linear.z = velocity[5];
       truth_pub->publish(truth);
+      const double dx = truth.pose.pose.position.x - previous_x;
+      const double dy = truth.pose.pose.position.y - previous_y;
+      path_length += std::hypot(dx, dy);
+      previous_x = truth.pose.pose.position.x;
+      previous_y = truth.pose.pose.position.y;
+      maximum_displacement = std::max(maximum_displacement,
+        std::hypot(previous_x - initial_x, previous_y - initial_y));
+      const auto & q = truth.pose.pose.orientation;
+      const double pitch = std::asin(std::clamp(
+        2.0 * (q.y * q.w - q.z * q.x), -1.0, 1.0));
+      const double roll = std::atan2(
+        2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y));
+      maximum_pitch = std::max(maximum_pitch, std::abs(pitch));
+      maximum_roll = std::max(maximum_roll, std::abs(roll));
+      if (simulation.data()->time >= disturbance_start + disturbance_duration &&
+        (std::abs(pitch) > 0.017453292519943295 || std::abs(roll) > 0.017453292519943295 ||
+        std::hypot(truth.twist.twist.linear.x, truth.twist.twist.linear.y) > 0.02))
+      {
+        last_unsettled_time = simulation.data()->time;
+      }
     } else {
       // Lifecycle switches still need an update tick while physical time is frozen.
       const auto frozen = rclcpp::Duration::from_seconds(0.0);
@@ -478,6 +532,27 @@ int run()
       std::this_thread::sleep_for(std::chrono::milliseconds(2));
       deadline = std::chrono::steady_clock::now();
     }
+  }
+  if (!metrics_path.empty()) {
+    std::ofstream output(metrics_path);
+    if (!output) {throw std::runtime_error("Cannot write simulation metrics: " + metrics_path);}
+    const double disturbance_end = disturbance_start + disturbance_duration;
+    output << std::setprecision(17)
+           << "{\n  \"disturbance_applied\": " << (disturbance_applied ? "true" : "false")
+           << ",\n  \"disturbance_impulse_ns\": "
+           << disturbance_duration * std::sqrt(
+      disturbance_force[0] * disturbance_force[0] + disturbance_force[1] * disturbance_force[1] +
+      disturbance_force[2] * disturbance_force[2])
+           << ",\n  \"path_length_m\": " << path_length
+           << ",\n  \"final_displacement_m\": "
+           << std::hypot(previous_x - initial_x, previous_y - initial_y)
+           << ",\n  \"maximum_displacement_m\": " << maximum_displacement
+           << ",\n  \"settling_time_s\": "
+           << std::max(0.0, last_unsettled_time - disturbance_end)
+           << ",\n  \"maximum_pitch_rad\": " << maximum_pitch
+           << ",\n  \"maximum_roll_rad\": " << maximum_roll
+           << ",\n  \"controller_state\": \"" << balance_display.state
+           << "\",\n  \"controller_reason\": \"" << balance_display.reason << "\"\n}\n";
   }
   manager_executor.stop();
   manager->shutdown_controllers();

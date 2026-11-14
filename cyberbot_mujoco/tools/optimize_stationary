@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Optimize simulation-only stationary LQR weights against a standard impulse."""
+
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import random
+import subprocess
+import tempfile
+
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
+import yaml
+
+from cyberbot_mujoco.prepare import prepare_simulation
+from tuning.tuning import TUNABLE_PARAMETER_NAMES, TuningConfig, load_profile
+
+
+DEFAULT_PARAMETERS = (
+    "cost.q.body_position",
+    "cost.q.pitch",
+    "cost.q.body_velocity",
+    "cost.q.pitch_rate",
+    "cost.r.torque_mean",
+    "cost.r.offset_mean",
+)
+
+
+def arguments():
+    share = Path(get_package_share_directory("cyberbot_mujoco"))
+    parser = argparse.ArgumentParser(
+        description="Optimize a simulation profile using repeatable forward and reverse impulses.")
+    parser.add_argument("--profile", type=Path, default=share / "config/stationary.yaml")
+    parser.add_argument("--output", type=Path, default=Path("stationary_optimized.yaml"))
+    parser.add_argument("--iterations", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--duration-s", type=float, default=6.0)
+    parser.add_argument("--disturbance-start-s", type=float, default=1.0)
+    parser.add_argument("--disturbance-duration-s", type=float, default=0.08)
+    parser.add_argument("--force-n", type=float, default=10.0)
+    parser.add_argument("--axis", choices=("x", "y"), default="x",
+                        help="x tests driving/pitch recovery; y tests lateral/roll recovery.")
+    parser.add_argument("--one-direction", action="store_true",
+                        help="Only apply the positive impulse instead of testing both signs.")
+    parser.add_argument("--headless", action="store_true",
+                        help="Disable the viewer and run faster than real time.")
+    parser.add_argument("--domain-id", type=int, default=228,
+                        help="Isolated ROS domain used by the child simulations.")
+    parser.add_argument("--parameters", nargs="+", default=list(DEFAULT_PARAMETERS))
+    return parser.parse_args()
+
+
+def metric_score(metric):
+    if (not metric.get("disturbance_applied")
+            or metric.get("controller_state") != "running"):
+        return 1e6
+    score = (
+        metric["path_length_m"]
+        + 0.5 * metric["final_displacement_m"]
+        + 0.15 * metric["settling_time_s"]
+        + 0.2 * metric["maximum_pitch_rad"]
+        + 0.2 * metric["maximum_roll_rad"]
+    )
+    if max(metric["maximum_pitch_rad"], metric["maximum_roll_rad"]) > math.radians(35):
+        score += 100.0
+    return score
+
+
+def write_profile(path, parameters):
+    path.write_text(yaml.safe_dump({"parameters": parameters}, sort_keys=False), encoding="ascii")
+
+
+def run_scenario(profile, args, force, directory, number):
+    axis = 0 if args.axis == "x" else 1
+    vector = [0.0, 0.0, 0.0]
+    vector[axis] = force
+    metrics = directory / f"metrics_{number}.json"
+    runtime = prepare_simulation(
+        directory / f"runtime_{number}", headless=args.headless, realtime=not args.headless,
+        duration_s=args.duration_s, tuning_profile=profile,
+        disturbance_start_s=args.disturbance_start_s,
+        disturbance_duration_s=args.disturbance_duration_s,
+        disturbance_force_n=vector, metrics_path=metrics)
+    simulator = Path(get_package_prefix("cyberbot_mujoco")) / "lib/cyberbot_mujoco/simulator"
+    environment = dict(os.environ, ROS_DOMAIN_ID=str(args.domain_id), ROS_LOCALHOST_ONLY="1")
+    if args.headless:
+        environment.pop("DISPLAY", None)
+        environment.pop("WAYLAND_DISPLAY", None)
+    result = subprocess.run(
+        [str(simulator), "--ros-args", "--params-file", str(runtime)],
+        env=environment, capture_output=True, text=True, timeout=60)
+    if result.returncode or not metrics.is_file():
+        detail = (result.stdout + result.stderr).strip().splitlines()
+        raise RuntimeError(detail[-1] if detail else f"simulator exited with {result.returncode}")
+    return json.loads(metrics.read_text(encoding="utf-8"))
+
+
+def evaluate(parameters, args, evaluation):
+    with tempfile.TemporaryDirectory(prefix="cyberbot_optimize_") as temporary:
+        directory = Path(temporary)
+        profile = directory / "candidate.yaml"
+        write_profile(profile, parameters)
+        forces = [args.force_n] if args.one_direction else [args.force_n, -args.force_n]
+        try:
+            metrics = [run_scenario(profile, args, force, directory, number)
+                       for number, force in enumerate(forces)]
+        except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
+            print(f"{evaluation:03d}: rejected ({error})", flush=True)
+            return 1e6, []
+    scores = [metric_score(metric) for metric in metrics]
+    # Include the worst direction so a low average cannot hide an asymmetric response.
+    score = sum(scores) / len(scores) + 0.25 * max(scores)
+    summary = ", ".join(
+        f"path={item['path_length_m']:.3f}m settle={item['settling_time_s']:.2f}s"
+        for item in metrics)
+    print(f"{evaluation:03d}: score={score:.5f} {summary}", flush=True)
+    return score, metrics
+
+
+def main():
+    args = arguments()
+    if args.iterations < 0 or args.duration_s <= 0 or args.force_n <= 0:
+        raise SystemExit("iterations must be non-negative; duration and force must be positive")
+    unknown = set(args.parameters) - set(TUNABLE_PARAMETER_NAMES)
+    if unknown:
+        raise SystemExit(f"parameter is not tunable: {sorted(unknown)[0]}")
+    document = yaml.safe_load(args.profile.read_text(encoding="ascii"))
+    source_parameters = dict(document.get("parameters", {}))
+    config = load_profile(args.profile, TuningConfig.defaults(), TUNABLE_PARAMETER_NAMES)
+    best = dict(source_parameters)
+    for name in args.parameters:
+        value = config.values[name]
+        if value <= 0:
+            raise SystemExit(f"optimized parameter must be positive: {name}")
+        best[name] = value
+    initial = dict(best)
+    best_score, best_metrics = evaluate(best, args, 0)
+    randomizer = random.Random(args.seed)
+    for iteration in range(1, args.iterations + 1):
+        progress = iteration / max(1, args.iterations)
+        sigma = 0.8 * (1.0 - progress) + 0.12
+        candidate = dict(best)
+        for name in args.parameters:
+            lower = initial[name] / 10.0
+            upper = initial[name] * 10.0
+            candidate[name] = min(upper, max(lower,
+                best[name] * math.exp(randomizer.gauss(0.0, sigma))))
+        score, metrics = evaluate(candidate, args, iteration)
+        if score < best_score:
+            best_score, best, best_metrics = score, candidate, metrics
+            print(f"     new best: {best_score:.5f}", flush=True)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    write_profile(args.output, best)
+    report = args.output.with_suffix(".json")
+    report.write_text(json.dumps({
+        "score": best_score,
+        "profile": str(args.output),
+        "iterations": args.iterations,
+        "seed": args.seed,
+        "disturbance": {
+            "axis": args.axis, "force_n": args.force_n,
+            "duration_s": args.disturbance_duration_s,
+            "both_directions": not args.one_direction,
+        },
+        "metrics": best_metrics,
+    }, indent=2) + "\n", encoding="utf-8")
+    print(f"Bestes Profil: {args.output} (score={best_score:.5f})")
+    print(f"Bericht: {report}")
+
+
+if __name__ == "__main__":
+    main()

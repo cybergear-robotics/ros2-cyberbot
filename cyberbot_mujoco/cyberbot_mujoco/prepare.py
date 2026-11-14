@@ -49,7 +49,9 @@ def hardware_description(sdf_path):
 
 def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
                        paused=False, duration_s=0.0, sdf_path=None, model_config=None,
-                       tuning_profile=None):
+                       tuning_profile=None, disturbance_start_s=-1.0,
+                       disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
+                       metrics_path=None):
     """Write a self-contained params file and MJCF in a caller-owned directory."""
     from ament_index_python.packages import get_package_share_directory
     if namespace != "/sim" and not namespace.startswith("/sim/"):
@@ -95,6 +97,10 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     config["simulator"] = {"ros__parameters": {
         "namespace": namespace, "model_path": str(model),
         "robot_description": hardware_description(sdf_path), "headless": headless,
-        "realtime": realtime, "paused": paused, "duration_s": duration_s}}
+        "realtime": realtime, "paused": paused, "duration_s": duration_s,
+        "disturbance_start_s": float(disturbance_start_s),
+        "disturbance_duration_s": float(disturbance_duration_s),
+        "disturbance_force_n": [float(value) for value in disturbance_force_n],
+        "metrics_path": str(metrics_path) if metrics_path is not None else ""}}
     params.write_text(yaml.safe_dump({f"{namespace}/{name}": values for name, values in config.items()}))
     return params

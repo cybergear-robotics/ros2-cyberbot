@@ -1,0 +1,10 @@
+# Simulation-only candidate: neutral trim plus a bidirectional 0.8 Ns impulse sweep.
+# Model assumptions and this candidate are not hardware validated.
+parameters:
+  balance_pitch_rad: -0.01217
+  cost.q.body_position: 32.987603209914035
+  cost.q.pitch: 459.82435285262267
+  cost.q.body_velocity: 49.87224749480839
+  cost.q.pitch_rate: 10.118995292797006
+  cost.r.torque_mean: 3.8336400139547564
+  cost.r.offset_mean: 32.100608577012395

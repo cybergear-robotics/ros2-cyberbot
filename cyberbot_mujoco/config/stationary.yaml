@@ -1,4 +1,0 @@
-# Simulation-only stationary candidate from a neutral-start trim sweep.
-# Retains the default Q/R and model assumptions; not hardware validated.
-parameters:
-  balance_pitch_rad: -0.01217

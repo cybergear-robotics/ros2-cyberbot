@@ -33,7 +33,7 @@ ament_target_dependencies(simulator PUBLIC controller_manager diagnostic_msgs li
 ament_python_install_package(${PROJECT_NAME})
 install(TARGETS simulator model_kinematics DESTINATION lib/${PROJECT_NAME})
 install(TARGETS cyberbot_mujoco_runtime LIBRARY DESTINATION lib)
-install(PROGRAMS tools/generate_model DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS tools/generate_model tools/optimize_stationary DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
 install(FILES README.md DESTINATION share/${PROJECT_NAME})
 

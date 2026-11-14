@@ -4,6 +4,7 @@ Set CYBERBOT_SIMULATOR and CYBERBOT_RUNTIME_TEST to built executables when testi
 before installation. The smoke test launches its own process in an isolated domain.
 """
 
+import json
 import math
 import os
 from pathlib import Path
@@ -212,9 +213,12 @@ def test_ros_pause_reset_and_broadcasters(model_path, tmp_path, monkeypatch):
 def test_bounded_headless_runtime(model_path, tmp_path):
     program = executable("simulator", "CYBERBOT_SIMULATOR")
     params = tmp_path / "bounded.yaml"
+    metrics = tmp_path / "metrics.json"
     params.write_text(yaml.safe_dump({"/sim/simulator": {"ros__parameters": {
         "model_path": str(model_path), "robot_description": hardware_description(),
         "duration_s": 0.05, "realtime": False, "headless": True,
+        "disturbance_start_s": 0.01, "disturbance_duration_s": 0.02,
+        "disturbance_force_n": [10.0, 0.0, 0.0], "metrics_path": str(metrics),
         "controllers": ["joint_state_broadcaster"]}},
         "/sim/controller_manager": {"ros__parameters": {"update_rate": 225,
             "joint_state_broadcaster": {"type": "joint_state_broadcaster/JointStateBroadcaster"}}}}))
@@ -224,3 +228,7 @@ def test_bounded_headless_runtime(model_path, tmp_path):
     result = subprocess.run([program, "--ros-args", "--params-file", str(params)], env=env,
                             capture_output=True, text=True, timeout=15)
     assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(metrics.read_text())
+    assert report["disturbance_applied"] is True
+    assert report["disturbance_impulse_ns"] == pytest.approx(0.2)
+    assert report["path_length_m"] > 0
