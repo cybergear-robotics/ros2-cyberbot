@@ -1,0 +1,50 @@
+"""Verify the installed launch path, not just direct native runtime construction."""
+
+import os
+from pathlib import Path
+import subprocess
+import xml.etree.ElementTree as ET
+
+import pytest
+import yaml
+
+from cyberbot_mujoco.prepare import prepare_simulation
+
+
+def test_prepared_interfaces_and_simulation_isolation(tmp_path):
+    path = prepare_simulation(tmp_path, paused=True)
+    config = yaml.safe_load(path.read_text())
+    assert set(config) == {"/sim/simulator", "/sim/controller_manager",
+                           "/sim/joint_state_broadcaster", "/sim/imu_sensor_broadcaster",
+                           "/sim/balance_controller"}
+    balance = config["/sim/balance_controller"]["ros__parameters"]
+    assert balance["enabled"] is False
+    assert balance["model_housing_compensation"] is True
+    simulator = config["/sim/simulator"]["ros__parameters"]
+    assert simulator["paused"] is True
+    assert Path(simulator["model_path"]).is_file()
+    root = ET.fromstring(simulator["robot_description"])
+    control = root.find("ros2_control")
+    assert len(control.findall("joint/command_interface")) == 6
+    assert len(control.findall("joint/state_interface")) == 30
+    assert len(control.findall("sensor/state_interface")) == 10
+    assert len(root.findall("joint")) == 10
+    assert "/mcu" not in path.read_text()
+
+
+def test_reject_hardware_namespace(tmp_path):
+    with pytest.raises(ValueError, match="namespaces"):
+        prepare_simulation(tmp_path, namespace="/mcu")
+
+
+def test_installed_launch_bounded_without_display():
+    env = dict(os.environ, ROS_DOMAIN_ID="184", ROS_LOCALHOST_ONLY="1")
+    env.pop("DISPLAY", None)
+    env.pop("WAYLAND_DISPLAY", None)
+    result = subprocess.run([
+        "ros2", "launch", "cyberbot_mujoco", "mujoco.launch.py", "headless:=true",
+        "realtime:=false", "paused:=false", "duration_s:=0.1"],
+        env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "MuJoCo running: 225 Hz, 8 substeps, namespace /sim" in result.stdout
+    assert "process has finished cleanly" in result.stdout

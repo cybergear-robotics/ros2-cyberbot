@@ -1,0 +1,79 @@
+"""Prepare isolated simulation assets; never discover or configure an MCU."""
+
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+import yaml
+
+from .model import ACTIVE_JOINTS, WHEEL_JOINTS, generate_model
+
+
+def hardware_description(sdf_path):
+    """Retain the SDF tree coordinates; closure is physical MJCF, not URDF."""
+    model = ET.parse(sdf_path).getroot().find("model")
+    robot = ET.Element("robot", name="cyberbot")
+    for link in model.findall("link"):
+        ET.SubElement(robot, "link", name=link.get("name"))
+    for joint in model.findall("joint"):
+        name = joint.get("name")
+        target = ET.SubElement(robot, "joint", name=name,
+                               type="continuous" if name in WHEEL_JOINTS else "revolute")
+        ET.SubElement(target, "parent", link=joint.findtext("parent"))
+        ET.SubElement(target, "child", link=joint.findtext("child"))
+        pose = joint.findtext("pose").split()
+        ET.SubElement(target, "origin", xyz=" ".join(pose[:3]), rpy=" ".join(pose[3:]))
+        ET.SubElement(target, "axis", xyz=joint.findtext("axis/xyz"))
+        limits = {"effort": joint.findtext("axis/limit/effort"),
+                  "velocity": "30" if name in ACTIVE_JOINTS else joint.findtext("axis/limit/velocity")}
+        if name not in WHEEL_JOINTS:
+            limits.update(lower=joint.findtext("axis/limit/lower"), upper=joint.findtext("axis/limit/upper"))
+        ET.SubElement(target, "limit", **limits)
+    control = ET.SubElement(robot, "ros2_control", name="MujocoSystem", type="system")
+    ET.SubElement(ET.SubElement(control, "hardware"), "plugin").text = "cyberbot_mujoco/MujocoSystem"
+    for joint in model.findall("joint"):
+        name = joint.get("name")
+        target = ET.SubElement(control, "joint", name=name)
+        for interface in ("position", "velocity", "effort"):
+            ET.SubElement(target, "state_interface", name=interface)
+        if name in ACTIVE_JOINTS or name in WHEEL_JOINTS:
+            ET.SubElement(target, "command_interface",
+                          name="position" if name in ACTIVE_JOINTS else "effort")
+    imu = ET.SubElement(control, "sensor", name="imu")
+    for group, axes in (("orientation", "xyzw"), ("angular_velocity", "xyz"),
+                        ("linear_acceleration", "xyz")):
+        for axis in axes:
+            ET.SubElement(imu, "state_interface", name=f"{group}.{axis}")
+    return ET.tostring(robot, encoding="unicode")
+
+
+def prepare_simulation(directory, *, namespace="/sim", headless=True, realtime=True,
+                       paused=False, duration_s=0.0, sdf_path=None, model_config=None):
+    """Write a self-contained params file and MJCF in a caller-owned directory."""
+    from ament_index_python.packages import get_package_share_directory
+    if namespace != "/sim" and not namespace.startswith("/sim/"):
+        raise ValueError("Simulation namespaces must be /sim or descendants")
+    namespace = namespace.rstrip("/")
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    if sdf_path is None:
+        sdf_path = Path(get_package_share_directory("cyberbot_description")) / "sdf/robot.sdf"
+    share = Path(get_package_share_directory("cyberbot_mujoco"))
+    model = directory / "robot.xml"
+    model.write_text(generate_model(sdf_path, model_config))
+    params = directory / "runtime.yaml"
+    config = yaml.safe_load((share / "config/controllers.yaml").read_text())
+    manager = config["controller_manager"]["ros__parameters"]
+    for name in ("joint_state_broadcaster", "imu_sensor_broadcaster", "balance_controller"):
+        manager[name]["params_file"] = [str(params)]
+    manager["joint_state_broadcaster"]["node_options_args"] = [
+        "--ros-args", "-r", f"joint_states:={namespace}/joint_state"]
+    manager["imu_sensor_broadcaster"]["node_options_args"] = [
+        "--ros-args", "-r", f"~/imu:={namespace}/imu/data"]
+    manager["balance_controller"]["node_options_args"] = [
+        "--ros-args", "-r", f"~/imu:={namespace}/imu/data"]
+    config["simulator"] = {"ros__parameters": {
+        "namespace": namespace, "model_path": str(model),
+        "robot_description": hardware_description(sdf_path), "headless": headless,
+        "realtime": realtime, "paused": paused, "duration_s": duration_s}}
+    params.write_text(yaml.safe_dump({f"{namespace}/{name}": values for name, values in config.items()}))
+    return params

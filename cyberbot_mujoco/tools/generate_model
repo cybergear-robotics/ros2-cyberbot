@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Installed entry point for the offline SDF -> MJCF generator."""
+from cyberbot_mujoco.model import main
+
+if __name__ == "__main__":
+    main()

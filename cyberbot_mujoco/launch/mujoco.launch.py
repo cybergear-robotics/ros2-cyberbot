@@ -1,0 +1,48 @@
+"""Launch only simulated endpoints. No hardware configurator or MCU clients."""
+
+import tempfile
+
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, EmitEvent, OpaqueFunction, RegisterEventHandler
+from launch.event_handlers import OnProcessExit, OnShutdown
+from launch.events import Shutdown
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+from cyberbot_mujoco.prepare import prepare_simulation
+
+
+def start(context):
+    def boolean(name):
+        value = LaunchConfiguration(name).perform(context).lower()
+        if value not in ("true", "false"):
+            raise ValueError(f"{name} must be true or false")
+        return value == "true"
+
+    namespace = LaunchConfiguration("namespace").perform(context)
+    directory = tempfile.TemporaryDirectory(prefix="cyberbot_mujoco_")
+    params = prepare_simulation(
+        directory.name, namespace=namespace, headless=boolean("headless"),
+        realtime=boolean("realtime"), paused=boolean("paused"),
+        duration_s=float(LaunchConfiguration("duration_s").perform(context)),
+        model_config=LaunchConfiguration("model_config").perform(context) or None)
+    simulator = Node(package="cyberbot_mujoco", executable="simulator", namespace=namespace,
+                     name="simulator", output="screen", parameters=[str(params)])
+    return [
+        RegisterEventHandler(OnShutdown(on_shutdown=lambda event, context: directory.cleanup())),
+        RegisterEventHandler(OnProcessExit(target_action=simulator, on_exit=[
+            EmitEvent(event=Shutdown(reason="MuJoCo simulator exited"))])),
+        simulator,
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument("namespace", default_value="/sim"),
+        DeclareLaunchArgument("headless", default_value="true"),
+        DeclareLaunchArgument("realtime", default_value="true"),
+        DeclareLaunchArgument("paused", default_value="false"),
+        DeclareLaunchArgument("duration_s", default_value="0.0"),
+        DeclareLaunchArgument("model_config", default_value=""),
+        OpaqueFunction(function=start),
+    ])

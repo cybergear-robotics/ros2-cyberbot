@@ -1,0 +1,26 @@
+# Namespace and absolute controller params_file paths are added by prepare.py.
+controller_manager:
+  ros__parameters:
+    update_rate: 225
+    use_sim_time: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+    balance_controller:
+      type: cyberbot_balance/CyberbotController
+joint_state_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+imu_sensor_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+    sensor_name: imu
+    frame_id: base
+balance_controller:
+  ros__parameters:
+    use_sim_time: true
+    enabled: false
+    model_housing_compensation: true
+    sensor_timeout_s: 0.05
+    command_timeout_s: 0.5

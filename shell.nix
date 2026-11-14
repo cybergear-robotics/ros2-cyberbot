@@ -18,6 +18,15 @@
 let
   ros = pkgs.rosPackages.jazzy;
 
+  # etils' tests require TensorFlow, unavailable for the pinned Python 3.14.
+  # MuJoCo only needs etils at runtime; keep the same Python package set.
+  pythonMujoco = pkgs.python3Packages.mujoco.override {
+    etils = pkgs.python3Packages.etils.overridePythonAttrs {
+      doCheck = false;
+      nativeCheckInputs = [ ];
+    };
+  };
+
   rosEnv = ros.buildEnv {
     paths = with ros; [
       ros-core
@@ -27,8 +36,11 @@ let
       ament-cmake-pytest
       ament-index-python
       controller-interface
+      controller-manager
       geometry-msgs
       hardware-interface
+      imu-sensor-broadcaster
+      joint-state-broadcaster
       joint-state-publisher
       joy
       lifecycle-msgs
@@ -36,6 +48,7 @@ let
       rclcpp
       rcl-interfaces
       rclpy
+      realtime-tools
       rosbag2
       robot-state-publisher
       sdformat-urdf
@@ -61,13 +74,18 @@ let
   };
 
 in
+assert pkgs.mujoco.version == pythonMujoco.version;
 pkgs.mkShell {
   packages = [
     rosEnv
     pkgs.colcon
+    pkgs.cmake
+    pkgs.mujoco
+    pkgs.glfw
     pkgs.qt5.qtbase
     pkgs.qt5.qtwayland
     pkgs.python3Packages.numpy
+    pythonMujoco
     pkgs.python3Packages.pytest
     pkgs.python3Packages.pyyaml
     pkgs.python3Packages.scipy
@@ -76,7 +94,7 @@ pkgs.mkShell {
   shellHook = ''
     # Local workspace include/library paths must survive the compiler wrapper.
     export NIX_ENFORCE_PURITY=0
-    export PYTHONPATH="${pkgs.python3Packages.numpy}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.pyyaml}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.scipy}/${pkgs.python3.sitePackages}''${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTHONPATH="${pythonMujoco}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.numpy}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.pyyaml}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.scipy}/${pkgs.python3.sitePackages}''${PYTHONPATH:+:$PYTHONPATH}"
     export QT_PLUGIN_PATH="${pkgs.qt5.qtbase.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}:${pkgs.qt5.qtwayland.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 
     echo "ROS 2 Jazzy environment"
@@ -84,7 +102,7 @@ pkgs.mkShell {
     echo ""
 
     cyberbot-build() {
-      if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build --packages-skip cyberbot_gazebo cyberbot_controller "$@"); then
+      if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build "$@"); then
         source ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"}
       else
         echo "Cyberbot build failed; the workspace setup was not sourced." >&2
