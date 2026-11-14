@@ -51,7 +51,8 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
                        paused=False, duration_s=0.0, sdf_path=None, model_config=None,
                        tuning_profile=None, disturbance_start_s=-1.0,
                        disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
-                       metrics_path=None):
+                       metrics_path=None, video_output=None, video_fps=60.0,
+                       video_width=1200, video_height=900):
     """Write a self-contained params file and MJCF in a caller-owned directory."""
     from ament_index_python.packages import get_package_share_directory
     if namespace != "/sim" and not namespace.startswith("/sim/"):
@@ -101,6 +102,9 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
         "disturbance_start_s": float(disturbance_start_s),
         "disturbance_duration_s": float(disturbance_duration_s),
         "disturbance_force_n": [float(value) for value in disturbance_force_n],
-        "metrics_path": str(metrics_path) if metrics_path is not None else ""}}
+        "metrics_path": str(metrics_path) if metrics_path is not None else "",
+        "video_output": str(video_output) if video_output is not None else "",
+        "video_fps": float(video_fps), "video_width": int(video_width),
+        "video_height": int(video_height)}}
     params.write_text(yaml.safe_dump({f"{namespace}/{name}": values for name, values in config.items()}))
     return params

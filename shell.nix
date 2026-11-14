@@ -82,6 +82,7 @@ pkgs.mkShell {
     pkgs.cmake
     pkgs.mujoco
     pkgs.glfw
+    pkgs.ffmpeg
     pkgs.qt5.qtbase
     pkgs.qt5.qtwayland
     pkgs.python3Packages.numpy

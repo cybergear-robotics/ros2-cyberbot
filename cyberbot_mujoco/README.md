@@ -49,7 +49,7 @@ used. The stationary simulation candidate contains a pitch trim and Q/R weights
 selected by the repeatable bidirectional impulse optimization below:
 
 ```bash
-ros2 launch cyberbot_mujoco mujoco.launch.py tuning_profile:=stationary.yaml
+ros2 launch cyberbot_mujoco mujoco.launch.py tuning_profile:=stationary_v2.yaml
 ```
 
 ### Reproducible disturbance and stationary optimization
@@ -63,7 +63,7 @@ and writes recovery metrics:
 ros2 launch cyberbot_mujoco mujoco.launch.py \
   duration_s:=6 disturbance_start_s:=1 disturbance_duration_s:=0.08 \
   disturbance_force_n:=10,0,0 metrics_path:=/tmp/cyberbot-impact.json \
-  tuning_profile:=stationary.yaml
+  tuning_profile:=stationary_v2.yaml
 ```
 
 The simulation-only optimizer opens the viewer, evaluates the positive and
@@ -72,7 +72,7 @@ profile without overwriting the input:
 
 ```bash
 ros2 run cyberbot_mujoco optimize_stationary \
-  --profile "$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/stationary.yaml" \
+  --profile "$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/stationary_v2.yaml" \
   --output /tmp/stationary_optimized.yaml --iterations 20
 ```
 
@@ -84,6 +84,35 @@ peak pitch/roll. Use `--axis y` and explicitly select roll-related Q/R parameter
 for a lateral roll test. Optimization is bounded to a factor of ten around the
 starting weights and runs in isolated ROS domain 228. The result is a simulation
 candidate only; it is not applied to `/mcu` or physical hardware.
+
+### Video recording
+
+Set `video_output` to encode the MuJoCo camera and status overlay directly as an
+H.264 MP4. Frames follow simulation time, so a non-real-time run still produces
+a correctly timed video:
+
+```bash
+ros2 launch cyberbot_mujoco mujoco.launch.py \
+  tuning_profile:=stationary_v2.yaml duration_s:=6 \
+  disturbance_start_s:=1 disturbance_force_n:=10,0,0 \
+  video_output:=build/impact.mp4
+```
+
+Recording also works without a display. In this mode an EGL offscreen context is
+created only for the requested video:
+
+```bash
+ros2 launch cyberbot_mujoco mujoco.launch.py \
+  headless:=true realtime:=false duration_s:=6 \
+  disturbance_start_s:=1 disturbance_force_n:=10,0,0 \
+  video_output:=build/impact-headless.mp4 \
+  video_width:=1200 video_height:=900 video_fps:=60
+```
+
+The output directory must already exist and be writable. Width and height must
+be even; FPS is limited to 240. FFmpeg must be available (the provided Nix shell
+includes it). Headless runs without `video_output` do not initialize EGL and
+remain the fastest option for optimization.
 
 After resuming, verify that regulation actually started:
 
