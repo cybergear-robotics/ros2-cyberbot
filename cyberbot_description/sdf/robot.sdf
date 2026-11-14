@@ -7,7 +7,7 @@
         <link name="base">
             <sensor name="imu_sensor" type="imu">
                 <always_on>1</always_on>
-                <update_rate>10</update_rate>
+                <update_rate>225</update_rate>
                 <visualize>true</visualize>
                 <topic>imu</topic>
             </sensor>
@@ -948,10 +948,10 @@
             <axis>
                 <xyz>0 0 1</xyz>
                 <limit>
-                    <effort>10</effort>
-                    <velocity>6</velocity>
-                    <lower>-3.141592653589793</lower>
-                    <upper>3.141592653589793</upper>
+                    <effort>4</effort>
+                    <velocity>30</velocity>
+                    <lower>-1e16</lower>
+                    <upper>1e16</upper>
                 </limit>
             </axis>
         </joint>
@@ -1310,10 +1310,10 @@
             <axis>
                 <xyz>0 0 1</xyz>
                 <limit>
-                    <effort>10</effort>
-                    <velocity>6</velocity>
-                    <lower>-3.141592653589793</lower>
-                    <upper>3.141592653589793</upper>
+                    <effort>4</effort>
+                    <velocity>30</velocity>
+                    <lower>-1e16</lower>
+                    <upper>1e16</upper>
                 </limit>
             </axis>
         </joint>
@@ -1348,230 +1348,55 @@
             </axis>
         </joint>
         <ros2_control name="cyberbot" type="system">
-            
-  
-            <hardware>
-                
-    
-                <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-                
-  
-            </hardware>
-            
-  
             <joint name="joint_left_front">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
+                <command_interface name="position"/>
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
-  
             <joint name="joint_left_rear">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
+                <command_interface name="position"/>
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
-  
             <joint name="joint_right_front">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
+                <command_interface name="position"/>
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
-  
             <joint name="joint_right_rear">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
+                <command_interface name="position"/>
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
- 
-  
             <joint name="passive_right_rear">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
-  
             <joint name="passive_right_front">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
-
-  
             <joint name="passive_left_rear">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-            
-  
             <joint name="passive_left_front">
-                
-    
-                <command_interface name="position">
-                    
-      
-                    <param name="min">0</param>
-                    
-      
-                    <param name="max">360</param>
-                    
-    
-                </command_interface>
-                
-    
                 <state_interface name="position"/>
-                
-  
+                <state_interface name="velocity"/>
             </joint>
-              
-
-  
             <joint name="wheel_left">
-                
-    
-                <command_interface name="velocity"/>
-                
-    
+                <command_interface name="effort"><param name="min">-4</param><param name="max">4</param></command_interface>
                 <state_interface name="position"/>
-                
-    
                 <state_interface name="velocity"/>
-                
-  
             </joint>
-            
-  
             <joint name="wheel_right">
-                
-    
-                <command_interface name="velocity"/>
-                
-    
+                <command_interface name="effort"><param name="min">-4</param><param name="max">4</param></command_interface>
                 <state_interface name="position"/>
-                
-    
                 <state_interface name="velocity"/>
-                
-  
             </joint>
-            
-
         </ros2_control>
         
 
-
-        <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-            
-  
-            <parameters>cyberbot_gazebo/config/cyberbot_controllers.yaml</parameters>
-            
-
-        </plugin>
-        
 
     </model>
 </sdf>
