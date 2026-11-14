@@ -9,6 +9,7 @@ find_package(glfw3 REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(controller_manager REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(rosgraph_msgs REQUIRED)
@@ -27,7 +28,7 @@ ament_target_dependencies(cyberbot_mujoco_runtime PUBLIC hardware_interface rclc
 
 add_executable(simulator src/simulator.cpp)
 target_link_libraries(simulator PUBLIC cyberbot_mujoco_runtime glfw)
-ament_target_dependencies(simulator PUBLIC controller_manager lifecycle_msgs nav_msgs rosgraph_msgs std_srvs)
+ament_target_dependencies(simulator PUBLIC controller_manager diagnostic_msgs lifecycle_msgs nav_msgs rosgraph_msgs std_srvs)
 
 ament_python_install_package(${PROJECT_NAME})
 install(TARGETS simulator model_kinematics DESTINATION lib/${PROJECT_NAME})

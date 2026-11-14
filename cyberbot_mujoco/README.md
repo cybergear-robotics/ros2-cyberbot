@@ -18,8 +18,15 @@ The launch calculates the default LQR bundle from the installed SDF, loads all
 48 gains into `/sim/balance_controller`, enables that controller and starts
 physics. It never contacts `/mcu`.
 
-The native viewer has a tracking camera; drag with the left/right mouse buttons
-to rotate/move and scroll to zoom. `headless:=true` requires no graphics context.
+The native viewer has a tracking camera: drag normally with the left/right mouse
+buttons to rotate/move and scroll to zoom. Hold **Ctrl** and left-drag directly on
+a robot body to push it in the camera plane. The selected point and force are
+visualized while dragging; release the button to remove the force. Mouse forces
+are bounded to 60 N and induced torque to 10 Nm. `headless:=true` requires no
+graphics context and consequently has no mouse perturbation.
+The same overlay shows the balance controller state, fault reason, numeric core
+result, and current pitch/roll in degrees. An attitude shutdown is displayed as
+`faulted / attitude`; the controller behavior itself is unchanged.
 The launch defaults to the graphical viewer, balancing enabled, and physics
 running. For a bounded headless smoke test:
 

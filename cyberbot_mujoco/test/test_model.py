@@ -159,6 +159,27 @@ def test_neutral_and_axial_closure(model, helper):
         assert 0.000099 <= clearance < 0.000102
 
 
+def test_homed_logical_zero_has_horizontal_motor_links(model, helper):
+    """Homing zero means all four motor-mounted upper links are horizontal."""
+    data = initialize_data(model)
+    homed = json.loads(subprocess.run(
+        [str(helper), "0", "0"], check=True, capture_output=True, text=True).stdout)
+    for name, value in homed.items():
+        data.qpos[model.joint(name).qposadr[0]] = value
+    mujoco.mj_forward(model, data)
+    base_rotation = data.body("base").xmat.reshape(3, 3)
+    expected = {
+        "leg_top_other": 1,
+        "leg_top_motor": -1,
+        "leg_top_motor_2": 1,
+        "leg_top_other_2": -1,
+    }
+    for name, direction in expected.items():
+        relative = base_rotation.T @ data.body(name).xmat.reshape(3, 3)
+        np.testing.assert_allclose(relative[:, 0], [direction, 0, 0], atol=4e-6)
+    assert max(closure_errors(model, data)) < 5e-6
+
+
 def test_closure_grid_uses_shared_core(model, helper):
     data = initialize_data(model)
     for front in np.linspace(-np.pi/4, 0, 5):

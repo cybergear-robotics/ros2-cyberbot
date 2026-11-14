@@ -3,13 +3,16 @@
 #include <chrono>
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <csignal>
 #include <future>
 #include <thread>
+#include <utility>
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 #include <controller_manager/controller_manager.hpp>
+#include <diagnostic_msgs/msg/diagnostic_array.hpp>
 #include <hardware_interface/component_parser.hpp>
 #include <hardware_interface/resource_manager.hpp>
 #include <lifecycle_msgs/msg/state.hpp>
@@ -23,6 +26,13 @@ namespace cyberbot_mujoco
 namespace
 {
 volatile std::sig_atomic_t stop_requested = 0;
+
+struct BalanceDisplay
+{
+  std::string state{"waiting"};
+  std::string reason{"none"};
+  std::string core_result{"0"};
+};
 
 // The only customization of ResourceManager is direct, non-plugin hardware import.
 class SimulationResources final : public hardware_interface::ResourceManager
@@ -55,7 +65,8 @@ public:
 class Viewer
 {
 public:
-  explicit Viewer(Simulation & simulation) : simulation_(simulation)
+  Viewer(Simulation & simulation, const BalanceDisplay & balance)
+  : simulation_(simulation), balance_(balance)
   {
     if (!glfwInit()) {throw std::runtime_error("GLFW initialization failed; use headless:=true");}
     window_ = glfwCreateWindow(1200, 900, "Cyberbot MuJoCo", nullptr, nullptr);
@@ -67,6 +78,7 @@ public:
     glfwSwapInterval(0);
     mjv_defaultCamera(&camera_);
     mjv_defaultOption(&option_);
+    mjv_defaultPerturb(&perturb_);
     mjv_defaultScene(&scene_);
     mjr_defaultContext(&context_);
     mjv_makeScene(simulation_.model(), &scene_, 4000);
@@ -82,6 +94,41 @@ public:
       mjv_moveCamera(self.simulation_.model(), mjMOUSE_ZOOM, 0, -0.05 * y,
         &self.camera_);
     });
+    glfwSetMouseButtonCallback(window_, [](GLFWwindow * window, int button, int action, int mods) {
+      auto & self = *static_cast<Viewer *>(glfwGetWindowUserPointer(window));
+      if (button != GLFW_MOUSE_BUTTON_LEFT || !(mods & GLFW_MOD_CONTROL)) {return;}
+      if (action == GLFW_RELEASE) {
+        self.perturb_.active = 0;
+        return;
+      }
+      double x, y;
+      int width, height;
+      glfwGetCursorPos(window, &x, &y);
+      glfwGetWindowSize(window, &width, &height);
+      self.mouse_x_ = x;
+      self.mouse_y_ = y;
+      mjtNum point[3];
+      int geom = -1, flex = -1, skin = -1;
+      const int body = mjv_select(
+        self.simulation_.model(), self.simulation_.data(), &self.option_,
+        static_cast<mjtNum>(width) / std::max(1, height),
+        x / std::max(1, width), (height - y) / std::max(1, height),
+        &self.scene_, point, &geom, &flex, &skin);
+      if (body <= 0 || self.simulation_.model()->body_dofnum[body] == 0) {
+        self.perturb_.active = 0;
+        self.perturb_.select = 0;
+        return;
+      }
+      self.perturb_.select = body;
+      self.perturb_.skinselect = -1;
+      mjtNum offset[3];
+      mju_sub3(offset, point, self.simulation_.data()->xpos + 3 * body);
+      mju_mulMatTVec(
+        self.perturb_.localpos, self.simulation_.data()->xmat + 9 * body, offset, 3, 3);
+      self.perturb_.active = mjPERT_TRANSLATE;
+      mjv_initPerturb(
+        self.simulation_.model(), self.simulation_.data(), &self.scene_, &self.perturb_);
+    });
     glfwSetCursorPosCallback(window_, [](GLFWwindow * window, double x, double y) {
       auto & self = *static_cast<Viewer *>(glfwGetWindowUserPointer(window));
       int width, height;
@@ -92,7 +139,12 @@ public:
       self.mouse_y_ = y;
       const bool left = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
       const bool right = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
-      if (left || right) {
+      const bool control = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
+        glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
+      if (left && control && self.perturb_.active) {
+        mjv_movePerturb(self.simulation_.model(), self.simulation_.data(), mjMOUSE_MOVE_V,
+          dx, dy, &self.scene_, &self.perturb_);
+      } else if (left || right) {
         mjv_moveCamera(self.simulation_.model(), right ? mjMOUSE_MOVE_V : mjMOUSE_ROTATE_V,
           dx, dy, &self.camera_);
       }
@@ -112,22 +164,52 @@ public:
     if (glfwWindowShouldClose(window_)) {return false;}
     mjrRect viewport{0, 0, 0, 0};
     glfwGetFramebufferSize(window_, &viewport.width, &viewport.height);
-    mjv_updateScene(simulation_.model(), simulation_.data(), &option_, nullptr, &camera_,
+    mjv_updateScene(simulation_.model(), simulation_.data(), &option_, &perturb_, &camera_,
       mjCAT_ALL, &scene_);
     mjr_render(viewport, &scene_, &context_);
+    const auto * q = simulation_.data()->xquat + 4 * simulation_.base_body();
+    const double pitch = std::asin(std::clamp(2.0 * (q[2] * q[0] - q[3] * q[1]), -1.0, 1.0));
+    const double roll = std::atan2(
+      2.0 * (q[0] * q[1] + q[2] * q[3]), 1.0 - 2.0 * (q[1] * q[1] + q[2] * q[2]));
+    char labels[256], values[256];
+    std::snprintf(labels, sizeof(labels),
+      "Balance\nReason\nCore result\nPitch / roll\n\nCtrl + left drag");
+    std::snprintf(values, sizeof(values), "%s\n%s\n%s\n%.1f / %.1f deg\n\npush selected body (max 60 N)",
+      balance_.state.c_str(), balance_.reason.c_str(), balance_.core_result.c_str(),
+      pitch * 57.29577951308232, roll * 57.29577951308232);
+    mjr_overlay(mjFONT_NORMAL, mjGRID_TOPLEFT, viewport,
+      labels, values, &context_);
     glfwSwapBuffers(window_);
     glfwPollEvents();
     return true;
   }
 
+  void apply_force()
+  {
+    auto * data = simulation_.data();
+    if (force_body_ > 0) {mju_zero(data->xfrc_applied + 6 * force_body_, 6);}
+    force_body_ = -1;
+    if (!perturb_.active || perturb_.select <= 0) {return;}
+    mjv_applyPerturbForce(simulation_.model(), data, &perturb_);
+    auto * wrench = data->xfrc_applied + 6 * perturb_.select;
+    for (const auto [offset, limit] : {std::pair{0, 60.0}, std::pair{3, 10.0}}) {
+      const double norm = mju_norm3(wrench + offset);
+      if (norm > limit) {mju_scl3(wrench + offset, wrench + offset, limit / norm);}
+    }
+    force_body_ = perturb_.select;
+  }
+
 private:
   Simulation & simulation_;
+  const BalanceDisplay & balance_;
   GLFWwindow * window_ = nullptr;
   mjvCamera camera_{};
   mjvOption option_{};
+  mjvPerturb perturb_{};
   mjvScene scene_{};
   mjrContext context_{};
   double mouse_x_ = 0, mouse_y_ = 0;
+  int force_body_ = -1;
 };
 
 // CM switch services block until update() processes the request. Its executor owns
@@ -213,6 +295,22 @@ int run()
   if (manager->get_update_rate() != 225) {throw std::runtime_error("Controller manager must run at 225 Hz");}
   auto clock_pub = node->create_publisher<rosgraph_msgs::msg::Clock>("/clock", rclcpp::QoS(1));
   auto truth_pub = node->create_publisher<nav_msgs::msg::Odometry>("truth/odom", rclcpp::SensorDataQoS());
+  BalanceDisplay balance_display;
+  auto status_sub = node->create_subscription<diagnostic_msgs::msg::DiagnosticArray>(
+    balance_name + "/status", rclcpp::QoS(1),
+    [&balance_display](diagnostic_msgs::msg::DiagnosticArray::ConstSharedPtr message) {
+      if (message->status.empty()) {return;}
+      const auto & status = message->status.front();
+      balance_display.state = status.message;
+      for (const auto & value : status.values) {
+        if (value.key == "state") {balance_display.state = value.value;}
+        else if (value.key == "reason") {balance_display.reason = value.value;}
+        else if (value.key == "core_result") {balance_display.core_result = value.value;}
+      }
+      if (balance_display.reason == "core_failure" && balance_display.core_result == "4") {
+        balance_display.reason = "attitude";
+      }
+    });
   const auto period = rclcpp::Duration::from_seconds(control_period);
   auto now = [&] {
       return rclcpp::Time(static_cast<int64_t>(std::llround(simulation.data()->time * 1e9)), RCL_ROS_TIME);
@@ -296,7 +394,7 @@ int run()
     response->message = "Resumed";
   });
   std::unique_ptr<Viewer> viewer;
-  if (!headless) {viewer = std::make_unique<Viewer>(simulation);}
+  if (!headless) {viewer = std::make_unique<Viewer>(simulation, balance_display);}
   auto deadline = std::chrono::steady_clock::now();
   auto next_frame = deadline;
   const auto wall_period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
@@ -334,6 +432,7 @@ int run()
         throw std::runtime_error("Controller update failed");
       }
       manager->write(now(), period);
+      if (viewer) {viewer->apply_force();}
       simulation.step();
       nav_msgs::msg::Odometry truth;
       truth.header.stamp = now();
