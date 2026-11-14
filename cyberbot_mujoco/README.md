@@ -43,6 +43,15 @@ ros2 run cyberbot_balance configure --mcu-node /sim/balance_controller --apply -
 ros2 service call /sim/simulator/resume std_srvs/srv/Trigger '{}'
 ```
 
+Reproducible tuning candidates belong in a tuner profile. A profile name is
+resolved below this package's `config/` directory; an absolute path can also be
+used. The stationary simulation candidate currently changes only the pitch
+reference while retaining the default calculated gains:
+
+```bash
+ros2 launch cyberbot_mujoco mujoco.launch.py tuning_profile:=stationary.yaml
+```
+
 After resuming, verify that regulation actually started:
 
 ```bash

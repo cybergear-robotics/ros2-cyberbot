@@ -13,7 +13,9 @@ from tuning.lqr import GAIN_NAMES
 
 
 def test_prepared_interfaces_and_simulation_isolation(tmp_path):
-    path = prepare_simulation(tmp_path, paused=True)
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("parameters:\n  balance_pitch_rad: -0.01217\n")
+    path = prepare_simulation(tmp_path, paused=True, tuning_profile=profile)
     config = yaml.safe_load(path.read_text())
     assert set(config) == {"/sim/simulator", "/sim/controller_manager",
                            "/sim/joint_state_broadcaster", "/sim/imu_sensor_broadcaster",
@@ -21,6 +23,7 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     balance = config["/sim/balance_controller"]["ros__parameters"]
     assert balance["enabled"] is True
     assert balance["model_housing_compensation"] is True
+    assert balance["balance_pitch_rad"] == pytest.approx(-0.01217)
     assert all(isinstance(balance[name], float) for name in GAIN_NAMES)
     simulator = config["/sim/simulator"]["ros__parameters"]
     assert simulator["paused"] is True

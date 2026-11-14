@@ -25,7 +25,8 @@ def start(context):
         directory.name, namespace=namespace, headless=boolean("headless"),
         realtime=boolean("realtime"), paused=boolean("paused"),
         duration_s=float(LaunchConfiguration("duration_s").perform(context)),
-        model_config=LaunchConfiguration("model_config").perform(context) or None)
+        model_config=LaunchConfiguration("model_config").perform(context) or None,
+        tuning_profile=LaunchConfiguration("tuning_profile").perform(context) or None)
     simulator = Node(package="cyberbot_mujoco", executable="simulator", namespace=namespace,
                      name="simulator", output="screen", parameters=[str(params)])
     return [
@@ -44,5 +45,6 @@ def generate_launch_description():
         DeclareLaunchArgument("paused", default_value="false"),
         DeclareLaunchArgument("duration_s", default_value="0.0"),
         DeclareLaunchArgument("model_config", default_value=""),
+        DeclareLaunchArgument("tuning_profile", default_value=""),
         OpaqueFunction(function=start),
     ])

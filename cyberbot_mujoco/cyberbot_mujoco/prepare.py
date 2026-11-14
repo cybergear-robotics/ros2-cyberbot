@@ -1,5 +1,6 @@
 """Prepare isolated simulation assets; never discover or configure an MCU."""
 
+from dataclasses import replace
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -47,7 +48,8 @@ def hardware_description(sdf_path):
 
 
 def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
-                       paused=False, duration_s=0.0, sdf_path=None, model_config=None):
+                       paused=False, duration_s=0.0, sdf_path=None, model_config=None,
+                       tuning_profile=None):
     """Write a self-contained params file and MJCF in a caller-owned directory."""
     from ament_index_python.packages import get_package_share_directory
     if namespace != "/sim" and not namespace.startswith("/sim/"):
@@ -62,13 +64,24 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     model.write_text(generate_model(sdf_path, model_config))
     params = directory / "runtime.yaml"
     config = yaml.safe_load((share / "config/controllers.yaml").read_text())
-    from tuning.lqr import (DEFAULT_SAMPLE_PERIOD_S, LqrModel,
+    from tuning.lqr import (DEFAULT_SAMPLE_PERIOD_S, INPUT_NAMES, STATE_NAMES,
                             calculate_discrete_lqr, controller_parameters,
                             parse_robot_inertia)
+    from tuning.tuning import TUNABLE_PARAMETER_NAMES, TuningConfig, load_profile
+    tuning = TuningConfig.defaults()
+    if tuning_profile is not None:
+        tuning_profile = Path(tuning_profile)
+        if not tuning_profile.is_file():
+            tuning_profile = share / "config" / tuning_profile
+        tuning = load_profile(tuning_profile, defaults=tuning,
+                              allowed_parameters=TUNABLE_PARAMETER_NAMES)
+    q = tuple(tuning.values[f"cost.q.{name}"] for name in STATE_NAMES)
+    r = tuple(tuning.values[f"cost.r.{name}"] for name in INPUT_NAMES)
+    lqr_model = replace(tuning.model(), robot=parse_robot_inertia(Path(sdf_path)))
     result = calculate_discrete_lqr(
-        LqrModel(parse_robot_inertia(Path(sdf_path))), DEFAULT_SAMPLE_PERIOD_S)
+        lqr_model, DEFAULT_SAMPLE_PERIOD_S, q, r)
     config["balance_controller"]["ros__parameters"].update(
-        controller_parameters(result, balance_pitch_rad=0.0))
+        controller_parameters(result, tuning.values["balance_pitch_rad"]))
     config["balance_controller"]["ros__parameters"]["enabled"] = True
     manager = config["controller_manager"]["ros__parameters"]
     for name in ("joint_state_broadcaster", "imu_sensor_broadcaster", "balance_controller"):
