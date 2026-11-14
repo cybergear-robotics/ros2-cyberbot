@@ -1,1 +1,0 @@
-"""Cyberbot MCU configuration tools."""
