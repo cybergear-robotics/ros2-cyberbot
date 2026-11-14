@@ -3,9 +3,31 @@
 ## Environment
 
 - Enter the ROS 2 Jazzy environment with `nix-shell` from this directory.
-- Build workspace packages with `colcon build  --packages-skip cyberbot_gazebo`
+- Build workspace packages with `colcon build`
   and source `install/local_setup.bash` before invoking workspace executables.
 - The micro-ROS MCU node is `/mcu`.
+
+## MuJoCo Simulation
+
+- `cyberbot_mujoco` is the ROS workspace's simulation backend.
+- Start with `ros2 launch cyberbot_mujoco mujoco.launch.py`; the viewer is the default.
+  The standard launch calculates default gains, enables `/sim/balance_controller`,
+  and runs physics. Use `paused:=true` to load a custom candidate before stepping.
+  Simulation startup must never change or discover `/mcu` parameters.
+- Simulation targets `/sim/balance_controller`, never the default physical `/mcu`.
+  Always pass `--mcu-node /sim/balance_controller` when using the tuning tools.
+- Simulation pause/reset/resume services are under `/sim/simulator/`; reset disables
+  balancing and requires explicit re-enable. Only one simulator owns `/clock` per domain.
+- `/sim/balance_controller/status` reports actual controller state and fault reason;
+  `enabled=true` and lifecycle-active alone do not establish that balancing is running.
+- MuJoCo explicitly enables read-only `model_housing_compensation`; the ESP default
+  convention remains unchanged. Servo, friction and contact parameters are model assumptions.
+- Tests: `colcon test --packages-select cyberbot_balance cyberbot_mujoco cyberbot_description`.
+  Model and isolated DDS integration tests require the Nix-provided MuJoCo environment.
+- An unconfigured run falls with zero commanded torque. A correctly applied default
+  gain set held the exact neutral start for 10 s but drifted; do not report robust,
+  stationary, or hardware-transfer validation merely because that run and the
+  smoke/geometry tests pass.
 
 ## MCU Interfaces
 
@@ -14,13 +36,13 @@
 - Calculate gains without changing the robot:
 
   ```bash
-  ros2 run cyberbot_mcu configure --yaml-output lqr.yaml
+  ros2 run cyberbot_balance configure --yaml-output lqr.yaml
   ```
 
 - Apply a complete calculated gain set:
 
   ```bash
-  ros2 run cyberbot_mcu configure --apply --yaml-output lqr.yaml
+  ros2 run cyberbot_balance configure --apply --yaml-output lqr.yaml
   ```
 
 - `configure` reads base mass plus pitch, roll, and yaw inertia; both wheel
@@ -133,18 +155,19 @@
 
 ## Tuning Records
 
-- Experiment CLI: `ros2 run cyberbot_mcu experiment record --duration 30
+- Experiment CLI: `ros2 run cyberbot_balance experiment record --duration 30
   --profile PROFILE --report GAIN_REPORT --note CONDITIONS`. Start recording
   before the operator starts RUNNING; it is strictly passive and never calls
   `/running`, `/idle`, or parameter setters, including on timeout or errors.
 - `experiment running` and `experiment idle` are separate explicit service calls,
   not part of recording or analysis routines. The operator controls run duration
   and stops manually. Do not start a hardware run without explicit approval.
-- Use `ros2 run cyberbot_mcu experiment analyse latest` for a short digest,
+- Use `ros2 run cyberbot_balance experiment analyse latest` for a short digest,
   `experiment compare latest previous` for deltas. Read the generated
   `summary.json`/`summary.md` and `run.json` only as needed; do not dump raw bags
   into context. Pass legacy JSONL paths explicitly. See
-  `cyberbot_mcu/EXPERIMENTS.md` for the full workflow.
+  `cyberbot_balance/EXPERIMENTS.md` for the full workflow. This ROS package is
+  a symlink to `../esp-cyberbot/components/balance`; Python imports use `tuning`.
 
 - Keep tuning artifacts under `docs/lqr_tuning/` using a timestamped YAML
   report and the matching recorded data.

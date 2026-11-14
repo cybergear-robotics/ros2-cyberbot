@@ -6,3 +6,6 @@ build
 .vscode
 cyberbot_description/keys.sh
 __pycache__
+docs/lqr_tuning
+
+cyberbot_balance
