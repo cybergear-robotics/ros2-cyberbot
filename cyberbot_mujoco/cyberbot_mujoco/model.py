@@ -161,6 +161,56 @@ def generate_model(sdf_path=None, config_path=None, *, neutral_joints=None, kine
     ET.SubElement(world, "light", pos="0 -1 3", dir="0 0 -1", diffuse="0.8 0.8 0.8")
     ET.SubElement(world, "geom", name="ground", type="plane", size="10 10 0.1",
                   rgba="0.22 0.25 0.28 1", contype="1", conaffinity="2", friction=_numbers(friction))
+
+    def terrain_box(name, pos, size, rgba, angle=0.0):
+        attrs = {"pos": _numbers(pos), "size": _numbers(size), "rgba": rgba}
+        if angle:
+            attrs["quat"] = _numbers([math.cos(angle / 2), 0, math.sin(angle / 2), 0])
+        ET.SubElement(world, "geom", name=name, type="box", contype="1", conaffinity="2",
+                      friction=_numbers(friction), **attrs)
+
+    def add_ramp(height, *, prefix="ramp", crest_x=-1.05, center_y=0.0,
+                 half_width=0.065):
+        # Two inclined panels form a smooth, symmetric obstacle in front of the
+        # robot (physical forward is world -X). Their top faces meet at the crest.
+        run, thickness = 0.45, 0.01
+        angle = math.atan2(height, run)
+        length = math.hypot(run, height)
+        for name, center_x, panel_angle in (
+                (f"{prefix}_up", crest_x + run / 2, angle),
+                (f"{prefix}_down", crest_x - run / 2, -angle)):
+            normal = np.array([math.sin(panel_angle), 0, math.cos(panel_angle)])
+            surface_center = np.array([center_x, center_y, height / 2])
+            center = surface_center - normal * thickness / 2
+            terrain_box(name, center, [length / 2, half_width, thickness / 2],
+                        "0.72 0.42 0.12 1", panel_angle)
+
+    def add_threshold(center_x=-0.75, center_y=0.0, half_width=0.065):
+        terrain_box("threshold", [center_x, center_y, 0.01], [0.025, half_width, 0.01],
+                    "0.78 0.62 0.22 1")
+
+    def add_tiles(start_x=0.55, center_y=0.0, width=0.13):
+        tile_length, gap, height = 0.24, 0.008, 0.003
+        for row in range(7):
+            x = start_x + tile_length / 2 + row * (tile_length + gap)
+            shade = 0.58 if row % 2 else 0.66
+            terrain_box(f"tile_{row}", [x, center_y, height / 2],
+                        [tile_length / 2, width / 2, height / 2],
+                        f"{shade} {shade} {shade + 0.02} 1")
+
+    # Physical reverse is world +X. The narrow course is aligned with the
+    # right wheel only; its original inner edge is retained while the course
+    # extends ten times as far outwards (+Y), away from the robot body.
+    inner_edge_y, course_width = 0.1175, 1.3
+    course_center_y, course_half_width = inner_edge_y + course_width / 2, course_width / 2
+    add_ramp(0.02, prefix="ramp_2cm", crest_x=2.5, center_y=course_center_y,
+             half_width=course_half_width)
+    add_ramp(0.05, prefix="ramp_5cm", crest_x=3.85, center_y=course_center_y,
+             half_width=course_half_width)
+    add_ramp(0.10, prefix="ramp_10cm", crest_x=5.2, center_y=course_center_y,
+             half_width=course_half_width)
+    add_threshold(6.15, course_center_y, course_half_width)
+    add_tiles(6.6, course_center_y, course_width)
     bodies, transforms, order = {}, {}, []
     mesh_names = {}
 

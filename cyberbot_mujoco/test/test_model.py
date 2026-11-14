@@ -270,13 +270,35 @@ def test_config_overrides_and_load_api(tmp_path, helper):
     config = tmp_path / "override.yaml"
     config.write_text("mesh_visuals: false\nbody_collision_proxies: false\nservo_kp: 25.0\n")
     model = load_model(SDF_PATH, config, kinematics_helper=helper)
-    assert model.nmesh == 0 and model.ngeom == 3
+    assert model.nmesh == 0
+    assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "base_collision") == -1
     assert model.actuator(ACTIVE_JOINTS[0]).gainprm[0] == 25
     data = initialize_data(model)
     assert initialize_data(model, data) is data
     config.write_text("servo_kp: .inf\n")
     with pytest.raises(ValueError, match="positive and finite"):
         generate_model(SDF_PATH, config, kinematics_helper=helper)
+
+
+def test_standard_obstacle_lane_is_behind_right_wheel_only(xml):
+    root = ET.fromstring(xml)
+    obstacles = [geom for geom in root.findall("worldbody/geom") if geom.get("name") != "ground"]
+    names = {geom.get("name") for geom in obstacles}
+    assert {"ramp_2cm_up", "ramp_5cm_up", "ramp_10cm_up", "threshold", "tile_6"} <= names
+    positions = [np.fromstring(geom.get("pos"), sep=" ") for geom in obstacles]
+    sizes = [np.fromstring(geom.get("size"), sep=" ") for geom in obstacles]
+    assert all(position[0] >= 2.0 for position in positions)
+    assert all(position[1] == pytest.approx(0.7675) for position in positions)
+    assert all(size[1] == pytest.approx(0.65) for size in sizes)
+    # Right wheel is over the lane; the inner edge stays well outside the left wheel.
+    assert all(position[1] - size[1] <= 0.1825 <= position[1] + size[1]
+               for position, size in zip(positions, sizes))
+    assert all(-0.1895 < position[1] - size[1]
+               for position, size in zip(positions, sizes))
+    model = mujoco.MjModel.from_xml_string(xml)
+    for name in names:
+        geom = model.geom(name)
+        assert geom.contype[0] == 1 and geom.conaffinity[0] == 2
 
 
 def test_rotated_inertial_frame(tmp_path, helper):
