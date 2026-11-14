@@ -24,6 +24,27 @@ a robot body to push it in the camera plane. The selected point and force are
 visualized while dragging; release the button to remove the force. Mouse forces
 are bounded to 60 N and induced torque to 10 Nm. `headless:=true` requires no
 graphics context and consequently has no mouse perturbation.
+
+Run keyboard driving in a second terminal after starting the simulation:
+
+```bash
+ros2 run cyberbot_mujoco keyboard_teleop
+```
+
+The wrapper publishes `geometry_msgs/msg/TwistStamped` to
+`/sim/balance_controller/cmd_vel` and uses simulation time. The controller
+treats a command as zero after 0.5 seconds without another key event; hold or
+repeat a movement key to keep driving. The standard `teleop_twist_keyboard`
+keys control forward velocity and yaw. For a non-default simulation namespace,
+set the complete target topic explicitly, for example:
+
+```bash
+CYBERBOT_CMD_VEL_TOPIC=/test/balance_controller/cmd_vel \
+  ros2 run cyberbot_mujoco keyboard_teleop
+```
+
+This simulation command does not publish the unstamped `/cmd_vel` consumed by
+the physical ESP node.
 The same overlay shows the balance controller state, fault reason, numeric core
 result, and current pitch/roll in degrees. An attitude shutdown is displayed as
 `faulted / attitude`; the controller behavior itself is unchanged.

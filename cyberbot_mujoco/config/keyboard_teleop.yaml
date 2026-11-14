@@ -1,0 +1,7 @@
+/**:
+  ros__parameters:
+    stamped: true
+    frame_id: base_link
+    speed: 0.5
+    turn: 0.3
+    use_sim_time: true

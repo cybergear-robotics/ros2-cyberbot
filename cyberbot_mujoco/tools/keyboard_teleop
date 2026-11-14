@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+topic="${CYBERBOT_CMD_VEL_TOPIC:-/sim/balance_controller/cmd_vel}"
+config="$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/keyboard_teleop.yaml"
+
+exec ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  --params-file "$config" \
+  --remap "cmd_vel:=$topic" \
+  "$@"

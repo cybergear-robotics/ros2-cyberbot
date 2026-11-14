@@ -56,6 +56,7 @@ let
       sensor-msgs
       std-srvs
       teleop-twist-joy
+      teleop-twist-keyboard
       tf2-ros
       urdf
       xacro
