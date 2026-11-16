@@ -81,14 +81,14 @@ def generate_launch_description():
         DeclareLaunchArgument('scan_topic', default_value='/scan'),
         DeclareLaunchArgument('ekf_config', default_value=str(bringup / 'config' / 'ekf.yaml')),
         DeclareLaunchArgument('slam_config', default_value=str(bringup / 'config' / 'slam.yaml')),
-        # Included launch arguments must not overwrite navigation's rviz flag.
+        # Scope the description launch arguments so they cannot affect navigation.
         GroupAction(scoped=True, actions=[IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(description / 'launch' / 'description.launch.py')),
             condition=IfCondition(LaunchConfiguration('description')),
             launch_arguments={
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'ground_reference': 'true', 'odom_reference': 'false',
-                'preview_joint_states': 'false', 'rviz': 'false',
+                'preview_joint_states': 'false',
             }.items(),
         )]),
         OpaqueFunction(function=navigation_nodes),
