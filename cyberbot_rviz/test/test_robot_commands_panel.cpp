@@ -21,7 +21,7 @@ public:
   static void run()
   {
     pluginlib::ClassLoader<rviz_common::Panel> loader("rviz_common", "rviz_common::Panel");
-    auto instance = loader.createSharedInstance("cyberbot_rviz_plugins/RobotCommandsPanel");
+    auto instance = loader.createSharedInstance("cyberbot_rviz/RobotCommandsPanel");
     auto * panel = dynamic_cast<RobotCommandsPanel *>(instance.get());
     check(panel != nullptr, "Plugin discovery and construction");
     auto node = std::make_shared<rclcpp::Node>("commands_panel_test");
@@ -106,7 +106,7 @@ public:
     wait([&]() {return calls[2] == 2;});
     check(calibration.status->text().contains("Zustand unbekannt"), "Late response ignored");
 
-    auto pending_instance = loader.createSharedInstance("cyberbot_rviz_plugins/RobotCommandsPanel");
+    auto pending_instance = loader.createSharedInstance("cyberbot_rviz/RobotCommandsPanel");
     auto * pending_panel = dynamic_cast<RobotCommandsPanel *>(pending_instance.get());
     pending_panel->createClients(node);
     auto & idle = pending_panel->commands_[0];

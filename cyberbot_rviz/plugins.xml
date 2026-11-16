@@ -1,10 +1,10 @@
-<library path="cyberbot_rviz_plugins">
-  <class name="cyberbot_rviz_plugins/RobotStatusPanel"
+<library path="cyberbot_rviz">
+  <class name="cyberbot_rviz/RobotStatusPanel"
          type="cyberbot_rviz_plugins::RobotStatusPanel"
          base_class_type="rviz_common::Panel">
     <description>Robot telemetry overview, including battery voltage and charge.</description>
   </class>
-  <class name="cyberbot_rviz_plugins/RobotCommandsPanel"
+  <class name="cyberbot_rviz/RobotCommandsPanel"
          type="cyberbot_rviz_plugins::RobotCommandsPanel"
          base_class_type="rviz_common::Panel">
     <description>MCU commands: idle, running, and IMU calibration.</description>

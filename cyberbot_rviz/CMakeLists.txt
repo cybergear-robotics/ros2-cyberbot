@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(cyberbot_rviz_plugins)
+project(cyberbot_rviz)
 
 find_package(ament_cmake REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -28,6 +28,8 @@ install(TARGETS ${PROJECT_NAME}
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin)
 install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch)
+install(DIRECTORY rviz/ DESTINATION share/${PROJECT_NAME}/rviz)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_test REQUIRED)

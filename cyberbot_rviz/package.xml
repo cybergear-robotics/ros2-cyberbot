@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>cyberbot_rviz_plugins</name>
+  <name>cyberbot_rviz</name>
   <version>0.0.0</version>
   <description>Cyberbot telemetry and command panels for RViz.</description>
   <maintainer email="johannes.fischer@fischejo.de">Johannes Fischer</maintainer>
@@ -9,6 +9,9 @@
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>rviz_common</depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
   <depend>sensor_msgs</depend>
   <depend>std_srvs</depend>
   <depend>qtbase5-dev</depend>

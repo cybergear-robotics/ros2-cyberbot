@@ -22,7 +22,7 @@ public:
   static void run()
   {
     pluginlib::ClassLoader<rviz_common::Panel> loader("rviz_common", "rviz_common::Panel");
-    auto instance = loader.createSharedInstance("cyberbot_rviz_plugins/RobotStatusPanel");
+    auto instance = loader.createSharedInstance("cyberbot_rviz/RobotStatusPanel");
     auto * panel = dynamic_cast<RobotStatusPanel *>(instance.get());
     check(panel != nullptr, "Plugin discovery and construction");
     check(panel->status_->text().contains("Keine Daten"), "Initial no-data state");
