@@ -12,11 +12,7 @@ from launch.conditions import IfCondition
 
 def load_robot_description():
     package_path: Path = Path(get_package_share_directory("cyberbot_description"))
-    sdf_file: Path = package_path / "sdf" / "robot.sdf"
-    # RViz's resource retriever understands package://, not SDF's model://.
-    return sdf_file.read_text().replace(
-        "model://cyberbot_description/", "package://cyberbot_description/"
-    )
+    return (package_path / "urdf" / "robot.urdf").read_text()
 
 
 def validate_navigation(context):

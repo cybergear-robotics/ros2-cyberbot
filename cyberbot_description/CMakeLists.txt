@@ -5,7 +5,7 @@ find_package(ament_cmake REQUIRED)
 find_package(urdf REQUIRED)
 
 install(
-  DIRECTORY launch sdf mjcf assets
+  DIRECTORY launch urdf mjcf assets
   DESTINATION share/${PROJECT_NAME}
 )
 

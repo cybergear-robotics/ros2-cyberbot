@@ -80,11 +80,13 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
         assert abs(qpos[qpos_address]) > 0.3
         assert ctrl[actuator] == pytest.approx(qpos[qpos_address])
     root = ET.fromstring(simulator["robot_description"])
+    assert simulator["robot_description"] == (description / "urdf/robot.urdf").read_text()
     control = root.find("ros2_control")
     assert len(control.findall("joint/command_interface")) == 6
     assert len(control.findall("joint/state_interface")) == 30
     assert len(control.findall("sensor/state_interface")) == 10
-    assert len(root.findall("joint")) == 10
+    assert {joint.get("name") for joint in root.findall("joint") if joint.get("type") != "fixed"} == {
+        joint.get("name") for joint in control.findall("joint")}
     assert "/mcu" not in path.read_text()
 
 

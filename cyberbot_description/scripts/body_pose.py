@@ -54,10 +54,8 @@ def body_tilt(imu_quaternion, imu_frame_rpy):
     return quaternion_multiply(quaternion_from_rpy(0, 0, -yaw), q)
 
 
-def load_wheel_vertices(sdf_path, wheel_frames):
+def load_wheel_vertices(model, wheel_frames):
     """Read visual geometry only; linkage transforms still come from the MCU/RSP."""
-    sdf_path = Path(sdf_path)
-    model = ET.parse(sdf_path).getroot().find('model')
     wheels = []
     for frame in wheel_frames:
         link = model.find(f"link[@name='{frame}']")
@@ -68,16 +66,11 @@ def load_wheel_vertices(sdf_path, wheel_frames):
             mesh = visual.find('geometry/mesh')
             if mesh is None:
                 raise ValueError(f'{frame}: only STL mesh visuals are supported')
-            uri = mesh.findtext('uri', '')
-            if not uri.startswith(('package://', 'model://')):
+            uri = mesh.get('filename', '')
+            if not uri.startswith('package://'):
                 raise ValueError(f'unsupported wheel mesh URI: {uri}')
-            scheme, resource = uri.split('://', 1)
-            package, relative = resource.split('/', 1)
-            if scheme == 'model' and package == model.get('name'):
-                # Native onshape-to-robot SDF URI, relative to this model directory.
-                mesh_path = sdf_path.parent / relative
-            else:
-                mesh_path = Path(get_package_share_directory(package)) / relative
+            package, relative = uri.removeprefix('package://').split('/', 1)
+            mesh_path = Path(get_package_share_directory(package)) / relative
             data = mesh_path.read_bytes()
             if len(data) < 84:
                 raise ValueError(f'invalid binary STL: {mesh_path}')
@@ -86,15 +79,14 @@ def load_wheel_vertices(sdf_path, wheel_frames):
                 raise ValueError(f'invalid binary STL: {mesh_path}')
             vertices = np.ndarray((count, 3, 3), dtype='<f4', buffer=data,
                                   offset=96, strides=(50, 12, 4)).reshape(-1, 3).astype(float)
-            scale = np.fromstring(mesh.findtext('scale', '1 1 1'), sep=' ')
-            pose_element = visual.find('pose')
-            pose = np.fromstring(visual.findtext('pose', '0 0 0 0 0 0'), sep=' ')
-            if (pose.shape != (6,) or scale.shape != (3,)
-                    or (pose_element is not None
-                        and pose_element.get('relative_to', frame) != frame)):
-                raise ValueError(f'unsupported visual frame or scale for {frame}')
-            vertices = (vertices * scale) @ rotation_matrix(quaternion_from_rpy(*pose[3:])).T
-            parts.append(vertices + pose[:3])
+            scale = np.fromstring(mesh.get('scale', '1 1 1'), sep=' ')
+            origin = visual.find('origin')
+            xyz = np.fromstring(origin.get('xyz', '0 0 0'), sep=' ') if origin is not None else np.zeros(3)
+            rpy = np.fromstring(origin.get('rpy', '0 0 0'), sep=' ') if origin is not None else np.zeros(3)
+            if xyz.shape != (3,) or rpy.shape != (3,) or scale.shape != (3,):
+                raise ValueError(f'invalid visual origin or scale for {frame}')
+            vertices = (vertices * scale) @ rotation_matrix(quaternion_from_rpy(*rpy)).T
+            parts.append(vertices + xyz)
         if not parts:
             raise ValueError(f'{frame} has no wheel visuals')
         vertices = np.unique(np.concatenate(parts), axis=0)
@@ -124,7 +116,11 @@ class BodyPose(Node):
         super().__init__('body_pose')
         self.base = self.declare_parameter('base_frame', 'base').value
         self.ground = self.declare_parameter('ground_frame', 'base_footprint').value
-        self.wheels = self.declare_parameter('wheel_frames', ['wheel', 'wheel_2']).value
+        urdf = Path(get_package_share_directory('cyberbot_description')) / 'urdf' / 'robot.urdf'
+        model = ET.parse(urdf).getroot()
+        default_wheels = [model.find(f"joint[@name='wheel_{side}']/child").attrib['link']
+                          for side in ('left', 'right')]
+        self.wheels = self.declare_parameter('wheel_frames', default_wheels).value
         self.use_imu = self.declare_parameter('use_imu', True).value
         self.imu_frame = self.declare_parameter('imu_frame', 'base_link').value
         self.mount_rpy = self.declare_parameter('imu_frame_rpy', [0.0, 0.0, 0.0]).value
@@ -138,8 +134,7 @@ class BodyPose(Node):
                 or not np.isfinite(self.max_skew) or self.max_skew < 0
                 or not np.isfinite(self.contact_tolerance) or self.contact_tolerance < 0):
             raise ValueError('invalid body pose frames, mounting, or freshness parameters')
-        sdf = Path(get_package_share_directory('cyberbot_description')) / 'sdf' / 'robot.sdf'
-        self.vertices = load_wheel_vertices(sdf, self.wheels)
+        self.vertices = load_wheel_vertices(model, self.wheels)
         self.buffer = Buffer(node=self)
         self.listener = TransformListener(self.buffer, self)
         self.broadcaster = TransformBroadcaster(self)

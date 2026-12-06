@@ -1,0 +1,1809 @@
+<?xml version="1.0" ?>
+<!-- Generated using onshape-to-robot -->
+<!-- Onshape document_id: 7e9c507bcee485da64990cd9 / workspace_id: eabac2199dede4982074148e -->
+<robot name="cyberbot">
+  <!-- Link base -->
+  <link name="base">
+    <inertial>
+      <origin xyz="-0.0112369 -0.000548866 0.0898715" rpy="0 0 0"/>
+      <mass value="2.34543"/>
+      <inertia ixx="0.0167995" ixy="-6.41951e-05" ixz="0.00175369" iyy="0.0193071" iyz="4.54398e-06" izz="0.0175446"/>
+    </inertial>
+    <!-- Part ring -->
+    <!-- Part ring_2 -->
+    <!-- Part m3_4mm_brass_insert -->
+    <!-- Part m3_4mm_brass_insert_2 -->
+    <!-- Part m3_4mm_brass_insert_3 -->
+    <!-- Part ring_3 -->
+    <!-- Part ring_4 -->
+    <!-- Part m3_4mm_brass_insert_4 -->
+    <!-- Part m3_4mm_brass_insert_5 -->
+    <!-- Part ring_5 -->
+    <!-- Part m3_4mm_brass_insert_6 -->
+    <!-- Part m3_4mm_brass_insert_7 -->
+    <!-- Part m3_4mm_brass_insert_8 -->
+    <!-- Part m3_4mm_brass_insert_9 -->
+    <!-- Part m3_4mm_brass_insert_10 -->
+    <!-- Part m3_x_4mm_standoff -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07 -->
+    <!-- Part brass_inlet -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f_2 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f_3 -->
+    <!-- Part brass_inlet_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f_4 -->
+    <!-- Part brass_inlet_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f_5 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_2 -->
+    <!-- Part m3_x_4mm_standoff_2 -->
+    <!-- Part m3_x_4mm_standoff_3 -->
+    <!-- Part m3_x_4mm_standoff_4 -->
+    <!-- Part brass_inlet_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_3 -->
+    <!-- Part brass_inlet_5 -->
+    <!-- Part brass_inlet_6 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_4 -->
+    <!-- Part brass_inlet_7 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f_6 -->
+    <!-- Part platform -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_5 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_4__cec9ec32b22c3e1a2d4c40765476a47f_7 -->
+    <!-- Part brass_inlet_8 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_6 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_5 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_7 -->
+    <!-- Part display_panel -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_8 -->
+    <!-- Part display -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_9 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_6 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_7 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_8 -->
+    <!-- Part m4_6mm_insert -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_9 -->
+    <!-- Part battery -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m3x0_5__3fa0e5ac974bc130e9a4ac3a513a25bc -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_10 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_25_x_18__e477b94a6da3e3efbf1606183756b785 -->
+    <!-- Part m4_6mm_insert_2 -->
+    <!-- Part m4_6mm_insert_3 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_11 -->
+    <!-- Part m4_6mm_insert_4 -->
+    <!-- Part batterie_mount -->
+    <!-- Part m4_6mm_insert_5 -->
+    <!-- Part m4_6mm_insert_6 -->
+    <!-- Part m4_6mm_insert_7 -->
+    <!-- Part m4_6mm_insert_8 -->
+    <!-- Part batterie_mount_2 -->
+    <!-- Part m4_6mm_insert_9 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_12 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_25_x_18__e477b94a6da3e3efbf1606183756b785_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_13 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m3x0_5__3fa0e5ac974bc130e9a4ac3a513a25bc_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_14 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_15 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_25_x_18__e477b94a6da3e3efbf1606183756b785_3 -->
+    <!-- Part m4_6mm_insert_10 -->
+    <!-- Part m4_6mm_insert_11 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m3x0_5__3fa0e5ac974bc130e9a4ac3a513a25bc_3 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_16 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_25_x_18__e477b94a6da3e3efbf1606183756b785_4 -->
+    <!-- Part m4_6mm_insert_12 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m3x0_5__3fa0e5ac974bc130e9a4ac3a513a25bc_4 -->
+    <!-- Part m2_brass_inlet -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_17 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_5__a30c1e3cbd1123ba168b5d63c30f0cc2 -->
+    <!-- Part m2_brass_inlet_2 -->
+    <!-- Part m2_brass_inlet_3 -->
+    <!-- Part lidar_attachment -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_10 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_18 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_19 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_20 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf -->
+    <!-- Part rplidar -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_21 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_22 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_23 -->
+    <!-- Part basement -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_11 -->
+    <!-- Part m3_brass_inlet -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_24 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_5__a30c1e3cbd1123ba168b5d63c30f0cc2_2 -->
+    <!-- Part m2_brass_inlet_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_5__a30c1e3cbd1123ba168b5d63c30f0cc2_3 -->
+    <!-- Part lidar_top -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_5__a30c1e3cbd1123ba168b5d63c30f0cc2_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_4 -->
+    <!-- Part m3_brass_inlet_2 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_12 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_25 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_26 -->
+    <!-- Part m3_brass_inlet_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_13 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_27 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_28 -->
+    <!-- Part m3_brass_inlet_4 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd -->
+    <!-- Part 2_5m_standoff_6mm -->
+    <!-- Part 2_5m_standoff_10mm -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_2 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_14 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_15 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_3 -->
+    <!-- Part 2_5m_standoff_10mm_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_29 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_16 -->
+    <!-- Part 2_5m_standoff_6mm_2 -->
+    <!-- Part fan -->
+    <!-- Part 2_5m_standoff_6mm_3 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_5 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_17 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_30 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_6 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_7 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_31 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_32 -->
+    <!-- Part heatsink -->
+    <!-- Part raspberrypi_attachment -->
+    <!-- Part 2_5m_standoff_6mm_4 -->
+    <!-- Part 2_5m_standoff_10mm_3 -->
+    <!-- Part 2_5m_standoff_10mm_4 -->
+    <!-- Part ph_pan_head_screw_m2_5x0_45_x_5__7fa1fce1761ec0205aecddd7e6f541bd_8 -->
+    <!-- Part emergency_stop_button -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_18 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_19 -->
+    <!-- Part button_attachment -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_33 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_20 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_34 -->
+    <!-- Part push_switch -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_35 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_36 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_21 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_22 -->
+    <!-- Part m3_brass_insert -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_23 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_37 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_24 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_25 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_38 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_26 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_39 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_27 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_40 -->
+    <!-- Part connection -->
+    <!-- Part m3_brass_insert_2 -->
+    <!-- Part connection_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_41 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_28 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_29 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_42 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_30 -->
+    <!-- Part chamfered_plain_washer_normal_m2__75318061b86e7f32857b355c2f3c10fc -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_31 -->
+    <!-- Part chamfered_plain_washer_normal_m2__75318061b86e7f32857b355c2f3c10fc_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_43 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_44 -->
+    <!-- Part camera_attachment -->
+    <!-- Part m3_brass_insert_3 -->
+    <!-- Part m3_brass_insert_4 -->
+    <!-- Part ethernet_panel -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_45 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_46 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_32 -->
+    <!-- Part ethernet_port -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_33 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_47 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_48 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_34 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_35 -->
+    <!-- Part carbon_inlet -->
+    <!-- Part carbon_pipe -->
+    <visual>
+      <origin xyz="0.0854708 -0.0826 0.0190213" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0854708 -0.0826 0.0190213" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert -->
+    <!-- Part carbon_inlet_2 -->
+    <!-- Part m4_6mm_brass_insert_2 -->
+    <!-- Part carbon_inlet_3 -->
+    <!-- Part carbon_pipe_2 -->
+    <visual>
+      <origin xyz="-0 -0.0826 0.0849599" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_2_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 -0.0826 0.0849599" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert_3 -->
+    <!-- Part carbon_inlet_4 -->
+    <!-- Part m4_6mm_brass_insert_4 -->
+    <!-- Part m3_4mm_brass_insert_11 -->
+    <!-- Part m3_4mm_brass_insert_12 -->
+    <!-- Part ring_6 -->
+    <!-- Part carbon_inlet_5 -->
+    <!-- Part carbon_pipe_3 -->
+    <visual>
+      <origin xyz="0.1 -0.0826 0.0849599" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_3_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.1 -0.0826 0.0849599" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert_5 -->
+    <!-- Part carbon_inlet_6 -->
+    <!-- Part m4_6mm_brass_insert_6 -->
+    <!-- Part cover_panel -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_36 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_37 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_49 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_50 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_51 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_38 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_52 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_39 -->
+    <!-- Part cover_panel_2 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_40 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_41 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_53 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_54 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_55 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_42 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_56 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_43 -->
+    <!-- Part carbon_inlet_7 -->
+    <!-- Part carbon_pipe_4 -->
+    <visual>
+      <origin xyz="-0.0718163 -0.0826 0.159479" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_4_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.0718163 -0.0826 0.159479" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert_7 -->
+    <!-- Part carbon_inlet_8 -->
+    <!-- Part m4_6mm_brass_insert_8 -->
+    <!-- Part carbon_inlet_9 -->
+    <!-- Part carbon_pipe_5 -->
+    <visual>
+      <origin xyz="0.0718163 -0.0826 0.159479" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_5_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0718163 -0.0826 0.159479" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert_9 -->
+    <!-- Part carbon_inlet_10 -->
+    <!-- Part m4_6mm_brass_insert_10 -->
+    <!-- Part carbon_inlet_11 -->
+    <!-- Part carbon_pipe_6 -->
+    <visual>
+      <origin xyz="-0.0854708 -0.0826 0.0190213" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_6_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.0854708 -0.0826 0.0190213" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert_11 -->
+    <!-- Part carbon_inlet_12 -->
+    <!-- Part m4_6mm_brass_insert_12 -->
+    <!-- Part carbon_inlet_13 -->
+    <!-- Part carbon_pipe_7 -->
+    <visual>
+      <origin xyz="-0.1 -0.0826 0.0849599" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+      <material name="carbon_pipe_7_material">
+        <color rgba="0.262745 0.282353 0.301961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.1 -0.0826 0.0849599" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/carbon_pipe.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part m4_6mm_brass_insert_13 -->
+    <!-- Part carbon_inlet_14 -->
+    <!-- Part m4_6mm_brass_insert_14 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf -->
+    <!-- Part m3_5mm_brass_insert -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_5 -->
+    <!-- Part m3_5mm_brass_insert_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_57 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_58 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_59 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_2 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_6 -->
+    <!-- Part m3_5mm_brass_insert_3 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_2 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_7 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_60 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_2 -->
+    <!-- Part m3_5mm_brass_insert_4 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_3 -->
+    <!-- Part m3_5mm_brass_insert_5 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_4 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_2 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_8 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_61 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03 -->
+    <!-- Part m3_5mm_brass_insert_6 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_2 -->
+    <!-- Part m3_5mm_brass_insert_7 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_62 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_5 -->
+    <!-- Part m3_5mm_brass_insert_8 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_6 -->
+    <!-- Part m3_5mm_brass_insert_9 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_4 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_7 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_9 -->
+    <!-- Part m3_5mm_brass_insert_10 -->
+    <!-- Part m3_5mm_brass_insert_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_8 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_9 -->
+    <!-- Part m3_5mm_brass_insert_12 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_10 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_63 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_64 -->
+    <!-- Part side_panel -->
+    <visual>
+      <origin xyz="-0 0.0734 0.108193" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/side_panel.stl"/>
+      </geometry>
+      <material name="side_panel_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0.0734 0.108193" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/side_panel.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_11 -->
+    <!-- Part m3_5mm_brass_insert_13 -->
+    <!-- Part m3_5mm_brass_insert_14 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_10 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_65 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_66 -->
+    <!-- Part m3_5mm_brass_insert_15 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_12 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_13 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_14 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_3 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_3 -->
+    <!-- Part m3_5mm_brass_insert_16 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_67 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_2 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_12 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_4 -->
+    <!-- Part m3_5mm_brass_insert_17 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_15 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_3 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_16 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_68 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_69 -->
+    <!-- Part m3_5mm_brass_insert_18 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_17 -->
+    <!-- Part m3_5mm_brass_insert_19 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_13 -->
+    <!-- Part m3_5mm_brass_insert_20 -->
+    <!-- Part sled_runner -->
+    <visual>
+      <origin xyz="0 0.0734 -0.0406163" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/sled_runner.stl"/>
+      </geometry>
+      <material name="sled_runner_material">
+        <color rgba="0.129412 0.129412 0.129412 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.0734 -0.0406163" rpy="1.5708 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/sled_runner.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_4 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_18 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_19 -->
+    <!-- Part m3_5mm_brass_insert_21 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_4 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_70 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_71 -->
+    <!-- Part m3_5mm_brass_insert_22 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_72 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_73 -->
+    <!-- Part homing_top_front -->
+    <visual>
+      <origin xyz="-0 0.0734 0.108193" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_front.stl"/>
+      </geometry>
+      <material name="homing_top_front_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0.0734 0.108193" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_front.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part homing_top_rear -->
+    <visual>
+      <origin xyz="0 0.0734 0.108193" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_rear.stl"/>
+      </geometry>
+      <material name="homing_top_rear_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.0734 0.108193" rpy="1.5708 0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_rear.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_5 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_74 -->
+    <!-- Part m3_5mm_brass_insert_23 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_75 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_14 -->
+    <!-- Part m3_5mm_brass_insert_24 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_15 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_6 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_16 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_5 -->
+    <!-- Part m3_5mm_brass_insert_25 -->
+    <!-- Part m3_5mm_brass_insert_26 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_7 -->
+    <!-- Part m3_5mm_brass_insert_27 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_5 -->
+    <!-- Part m3_5mm_brass_insert_28 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_17 -->
+    <!-- Part m3_5mm_brass_insert_29 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_76 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_77 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_78 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_5 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_6 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_20 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_18 -->
+    <!-- Part m3_5mm_brass_insert_30 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_21 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_19 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_79 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_8 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_9 -->
+    <!-- Part m3_5mm_brass_insert_31 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_22 -->
+    <!-- Part m3_5mm_brass_insert_32 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_23 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_6 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_10 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_20 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_6 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_80 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_5 -->
+    <!-- Part m3_5mm_brass_insert_33 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_6 -->
+    <!-- Part m3_5mm_brass_insert_34 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_81 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_24 -->
+    <!-- Part m3_5mm_brass_insert_35 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_25 -->
+    <!-- Part m3_5mm_brass_insert_36 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_26 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_21 -->
+    <!-- Part m3_5mm_brass_insert_37 -->
+    <!-- Part m3_5mm_brass_insert_38 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_27 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_28 -->
+    <!-- Part m3_5mm_brass_insert_39 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_29 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_82 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_83 -->
+    <!-- Part side_panel_2 -->
+    <visual>
+      <origin xyz="0 -0.0736 0.108193" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/side_panel.stl"/>
+      </geometry>
+      <material name="side_panel_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.0736 0.108193" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/side_panel.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_30 -->
+    <!-- Part m3_5mm_brass_insert_40 -->
+    <!-- Part m3_5mm_brass_insert_41 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_22 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_84 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_85 -->
+    <!-- Part m3_5mm_brass_insert_42 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_31 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_23 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_32 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_33 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_7 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_7 -->
+    <!-- Part m3_5mm_brass_insert_43 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_86 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_7 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_7 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_24 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_8 -->
+    <!-- Part m3_5mm_brass_insert_44 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_34 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_8 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_35 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_87 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_88 -->
+    <!-- Part m3_5mm_brass_insert_45 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_36 -->
+    <!-- Part m3_5mm_brass_insert_46 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_25 -->
+    <!-- Part m3_5mm_brass_insert_47 -->
+    <!-- Part sled_runner_2 -->
+    <visual>
+      <origin xyz="0 -0.0736 -0.0406163" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/sled_runner.stl"/>
+      </geometry>
+      <material name="sled_runner_2_material">
+        <color rgba="0.129412 0.129412 0.129412 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.0736 -0.0406163" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/sled_runner.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_8 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_37 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_38 -->
+    <!-- Part m3_5mm_brass_insert_48 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_9 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_89 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_90 -->
+    <!-- Part m3_5mm_brass_insert_49 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_91 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_92 -->
+    <!-- Part homing_top_front_2 -->
+    <visual>
+      <origin xyz="0 -0.0736 0.108193" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_front.stl"/>
+      </geometry>
+      <material name="homing_top_front_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.0736 0.108193" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_front.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part homing_top_rear_2 -->
+    <visual>
+      <origin xyz="0 -0.0736 0.108193" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_rear.stl"/>
+      </geometry>
+      <material name="homing_top_rear_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.0736 0.108193" rpy="1.5708 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/homing_top_rear.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_12 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_93 -->
+    <!-- Part m3_5mm_brass_insert_50 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_94 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_26 -->
+    <!-- Part m3_5mm_brass_insert_51 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_27 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_13 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_8 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_28 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_10__9c80fcbba574884e63b580474e1ee150_10 -->
+    <!-- Part m3_5mm_brass_insert_52 -->
+    <!-- Part m3_5mm_brass_insert_53 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_14 -->
+    <!-- Part m3_5mm_brass_insert_54 -->
+    <!-- Part part_29 -->
+    <!-- Part part_26 -->
+    <!-- Part part_28 -->
+    <!-- Part part_27 -->
+    <!-- Part part_30 -->
+    <!-- Part part_31 -->
+    <!-- Part part_25 -->
+    <!-- Part can_board_unsaved_export_3m6lwv_pcb -->
+    <!-- Part usb_b_1__body3 -->
+    <!-- Part usb_b_1__body4 -->
+    <!-- Part usb_b_1__body6 -->
+    <!-- Part usb_b_1__body1 -->
+    <!-- Part pcb_1__body1 -->
+    <!-- Part usb_b_1__body5 -->
+    <!-- Part usb_b_1__body2 -->
+    <!-- Part ethernet_1__body1 -->
+    <!-- Part pinsocket_2x20_p254mm_vertical -->
+    <!-- Part cyberboard_pcb -->
+    <!-- Part default -->
+    <!-- Part default_2 -->
+    <!-- Part default_3 -->
+    <!-- Part default_4 -->
+    <!-- Part default_5 -->
+    <!-- Part default_6 -->
+    <!-- Part default_7 -->
+    <!-- Part dc_power_jack_5_5_2_1_body -->
+    <!-- Part bolt -->
+    <!-- Part cybergear_housing -->
+    <visual>
+      <origin xyz="0.05 0.0814 0.108193" rpy="1.5708 0.715585 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+      <material name="cybergear_housing_material">
+        <color rgba="0.180392 0.180392 0.180392 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.05 0.0814 0.108193" rpy="1.5708 0.715585 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part cybergear_housing_2 -->
+    <visual>
+      <origin xyz="-0.05 0.0814 0.108193" rpy="1.5708 -0.680678 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+      <material name="cybergear_housing_2_material">
+        <color rgba="0.180392 0.180392 0.180392 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.05 0.0814 0.108193" rpy="1.5708 -0.680678 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part cybergear_housing_3 -->
+    <visual>
+      <origin xyz="-0.05 -0.0816 0.108193" rpy="1.5708 0.715585 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+      <material name="cybergear_housing_3_material">
+        <color rgba="0.180392 0.180392 0.180392 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.05 -0.0816 0.108193" rpy="1.5708 0.715585 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part cybergear_housing_4 -->
+    <visual>
+      <origin xyz="0.05 -0.0816 0.108193" rpy="1.5708 -0.680678 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+      <material name="cybergear_housing_4_material">
+        <color rgba="0.180392 0.180392 0.180392 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.05 -0.0816 0.108193" rpy="1.5708 -0.680678 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part jst_s2b_xh_a_1 -->
+    <!-- Part jst_s2b_xh_a_1_2 -->
+    <!-- Part r_0805_2012metric -->
+    <!-- Part jst_s2b_xh_a_1_3 -->
+    <!-- Part jst_s2b_xh_a_1_4 -->
+    <!-- Part jst_s2b_xh_a_1_5 -->
+    <!-- Part r_0805_2012metric_2 -->
+    <!-- Part jst_s2b_xh_a_1_6 -->
+    <!-- Part jst_s2b_xh_a_1_7 -->
+    <!-- Part jst_s2b_xh_a_1_8 -->
+    <!-- Part r_0805_2012metric_3 -->
+    <!-- Part soic_8_39x49mm_p127mm -->
+    <!-- Part r_0805_2012metric_4 -->
+    <!-- Part part -->
+    <!-- Part part_2 -->
+    <!-- Part part_3 -->
+    <!-- Part part_4 -->
+    <!-- Part part_5 -->
+    <!-- Part part_6 -->
+    <!-- Part part_7 -->
+    <!-- Part part_8 -->
+    <!-- Part part_9 -->
+    <!-- Part part_10 -->
+    <!-- Part part_11 -->
+    <!-- Part imu -->
+    <!-- Part part_12 -->
+    <!-- Part part_13 -->
+    <!-- Part part_14 -->
+    <!-- Part part_15 -->
+    <!-- Part part_16 -->
+    <!-- Part part_17 -->
+    <!-- Part part_18 -->
+    <!-- Part part_19 -->
+    <!-- Part part_20 -->
+    <!-- Part part_21 -->
+    <!-- Part part_22 -->
+    <!-- Part part_23 -->
+    <!-- Part part_24 -->
+    <!-- Part part_32 -->
+    <!-- Part jst_b3b_xh_a -->
+    <!-- Part c_0805_2012metric -->
+    <!-- Part r_0805_2012metric_5 -->
+    <!-- Part r_0805_2012metric_6 -->
+    <!-- Part 5024940670 -->
+    <!-- Part c_0805_2012metric_2 -->
+    <!-- Part sot_23 -->
+    <!-- Part r_0805_2012metric_7 -->
+    <!-- Part sot_23_2 -->
+    <!-- Part jst_b3b_xh_a_2 -->
+    <!-- Part c_0805_2012metric_3 -->
+    <!-- Part c_0805_2012metric_4 -->
+    <!-- Part r_0805_2012metric_8 -->
+    <!-- Part sot_23_3 -->
+    <!-- Part r_0805_2012metric_9 -->
+    <!-- Part jst_b4b_xh_a -->
+    <!-- Part led_ws2812b_plcc4_50x50mm_p32mm -->
+    <!-- Part r_0805_2012metric_10 -->
+    <!-- Part c_0805_2012metric_5 -->
+    <!-- Part c_0805_2012metric_6 -->
+    <!-- Part sot_23_4 -->
+    <!-- Part sot_23_5 -->
+    <!-- Part sw_push_6mm_h5mm -->
+    <!-- Part sot_23_5_2 -->
+    <!-- Part jst_b2b_xh_a -->
+    <!-- Part r_0805_2012metric_11 -->
+    <!-- Part r_0805_2012metric_12 -->
+    <!-- Part r_0805_2012metric_13 -->
+    <!-- Part r_0805_2012metric_14 -->
+    <!-- Part jst_b7b_xh_a -->
+    <!-- Part r_0805_2012metric_15 -->
+    <!-- Part r_0805_2012metric_16 -->
+    <!-- Part pinsocket_2x20_p254mm_vertical_2 -->
+    <!-- Part jst_b5b_xh_a -->
+    <!-- Part r_0805_2012metric_17 -->
+    <!-- Part esp32_wroom_32u -->
+    <!-- Part pinsocket_2x20_p254mm_vertical_3 -->
+    <!-- Part sw_push_6mm_h5mm_2 -->
+  </link>
+  <!-- Link linkage_top_motor -->
+  <link name="linkage_top_motor">
+    <inertial>
+      <origin xyz="0.0596763 0.000274119 -0.0407898" rpy="0 0 0"/>
+      <mass value="0.115346"/>
+      <inertia ixx="2.27851e-05" ixy="-1.0167e-08" ixz="1.56501e-05" iyy="0.000307341" iyz="-5.6612e-08" izz="0.000306743"/>
+    </inertial>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_2 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_9 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_3 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_39 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_2 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_40 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_4 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_10 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_41 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_42 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_43 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_44 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_45 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_3 -->
+    <!-- Part linkage_top_motor -->
+    <visual>
+      <origin xyz="0.06 -0 -0.028" rpy="-3.14159 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_motor.stl"/>
+      </geometry>
+      <material name="linkage_top_motor_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.06 -0 -0.028" rpy="-3.14159 -0 3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_motor.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_5 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_46 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_11 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_6 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_47 -->
+    <!-- Part cybergear_shaft -->
+    <visual>
+      <origin xyz="0 0 0" rpy="3.14159 -0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+      <material name="cybergear_shaft_material">
+        <color rgba="0.207843 0.207843 0.207843 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="3.14159 -0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Link linkage_bottom_motor -->
+  <link name="linkage_bottom_motor">
+    <inertial>
+      <origin xyz="0.119585 -0.0415435 -0.00980202" rpy="0 0 0"/>
+      <mass value="0.198844"/>
+      <inertia ixx="0.00018371" ixy="0.000293976" ixz="-1.19051e-05" iyy="0.00092215" iyz="4.19352e-06" izz="0.00106256"/>
+    </inertial>
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_95 -->
+    <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_48 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_96 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_97 -->
+    <!-- Part 6803_2rs -->
+    <!-- Part linkage_bottom_motor -->
+    <visual>
+      <origin xyz="-0.00657342 -0.0188889 0" rpy="3.14159 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_motor.stl"/>
+      </geometry>
+      <material name="linkage_bottom_motor_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.00657342 -0.0188889 0" rpy="3.14159 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_motor.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part 6803_2rs_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_98 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_4 -->
+    <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3_2 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_99 -->
+    <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_5 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_49 -->
+    <!-- Part linkage_shaft -->
+    <visual>
+      <origin xyz="0.17 -0.0591608 0" rpy="-0 -0 2.8067"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_shaft.stl"/>
+      </geometry>
+      <material name="linkage_shaft_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.17 -0.0591608 0" rpy="-0 -0 2.8067"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_shaft.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_100 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_2 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_3 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_6 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_50 -->
+    <!-- Part cybergear_housing_5 -->
+    <visual>
+      <origin xyz="0.17 -0.0591608 -0.029" rpy="-3.14159 0 1.2359"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+      <material name="cybergear_housing_5_material">
+        <color rgba="0.180392 0.180392 0.180392 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.17 -0.0591608 -0.029" rpy="-3.14159 0 1.2359"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Frame closing_linkage_right_2 (dummy link + fixed joint) -->
+  <link name="closing_linkage_right_2">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_right_2_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 0.023" rpy="-0 0 -1.90569"/>
+    <parent link="linkage_bottom_motor"/>
+    <child link="closing_linkage_right_2"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Frame closing_linkage_right_2_z (dummy link + fixed joint) -->
+  <link name="closing_linkage_right_2_z">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_right_2_z_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 0.123" rpy="-0 0 -1.90569"/>
+    <parent link="linkage_bottom_motor"/>
+    <child link="closing_linkage_right_2_z"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Link cybergear_shaft -->
+  <link name="cybergear_shaft">
+    <inertial>
+      <origin xyz="-0 -4.4429e-08 -0.0340163" rpy="0 0 0"/>
+      <mass value="0.651137"/>
+      <inertia ixx="0.00150511" ixy="-0" ixz="-0" iyy="0.00150511" iyz="0" izz="0.0028436"/>
+    </inertial>
+    <!-- Part wheel_tire -->
+    <visual>
+      <origin xyz="-0 0 -0.034" rpy="3.14159 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_tire.stl"/>
+      </geometry>
+      <material name="wheel_tire_material">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0 -0.034" rpy="3.14159 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_tire.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_51 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_2 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_52 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_3 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_12 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_53 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_9 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_4 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_13 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_54 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_55 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_56 -->
+    <!-- Part wheel_hub -->
+    <visual>
+      <origin xyz="-0 0 -0.034" rpy="-3.14159 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+      <material name="wheel_hub_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0 -0.034" rpy="-3.14159 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_57 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_10 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_5 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_58 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_59 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_60 -->
+    <!-- Part wheel_hub_2 -->
+    <visual>
+      <origin xyz="-0 0 -0.034" rpy="0 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+      <material name="wheel_hub_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0 -0.034" rpy="0 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_14 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_61 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_6 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_62 -->
+    <!-- Part cybergear_shaft_2 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="-3.14159 0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+      <material name="cybergear_shaft_2_material">
+        <color rgba="0.207843 0.207843 0.207843 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="-3.14159 0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Joint from linkage_bottom_motor to cybergear_shaft -->
+  <joint name="wheel_right" type="continuous">
+    <origin xyz="0.17 -0.0591608 -0.029" rpy="0 -0 3.0428"/>
+    <parent link="linkage_bottom_motor"/>
+    <child link="cybergear_shaft"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="4" velocity="30"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Joint from linkage_top_motor to linkage_bottom_motor -->
+  <joint name="passive_right_front" type="revolute">
+    <origin xyz="0.12 -0 -0.051" rpy="0 -0 3.14159"/>
+    <parent link="linkage_top_motor"/>
+    <child link="linkage_bottom_motor"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="6" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Joint from base to linkage_top_motor -->
+  <joint name="joint_right_front" type="revolute">
+    <origin xyz="-0.05 0.0814 0.108193" rpy="-1.5708 -0 3.14159"/>
+    <parent link="base"/>
+    <child link="linkage_top_motor"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="30" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Link linkage_top_other -->
+  <link name="linkage_top_other">
+    <inertial>
+      <origin xyz="-0.00113278 0.043968 -0.0536066" rpy="0 0 0"/>
+      <mass value="0.145596"/>
+      <inertia ixx="0.000342733" ixy="1.95697e-06" ixz="2.28678e-06" iyy="4.13859e-05" iyz="3.24024e-05" izz="0.000332655"/>
+    </inertial>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_63 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_9 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_10 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_64 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_12 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_13 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_65 -->
+    <!-- Part linkage_top_other -->
+    <visual>
+      <origin xyz="0 0.06 -0.073" rpy="0 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_other.stl"/>
+      </geometry>
+      <material name="linkage_top_other_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.06 -0.073" rpy="0 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_other.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_66 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_14 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_67 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_68 -->
+    <!-- Part 6803_2rs_3 -->
+    <!-- Part 6803_2rs_4 -->
+    <!-- Part cybergear_shaft_3 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="-3.14159 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+      <material name="cybergear_shaft_3_material">
+        <color rgba="0.207843 0.207843 0.207843 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="-3.14159 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Link linkage_bottom_other -->
+  <link name="linkage_bottom_other">
+    <inertial>
+      <origin xyz="0.0792697 -0.0275862 -0.0101662" rpy="0 0 0"/>
+      <mass value="0.120222"/>
+      <inertia ixx="8.51756e-05" ixy="0.000177034" ixz="1.74759e-05" iyy="0.000532278" iyz="-6.0817e-06" izz="0.000595045"/>
+    </inertial>
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_4 -->
+    <!-- Part 6803_2rs_5 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_15 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_5 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_69 -->
+    <!-- Part linkage_bottom_other -->
+    <visual>
+      <origin xyz="0.085 -0.0295804 -0.023" rpy="-0 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_other.stl"/>
+      </geometry>
+      <material name="linkage_bottom_other_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.085 -0.0295804 -0.023" rpy="-0 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_other.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_70 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_16 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_17 -->
+    <!-- Part 6803_2rs_6 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_71 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_6 -->
+  </link>
+  <!-- Frame closing_linkage_right_1 (dummy link + fixed joint) -->
+  <link name="closing_linkage_right_1">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_right_1_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 -0.023" rpy="3.14159 -0 -0.334896"/>
+    <parent link="linkage_bottom_other"/>
+    <child link="closing_linkage_right_1"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Frame closing_linkage_right_1_z (dummy link + fixed joint) -->
+  <link name="closing_linkage_right_1_z">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_right_1_z_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 -0.123" rpy="3.14159 -0 -0.334896"/>
+    <parent link="linkage_bottom_other"/>
+    <child link="closing_linkage_right_1_z"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Joint from linkage_top_other to linkage_bottom_other -->
+  <joint name="passive_right_rear" type="revolute">
+    <origin xyz="-0 0.12 -0.051" rpy="-3.14159 -0 -1.5708"/>
+    <parent link="linkage_top_other"/>
+    <child link="linkage_bottom_other"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="6" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Joint from base to linkage_top_other -->
+  <joint name="joint_right_rear" type="revolute">
+    <origin xyz="0.05 0.0814 0.108193" rpy="1.5708 1.5708 0"/>
+    <parent link="base"/>
+    <child link="linkage_top_other"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="30" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Link linkage_top_motor_2 -->
+  <link name="linkage_top_motor_2">
+    <inertial>
+      <origin xyz="0.0596763 0.000274119 -0.0407898" rpy="0 0 0"/>
+      <mass value="0.115346"/>
+      <inertia ixx="2.27851e-05" ixy="-1.0167e-08" ixz="1.56501e-05" iyy="0.000307341" iyz="-5.6612e-08" izz="0.000306743"/>
+    </inertial>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_7 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_8 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_7 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_18 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_9 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_72 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_8 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_73 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_10 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_19 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_74 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_75 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_76 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_77 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_78 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_9 -->
+    <!-- Part linkage_top_motor_2 -->
+    <visual>
+      <origin xyz="0.06 0 -0.028" rpy="3.14159 -0 -3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_motor.stl"/>
+      </geometry>
+      <material name="linkage_top_motor_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.06 0 -0.028" rpy="3.14159 -0 -3.14159"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_motor.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_79 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_20 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_12 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_80 -->
+    <!-- Part cybergear_shaft_4 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="-3.14159 0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+      <material name="cybergear_shaft_4_material">
+        <color rgba="0.207843 0.207843 0.207843 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="-3.14159 0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Link linkage_bottom_motor_2 -->
+  <link name="linkage_bottom_motor_2">
+    <inertial>
+      <origin xyz="0.119585 -0.0415435 -0.00980202" rpy="0 0 0"/>
+      <mass value="0.198844"/>
+      <inertia ixx="0.00018371" ixy="0.000293976" ixz="-1.19051e-05" iyy="0.00092215" iyz="4.19352e-06" izz="0.00106256"/>
+    </inertial>
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_101 -->
+    <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3_4 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_81 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_4 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_7 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_102 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_8 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_103 -->
+    <!-- Part 6803_2rs_7 -->
+    <!-- Part linkage_bottom_motor_2 -->
+    <visual>
+      <origin xyz="-0.00657342 -0.0188889 -0" rpy="-3.14159 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_motor.stl"/>
+      </geometry>
+      <material name="linkage_bottom_motor_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.00657342 -0.0188889 -0" rpy="-3.14159 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_motor.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part 6803_2rs_8 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_104 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_9 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_10 -->
+    <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3_5 -->
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_105 -->
+    <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3_6 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_82 -->
+    <!-- Part linkage_shaft_2 -->
+    <visual>
+      <origin xyz="0.17 -0.0591608 0" rpy="0 0 2.8067"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_shaft.stl"/>
+      </geometry>
+      <material name="linkage_shaft_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.17 -0.0591608 0" rpy="0 0 2.8067"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_shaft.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_106 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_5 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_6 -->
+    <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_12 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_83 -->
+    <!-- Part cybergear_housing_6 -->
+    <visual>
+      <origin xyz="0.17 -0.0591608 -0.029" rpy="3.14159 -0 1.2359"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+      <material name="cybergear_housing_6_material">
+        <color rgba="0.180392 0.180392 0.180392 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.17 -0.0591608 -0.029" rpy="3.14159 -0 1.2359"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_housing.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Frame closing_linkage_left_2 (dummy link + fixed joint) -->
+  <link name="closing_linkage_left_2">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_left_2_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 0.023" rpy="0 -0 -1.90569"/>
+    <parent link="linkage_bottom_motor_2"/>
+    <child link="closing_linkage_left_2"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Frame closing_linkage_left_2_z (dummy link + fixed joint) -->
+  <link name="closing_linkage_left_2_z">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_left_2_z_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 0.123" rpy="0 -0 -1.90569"/>
+    <parent link="linkage_bottom_motor_2"/>
+    <child link="closing_linkage_left_2_z"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Link cybergear_shaft_2 -->
+  <link name="cybergear_shaft_2">
+    <inertial>
+      <origin xyz="-0 -4.4429e-08 -0.0340163" rpy="0 0 0"/>
+      <mass value="0.651137"/>
+      <inertia ixx="0.00150511" ixy="-0" ixz="0" iyy="0.00150511" iyz="0" izz="0.0028436"/>
+    </inertial>
+    <!-- Part wheel_tire_2 -->
+    <visual>
+      <origin xyz="-0 0 -0.034" rpy="-3.14159 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_tire.stl"/>
+      </geometry>
+      <material name="wheel_tire_2_material">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0 -0.034" rpy="-3.14159 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_tire.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_7 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_84 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_8 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_85 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_9 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_21 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_86 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_12 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_10 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_22 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_87 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_88 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_89 -->
+    <!-- Part wheel_hub_3 -->
+    <visual>
+      <origin xyz="-0 0 -0.034" rpy="-3.14159 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+      <material name="wheel_hub_3_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0 -0.034" rpy="-3.14159 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_90 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_13 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_91 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_92 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_93 -->
+    <!-- Part wheel_hub_4 -->
+    <visual>
+      <origin xyz="-0 0 -0.034" rpy="0 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+      <material name="wheel_hub_4_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0 -0.034" rpy="0 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/wheel_hub.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_23 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_14 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_94 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_12 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_95 -->
+    <!-- Part cybergear_shaft_5 -->
+    <visual>
+      <origin xyz="0 -0 0" rpy="-3.14159 -0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+      <material name="cybergear_shaft_5_material">
+        <color rgba="0.207843 0.207843 0.207843 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0 0" rpy="-3.14159 -0 -0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Joint from linkage_bottom_motor_2 to cybergear_shaft_2 -->
+  <joint name="wheel_left" type="continuous">
+    <origin xyz="0.17 -0.0591608 -0.029" rpy="-0 -0 1.29715"/>
+    <parent link="linkage_bottom_motor_2"/>
+    <child link="cybergear_shaft_2"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="4" velocity="30"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Joint from linkage_top_motor_2 to linkage_bottom_motor_2 -->
+  <joint name="passive_left_rear" type="revolute">
+    <origin xyz="0.12 0 -0.051" rpy="-0 -0 -3.14159"/>
+    <parent link="linkage_top_motor_2"/>
+    <child link="linkage_bottom_motor_2"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="6" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Joint from base to linkage_top_motor_2 -->
+  <joint name="joint_left_rear" type="revolute">
+    <origin xyz="0.05 -0.0816 0.108193" rpy="-1.5708 0 -0"/>
+    <parent link="base"/>
+    <child link="linkage_top_motor_2"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="30" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Link linkage_top_other_2 -->
+  <link name="linkage_top_other_2">
+    <inertial>
+      <origin xyz="-0.00113278 0.043968 -0.0536066" rpy="0 0 0"/>
+      <mass value="0.145596"/>
+      <inertia ixx="0.000342733" ixy="1.95697e-06" ixz="2.28678e-06" iyy="4.13859e-05" iyz="3.24024e-05" izz="0.000332655"/>
+    </inertial>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_96 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_15 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_16 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_17 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_97 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_18 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_19 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_98 -->
+    <!-- Part linkage_top_other_2 -->
+    <visual>
+      <origin xyz="-0 0.06 -0.073" rpy="0 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_other.stl"/>
+      </geometry>
+      <material name="linkage_top_other_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0 0.06 -0.073" rpy="0 -0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_top_other.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_99 -->
+    <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_20 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_100 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_101 -->
+    <!-- Part 6803_2rs_9 -->
+    <!-- Part 6803_2rs_10 -->
+    <!-- Part cybergear_shaft_6 -->
+    <visual>
+      <origin xyz="0 0 -0" rpy="-3.14159 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+      <material name="cybergear_shaft_6_material">
+        <color rgba="0.207843 0.207843 0.207843 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0" rpy="-3.14159 -0 0"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/cybergear_shaft.stl"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Link linkage_bottom_other_2 -->
+  <link name="linkage_bottom_other_2">
+    <inertial>
+      <origin xyz="0.0792697 -0.0275862 -0.0101662" rpy="0 0 0"/>
+      <mass value="0.120222"/>
+      <inertia ixx="8.51756e-05" ixy="0.000177034" ixz="1.74759e-05" iyy="0.000532278" iyz="-6.0817e-06" izz="0.000595045"/>
+    </inertial>
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_10 -->
+    <!-- Part 6803_2rs_11 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_24 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_11 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_102 -->
+    <!-- Part linkage_bottom_other_2 -->
+    <visual>
+      <origin xyz="0.085 -0.0295804 -0.023" rpy="0 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_other.stl"/>
+      </geometry>
+      <material name="linkage_bottom_other_2_material">
+        <color rgba="0.0901961 0.0901961 0.0901961 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.085 -0.0295804 -0.023" rpy="0 -0 -0.334896"/>
+      <geometry>
+        <mesh filename="package://cyberbot_description/urdf/../assets/linkage_bottom_other.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_103 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_25 -->
+    <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_26 -->
+    <!-- Part 6803_2rs_12 -->
+    <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_104 -->
+    <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_12 -->
+  </link>
+  <!-- Frame closing_linkage_left_1 (dummy link + fixed joint) -->
+  <link name="closing_linkage_left_1">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_left_1_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 -0.023" rpy="-3.14159 -0 -0.334896"/>
+    <parent link="linkage_bottom_other_2"/>
+    <child link="closing_linkage_left_1"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Frame closing_linkage_left_1_z (dummy link + fixed joint) -->
+  <link name="closing_linkage_left_1_z">
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-9"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+    </inertial>
+  </link>
+  <joint name="closing_linkage_left_1_z_frame" type="fixed">
+    <origin xyz="0.17 -0.0591608 -0.123" rpy="-3.14159 -0 -0.334896"/>
+    <parent link="linkage_bottom_other_2"/>
+    <child link="closing_linkage_left_1_z"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <!-- Joint from linkage_top_other_2 to linkage_bottom_other_2 -->
+  <joint name="passive_left_front" type="revolute">
+    <origin xyz="-0 0.12 -0.051" rpy="3.14159 0 -1.5708"/>
+    <parent link="linkage_top_other_2"/>
+    <child link="linkage_bottom_other_2"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="6" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Joint from base to linkage_top_other_2 -->
+  <joint name="joint_left_front" type="revolute">
+    <origin xyz="-0.05 -0.0816 0.108193" rpy="-1.5708 1.5708 0"/>
+    <parent link="base"/>
+    <child link="linkage_top_other_2"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="30" lower="-3.14159265359" upper="3.14159265359"/>
+    <joint_properties friction="0.5"/>
+  </joint>
+  <!-- Additional cyberbot_control.xml -->
+  <ros2_control name="MujocoSystem" type="system">
+    <hardware>
+      <plugin>cyberbot_mujoco/MujocoSystem</plugin>
+    </hardware>
+    <joint name="joint_left_front">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="joint_left_rear">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="joint_right_front">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="joint_right_rear">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <!-- Passive joints are physics, never additional actuators. -->
+    <joint name="passive_left_front">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="passive_left_rear">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="passive_right_front">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="passive_right_rear">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="wheel_left">
+      <command_interface name="effort">
+        <param name="min">-4</param>
+        <param name="max">4</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="wheel_right">
+      <command_interface name="effort">
+        <param name="min">-4</param>
+        <param name="max">4</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <sensor name="imu">
+      <state_interface name="orientation.x"/>
+      <state_interface name="orientation.y"/>
+      <state_interface name="orientation.z"/>
+      <state_interface name="orientation.w"/>
+      <state_interface name="angular_velocity.x"/>
+      <state_interface name="angular_velocity.y"/>
+      <state_interface name="angular_velocity.z"/>
+      <state_interface name="linear_acceleration.x"/>
+      <state_interface name="linear_acceleration.y"/>
+      <state_interface name="linear_acceleration.z"/>
+    </sensor>
+  </ros2_control>
+</robot>
