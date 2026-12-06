@@ -1,0 +1,14 @@
+{
+    "configuration": "default",
+    "documentId": "58be01cbf4958d620bcf937c",
+    "documentMicroversion": "1192c9b2d3c7cc3dcb1d07a1",
+    "documentVersion": "5ee641187e90eed59766bf71",
+    "elementId": "40fed727b19dc4f02f6e6599",
+    "fullConfiguration": "default",
+    "id": "M10ugaLS2OkV4L7JI",
+    "isStandardContent": false,
+    "name": "wheel_tire <1>",
+    "partId": "JHD",
+    "suppressed": false,
+    "type": "Part"
+}

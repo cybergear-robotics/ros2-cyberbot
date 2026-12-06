@@ -1,0 +1,61 @@
+{
+    "documentId": "7e9c507bcee485da64990cd9",
+    "outputFormat": "mujoco",
+    "robotName": "cyberbot",
+    "assemblyName": "robot",
+    "assets_directory": "../assets",
+    "ignore": {
+        "*": "all",
+        "!side_panel": "all",
+        "!homing_top_front": "all",
+        "!homing_top_rear": "all",
+        "!carbon_pipe": "all",
+        "!sled_runner": "all",
+        "!cybergear_housing": "all",
+        "!cybergear_shaft": "all",
+        "!linkage_bottom_motor": "all",
+        "!linkage_top_motor": "all",
+        "!linkage_top_other": "all",
+        "!linkage_bottom_other": "all",
+        "!linkage_shaft": "all",
+        "!wheel_hub": "all",
+        "!wheel_tire": "all"
+    },
+    "workspace_id": "eabac2199dede4982074148e",
+    "workspace_name": "Main",
+    "rename_dofs": {
+        "base_chassis_side_cybergear_motor_1_1": "joint_right_front",
+        "base_chassis_side_cybergear_motor_1_2": "joint_right_rear",
+        "base_chassis_side_cybergear_motor_2_1": "joint_left_rear",
+        "base_chassis_side_cybergear_motor_2_2": "joint_left_front",
+        "linkage_cybergear_motor_1": "wheel_right",
+        "linkage_cybergear_motor_2": "wheel_left",
+        "linkage_linkage_passive_a_1": "passive_right_rear",
+        "linkage_linkage_passive_a_2": "passive_left_front",
+        "linkage_linkage_passive_b_1": "passive_right_front",
+        "linkage_linkage_passive_b_2": "passive_left_rear",
+    },
+    "joint_properties": {
+        "default": {
+            "max_effort": 10.0,
+            "max_velocity": 6.0,
+            "friction": 0.5
+        },
+        "wheel_left": {
+            "type": "revolute",
+            "limits": [-1e16, 1e16],
+            "max_effort": 4.0,
+            "max_velocity": 30.0
+        },
+        "wheel_right": {
+            "type": "revolute",
+            "limits": [-1e16, 1e16],
+            "max_effort": 4.0,
+            "max_velocity": 30.0
+        },
+        "passive_right_rear": {"actuated": false},
+        "passive_right_front": {"actuated": false},
+        "passive_left_rear": {"actuated": false},
+        "passive_left_front": {"actuated": false},
+    },
+}
