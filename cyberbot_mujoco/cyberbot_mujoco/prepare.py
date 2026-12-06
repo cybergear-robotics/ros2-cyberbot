@@ -2,12 +2,11 @@
 
 from dataclasses import replace
 from pathlib import Path
-import shutil
 import xml.etree.ElementTree as ET
 
 import yaml
 
-from .model import ACTIVE_JOINTS, JOINT_NAMES, WHEEL_JOINTS, neutral_joint_positions
+from .model import ACTIVE_JOINTS, WHEEL_JOINTS
 
 
 def hardware_description(sdf_path):
@@ -48,101 +47,31 @@ def hardware_description(sdf_path):
     return ET.tostring(robot, encoding="unicode")
 
 
-def prepare_robot_model(description_share, directory, *, floor_clearance=0.0001):
-    """Set controller joint references and a neutral keyframe on a runtime copy."""
-    import mujoco
-
-    source = Path(description_share) / "mjcf/robot.xml"
-    robot_path = Path(directory) / "robot.xml"
-    scene_path = Path(directory) / "scene.xml"
-    neutral = neutral_joint_positions()
-    if set(neutral) != set(JOINT_NAMES):
-        raise ValueError("Shared-core neutral angles do not match exported MJCF joints")
-    root = ET.parse(source).getroot()
-
-    compiler = root.find("compiler")
-    if compiler is None:
-        raise ValueError("Exported robot MJCF has no compiler element")
-    compiler.set("meshdir", str((Path(description_share) / "assets").resolve()))
-
-    # The CAD body poses already close the four-bars at the assembled pose.
-    # Express that pose in the legacy joint coordinates used by the controller.
-    joints = {joint.get("name"): joint for joint in root.findall("worldbody//joint")}
-    for name, angle in neutral.items():
-        if name not in joints:
-            raise ValueError(f"Exported MJCF is missing joint {name}")
-        joints[name].set("ref", str(angle))
-
-    ET.indent(root)
-    ET.ElementTree(root).write(robot_path, encoding="utf-8", xml_declaration=True)
-    shutil.copyfile(Path(description_share) / "mjcf/scene.xml", scene_path)
-
-    model = mujoco.MjModel.from_xml_path(str(scene_path))
-    data = mujoco.MjData(model)
-    ground = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "ground")
-    if ground < 0:
-        raise ValueError("MuJoCo scene has no ground geom")
-    wheel_mesh = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_MESH, "wheel_tire")
-    wheel_geoms = [index for index in range(model.ngeom)
-                   if wheel_mesh >= 0 and model.geom_type[index] == mujoco.mjtGeom.mjGEOM_MESH
-                   and model.geom_dataid[index] == wheel_mesh and model.geom_contype[index] != 0]
-    if not wheel_geoms:
-        raise ValueError("Exported MJCF has no colliding wheel_tire geoms")
-    mujoco.mj_forward(model, data)
-    wheel_distances = [mujoco.mj_geomDistance(model, data, geom, ground, 10.0, None)
-                       for geom in wheel_geoms]
-    base = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "base_freejoint")
-    if base < 0 or model.jnt_type[base] != mujoco.mjtJoint.mjJNT_FREE:
-        raise ValueError("Exported MJCF must have a free base_freejoint")
-    qpos = data.qpos.copy()
-    free_address = model.jnt_qposadr[base]
-    qpos[free_address + 2] += float(floor_clearance) - min(wheel_distances)
-    ctrl = [0.0] * model.nu
-    for name in ACTIVE_JOINTS:
-        joint = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)
-        actuator = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
-        if joint < 0 or actuator < 0:
-            raise ValueError(f"Exported MJCF is missing servo joint/actuator {name}")
-        ctrl[actuator] = float(qpos[model.jnt_qposadr[joint]])
-
-    keyframes = root.find("keyframe")
-    if keyframes is None:
-        keyframes = ET.SubElement(root, "keyframe")
-    else:
-        keyframes.clear()
-    ET.SubElement(keyframes, "key", name="neutral",
-                  qpos=" ".join(format(float(value), ".16g") for value in qpos),
-                  ctrl=" ".join(format(value, ".16g") for value in ctrl))
-    ET.indent(root)
-    ET.ElementTree(root).write(robot_path, encoding="utf-8", xml_declaration=True)
-    # Validate the final include tree before the launch process is started.
-    mujoco.MjModel.from_xml_path(str(scene_path))
-
-
 def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
                        paused=False, duration_s=0.0, sdf_path=None, model_config=None,
                        tuning_profile=None, disturbance_start_s=-1.0,
                        disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
                        metrics_path=None, video_output=None, video_fps=60.0,
                        video_width=1200, video_height=900):
-    """Write a self-contained params file and MJCF in a caller-owned directory."""
+    """Write runtime parameters for the installed MuJoCo scene."""
     from ament_index_python.packages import get_package_share_directory
     if namespace != "/sim" and not namespace.startswith("/sim/"):
         raise ValueError("Simulation namespaces must be /sim or descendants")
     namespace = namespace.rstrip("/")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
+    description_share = Path(get_package_share_directory("cyberbot_description"))
     if sdf_path is None:
-        sdf_path = Path(get_package_share_directory("cyberbot_description")) / "sdf/robot.sdf"
+        sdf_path = description_share / "sdf/robot.sdf"
     source_share = Path(__file__).resolve().parents[1]
     share = source_share if (source_share / "config/controllers.yaml").is_file() else Path(
         get_package_share_directory("cyberbot_mujoco"))
-    description_share = Path(get_package_share_directory("cyberbot_description"))
     if model_config is not None:
         raise ValueError("model_config is not supported with the exported MJCF robot.xml")
-    prepare_robot_model(description_share, directory)
-    model = directory / "robot.xml"
-    scene = directory / "scene.xml"
+    model = description_share / "mjcf/robot.xml"
+    scene = description_share / "mjcf/scene.xml"
+    from .initial_pose import calculate_initial_pose
+    initial_qpos, initial_ctrl = calculate_initial_pose(scene)
     params = directory / "runtime.yaml"
     config = yaml.safe_load((share / "config/controllers.yaml").read_text())
     from tuning.lqr import (DEFAULT_SAMPLE_PERIOD_S, INPUT_NAMES, STATE_NAMES,
@@ -175,6 +104,7 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
         "--ros-args", "-r", f"~/imu:={namespace}/imu/data"]
     config["simulator"] = {"ros__parameters": {
         "namespace": namespace, "model_path": str(scene),
+        "initial_qpos": initial_qpos, "initial_ctrl": initial_ctrl,
         "robot_description": hardware_description(sdf_path), "headless": headless,
         "realtime": realtime, "paused": paused, "duration_s": duration_s,
         "disturbance_start_s": float(disturbance_start_s),

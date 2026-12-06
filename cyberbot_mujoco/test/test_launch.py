@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 import mujoco
 import pytest
 import yaml
+from ament_index_python.packages import get_package_share_directory
 
 from cyberbot_mujoco.prepare import prepare_simulation
 from tuning.lqr import GAIN_NAMES
@@ -45,14 +46,27 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     assert simulator["video_fps"] == pytest.approx(30)
     assert simulator["video_width"] == 640
     assert simulator["video_height"] == 480
-    assert Path(simulator["model_path"]).is_file()
+    description = Path(get_package_share_directory("cyberbot_description"))
+    assert Path(simulator["model_path"]) == description / "mjcf/scene.xml"
+    assert not (tmp_path / "scene.xml").exists()
+    assert not (tmp_path / "robot.xml").exists()
     mujoco_model = mujoco.MjModel.from_xml_path(simulator["model_path"])
     assert mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_BODY, "base") > 0
-    assert mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_KEY, "neutral") == 0
+    assert mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_KEY, "neutral") == -1
     assert mujoco_model.njnt == 11
     assert mujoco_model.nu == 6
-    key = mujoco_model.key_qpos[0]
-    ctrl = mujoco_model.key_ctrl[0]
+    qpos = simulator["initial_qpos"]
+    ctrl = simulator["initial_ctrl"]
+    data = mujoco.MjData(mujoco_model)
+    data.qpos[:] = qpos
+    mujoco.mj_kinematics(mujoco_model, data)
+    for side in ("left", "right"):
+        for suffix in ("", "_z"):
+            first = data.site(f"closing_linkage_{side}_1{suffix}").xpos
+            second = data.site(f"closing_linkage_{side}_2{suffix}").xpos
+            assert first == pytest.approx(second, abs=1e-5)
+        assert data.joint(f"wheel_{side}").xanchor[2] < data.joint(
+            f"passive_{side}_front").xanchor[2]
     for actuator_name in ("joint_left_front", "joint_left_rear",
                           "joint_right_front", "joint_right_rear"):
         actuator = mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_ACTUATOR,
@@ -60,8 +74,11 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
         joint = mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_JOINT,
                                   actuator_name)
         assert actuator >= 0 and joint >= 0
-        assert ctrl[actuator] == pytest.approx(
-            key[mujoco_model.jnt_qposadr[joint]])
+        qpos_address = mujoco_model.jnt_qposadr[joint]
+        assert mujoco_model.qpos0[qpos_address] == 0.0
+        assert not mujoco_model.jnt_limited[joint]
+        assert abs(qpos[qpos_address]) > 0.3
+        assert ctrl[actuator] == pytest.approx(qpos[qpos_address])
     root = ET.fromstring(simulator["robot_description"])
     control = root.find("ros2_control")
     assert len(control.findall("joint/command_interface")) == 6

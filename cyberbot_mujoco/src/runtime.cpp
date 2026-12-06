@@ -4,6 +4,7 @@
 #include <cmath>
 #include <set>
 #include <stdexcept>
+#include <utility>
 
 namespace cyberbot_mujoco
 {
@@ -17,7 +18,9 @@ int named(const mjModel * model, mjtObj type, const char * name)
 }
 }  // namespace
 
-Simulation::Simulation(const std::string & path)
+Simulation::Simulation(const std::string & path,
+  std::vector<double> initial_qpos, std::vector<double> initial_ctrl)
+: initial_qpos_(std::move(initial_qpos)), initial_ctrl_(std::move(initial_ctrl))
 {
   char error[2048]{};
   std::unique_ptr<mjSpec, decltype(&mj_deleteSpec)> spec(
@@ -42,7 +45,17 @@ Simulation::Simulation(const std::string & path)
   model_->opt.timestep = control_period / physics_substeps;
   data_.reset(mj_makeData(model_.get()));
   if (!data_) {throw std::runtime_error("mj_makeData failed");}
-  neutral_ = named(model_.get(), mjOBJ_KEY, "neutral");
+  if (initial_qpos_.empty() && initial_ctrl_.empty()) {
+    neutral_ = named(model_.get(), mjOBJ_KEY, "neutral");
+  } else {
+    const auto valid = [](const auto & values, int size) {
+        return values.size() == static_cast<size_t>(size) &&
+               std::all_of(values.begin(), values.end(), [](double v) {return std::isfinite(v);});
+      };
+    if (!valid(initial_qpos_, model_->nq) || !valid(initial_ctrl_, model_->nu)) {
+      throw std::runtime_error("Initial position and actuator targets must match the model");
+    }
+  }
   base_body_ = named(model_.get(), mjOBJ_BODY, "base");
   for (size_t i = 0; i < names.size(); ++i) {
     sensor_addresses_[i] = model_->sensor_adr[named(model_.get(), mjOBJ_SENSOR, names[i])];
@@ -53,7 +66,13 @@ Simulation::Simulation(const std::string & path)
 void Simulation::reset()
 {
   const double time = data_->time;
-  mj_resetDataKeyframe(model_.get(), data_.get(), neutral_);
+  if (neutral_ >= 0) {
+    mj_resetDataKeyframe(model_.get(), data_.get(), neutral_);
+  } else {
+    mj_resetData(model_.get(), data_.get());
+    std::copy(initial_qpos_.begin(), initial_qpos_.end(), data_->qpos);
+    std::copy(initial_ctrl_.begin(), initial_ctrl_.end(), data_->ctrl);
+  }
   data_->time = time;
   forward();
 }

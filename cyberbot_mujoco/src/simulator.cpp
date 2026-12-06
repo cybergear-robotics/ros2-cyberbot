@@ -478,6 +478,8 @@ int run()
     throw std::runtime_error("Use a ROS namespace under /sim and a matching namespace parameter");
   }
   const auto path = node->declare_parameter<std::string>("model_path", "");
+  const auto initial_qpos = node->declare_parameter("initial_qpos", std::vector<double>{});
+  const auto initial_ctrl = node->declare_parameter("initial_ctrl", std::vector<double>{});
   const auto urdf = node->declare_parameter<std::string>("robot_description", "");
   const bool headless = node->declare_parameter("headless", false);
   const bool realtime = node->declare_parameter("realtime", true);
@@ -510,7 +512,7 @@ int run()
     throw std::runtime_error(
             "Require valid paths, duration, disturbance, even video size, substeps 8 and 225 Hz");
   }
-  Simulation simulation(path);
+  Simulation simulation(path, initial_qpos, initial_ctrl);
   // Jazzy treats a zero update timestamp as an unavailable simulation clock.
   simulation.data()->time = control_period;
   const auto hardware = hardware_interface::parse_control_resources_from_urdf(urdf);

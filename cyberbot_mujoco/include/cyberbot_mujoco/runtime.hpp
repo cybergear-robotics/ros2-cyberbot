@@ -24,7 +24,8 @@ inline constexpr std::array<const char *, 10> imu_interfaces = {
 class Simulation
 {
 public:
-  explicit Simulation(const std::string & path);
+  explicit Simulation(const std::string & path,
+    std::vector<double> initial_qpos = {}, std::vector<double> initial_ctrl = {});
   void reset();  // Restores physical state, preserving monotonically increasing simulation time.
   void step();
   void forward();
@@ -37,6 +38,7 @@ private:
   std::unique_ptr<mjModel, decltype(&mj_deleteModel)> model_{nullptr, mj_deleteModel};
   std::unique_ptr<mjData, decltype(&mj_deleteData)> data_{nullptr, mj_deleteData};
   int neutral_ = -1;
+  std::vector<double> initial_qpos_, initial_ctrl_;
   int base_body_ = -1;
   std::array<int, 3> sensor_addresses_{};
 };
