@@ -19,7 +19,7 @@
     <!-- Link base -->
     <body name="base" pos="0 0 0" quat="1 0 0 0" childclass="cyberbot">
       <freejoint name="base_freejoint"/>
-      <inertial pos="0.000548866 -0.0112369 0.0898715" mass="2.34543" fullinertia="0.0193071 0.0167995 0.0175446 6.41951e-05 -4.54398e-06 0.00175369"/>
+      <inertial pos="-0.0112369 -0.000548866 0.0898715" mass="2.34543" fullinertia="0.0167995 0.0193071 0.0175446 -6.41951e-05 0.00175369 4.54398e-06"/>
       <!-- Part ring -->
       <!-- Part ring_2 -->
       <!-- Part m3_4mm_brass_insert -->
@@ -218,15 +218,15 @@
       <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_35 -->
       <!-- Part carbon_inlet -->
       <!-- Part carbon_pipe -->
-      <geom type="mesh" class="visual" pos="0.0826 0.0854708 0.0190213" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 0.0854708 0.0190213" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0.0854708 -0.0826 0.0190213" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="0.0854708 -0.0826 0.0190213" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert -->
       <!-- Part carbon_inlet_2 -->
       <!-- Part m4_6mm_brass_insert_2 -->
       <!-- Part carbon_inlet_3 -->
       <!-- Part carbon_pipe_2 -->
-      <geom type="mesh" class="visual" pos="0.0826 0 0.0849599" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 0 0.0849599" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0 -0.0826 0.0849599" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="-0 -0.0826 0.0849599" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert_3 -->
       <!-- Part carbon_inlet_4 -->
       <!-- Part m4_6mm_brass_insert_4 -->
@@ -235,8 +235,8 @@
       <!-- Part ring_6 -->
       <!-- Part carbon_inlet_5 -->
       <!-- Part carbon_pipe_3 -->
-      <geom type="mesh" class="visual" pos="0.0826 0.1 0.0849599" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 0.1 0.0849599" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0.1 -0.0826 0.0849599" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="0.1 -0.0826 0.0849599" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert_5 -->
       <!-- Part carbon_inlet_6 -->
       <!-- Part m4_6mm_brass_insert_6 -->
@@ -260,29 +260,29 @@
       <!-- Part hex_socket_head_cap_screw_m3x0_50_x_6__acf8a907a0472c0ae6086bf20401fa07_43 -->
       <!-- Part carbon_inlet_7 -->
       <!-- Part carbon_pipe_4 -->
-      <geom type="mesh" class="visual" pos="0.0826 -0.0718163 0.159479" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 -0.0718163 0.159479" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0.0718163 -0.0826 0.159479" quat="0 -0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="-0.0718163 -0.0826 0.159479" quat="0 -0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert_7 -->
       <!-- Part carbon_inlet_8 -->
       <!-- Part m4_6mm_brass_insert_8 -->
       <!-- Part carbon_inlet_9 -->
       <!-- Part carbon_pipe_5 -->
-      <geom type="mesh" class="visual" pos="0.0826 0.0718163 0.159479" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 0.0718163 0.159479" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0.0718163 -0.0826 0.159479" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="0.0718163 -0.0826 0.159479" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert_9 -->
       <!-- Part carbon_inlet_10 -->
       <!-- Part m4_6mm_brass_insert_10 -->
       <!-- Part carbon_inlet_11 -->
       <!-- Part carbon_pipe_6 -->
-      <geom type="mesh" class="visual" pos="0.0826 -0.0854708 0.0190213" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 -0.0854708 0.0190213" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0.0854708 -0.0826 0.0190213" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="-0.0854708 -0.0826 0.0190213" quat="0 0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert_11 -->
       <!-- Part carbon_inlet_12 -->
       <!-- Part m4_6mm_brass_insert_12 -->
       <!-- Part carbon_inlet_13 -->
       <!-- Part carbon_pipe_7 -->
-      <geom type="mesh" class="visual" pos="0.0826 -0.1 0.0849599" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material"/>
-      <geom type="mesh" class="collision" pos="0.0826 -0.1 0.0849599" quat="0.5 0.5 -0.5 -0.5" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0.1 -0.0826 0.0849599" quat="0 -0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material"/>
+      <geom type="mesh" class="collision" pos="-0.1 -0.0826 0.0849599" quat="0 -0 0.707107 0.707107" mesh="carbon_pipe" material="carbon_pipe_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part m4_6mm_brass_insert_13 -->
       <!-- Part carbon_inlet_14 -->
       <!-- Part m4_6mm_brass_insert_14 -->
@@ -333,8 +333,8 @@
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_63 -->
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_64 -->
       <!-- Part side_panel -->
-      <geom type="mesh" class="visual" pos="-0.0734 -0 0.108193" quat="0.5 0.5 -0.5 -0.5" mesh="side_panel" material="side_panel_material"/>
-      <geom type="mesh" class="collision" pos="-0.0734 -0 0.108193" quat="0.5 0.5 -0.5 -0.5" mesh="side_panel" material="side_panel_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0 0.0734 0.108193" quat="0 0 0.707107 0.707107" mesh="side_panel" material="side_panel_material"/>
+      <geom type="mesh" class="collision" pos="-0 0.0734 0.108193" quat="0 0 0.707107 0.707107" mesh="side_panel" material="side_panel_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_11 -->
       <!-- Part m3_5mm_brass_insert_13 -->
       <!-- Part m3_5mm_brass_insert_14 -->
@@ -366,8 +366,8 @@
       <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_13 -->
       <!-- Part m3_5mm_brass_insert_20 -->
       <!-- Part sled_runner -->
-      <geom type="mesh" class="visual" pos="-0.0734 -0 -0.0406163" quat="0.5 0.5 -0.5 -0.5" mesh="sled_runner" material="sled_runner_material"/>
-      <geom type="mesh" class="collision" pos="-0.0734 -0 -0.0406163" quat="0.5 0.5 -0.5 -0.5" mesh="sled_runner" material="sled_runner_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0 0.0734 -0.0406163" quat="0 0 0.707107 0.707107" mesh="sled_runner" material="sled_runner_material"/>
+      <geom type="mesh" class="collision" pos="0 0.0734 -0.0406163" quat="0 0 0.707107 0.707107" mesh="sled_runner" material="sled_runner_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_4 -->
       <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_18 -->
       <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_19 -->
@@ -379,11 +379,11 @@
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_72 -->
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_73 -->
       <!-- Part homing_top_front -->
-      <geom type="mesh" class="visual" pos="-0.0734 -0 0.108193" quat="0.5 0.5 -0.5 -0.5" mesh="homing_top_front" material="homing_top_front_material"/>
-      <geom type="mesh" class="collision" pos="-0.0734 -0 0.108193" quat="0.5 0.5 -0.5 -0.5" mesh="homing_top_front" material="homing_top_front_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0 0.0734 0.108193" quat="0 0 0.707107 0.707107" mesh="homing_top_front" material="homing_top_front_material"/>
+      <geom type="mesh" class="collision" pos="-0 0.0734 0.108193" quat="0 0 0.707107 0.707107" mesh="homing_top_front" material="homing_top_front_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part homing_top_rear -->
-      <geom type="mesh" class="visual" pos="-0.0734 -0 0.108193" quat="0.5 0.5 -0.5 -0.5" mesh="homing_top_rear" material="homing_top_rear_material"/>
-      <geom type="mesh" class="collision" pos="-0.0734 -0 0.108193" quat="0.5 0.5 -0.5 -0.5" mesh="homing_top_rear" material="homing_top_rear_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0 0.0734 0.108193" quat="0 0 0.707107 0.707107" mesh="homing_top_rear" material="homing_top_rear_material"/>
+      <geom type="mesh" class="collision" pos="-0 0.0734 0.108193" quat="0 0 0.707107 0.707107" mesh="homing_top_rear" material="homing_top_rear_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_5 -->
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_74 -->
       <!-- Part m3_5mm_brass_insert_23 -->
@@ -446,8 +446,8 @@
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_82 -->
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_83 -->
       <!-- Part side_panel_2 -->
-      <geom type="mesh" class="visual" pos="0.0736 0 0.108193" quat="0.5 0.5 0.5 0.5" mesh="side_panel" material="side_panel_material"/>
-      <geom type="mesh" class="collision" pos="0.0736 0 0.108193" quat="0.5 0.5 0.5 0.5" mesh="side_panel" material="side_panel_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0 -0.0736 0.108193" quat="0.707107 0.707107 -0 0" mesh="side_panel" material="side_panel_material"/>
+      <geom type="mesh" class="collision" pos="0 -0.0736 0.108193" quat="0.707107 0.707107 -0 0" mesh="side_panel" material="side_panel_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_30 -->
       <!-- Part m3_5mm_brass_insert_40 -->
       <!-- Part m3_5mm_brass_insert_41 -->
@@ -479,8 +479,8 @@
       <!-- Part hex_socket_head_cap_screw_m3x0_50_x_16__ac958a28b2a0cd32159ce84378065ccf_25 -->
       <!-- Part m3_5mm_brass_insert_47 -->
       <!-- Part sled_runner_2 -->
-      <geom type="mesh" class="visual" pos="0.0736 0 -0.0406163" quat="0.5 0.5 0.5 0.5" mesh="sled_runner" material="sled_runner_material"/>
-      <geom type="mesh" class="collision" pos="0.0736 0 -0.0406163" quat="0.5 0.5 0.5 0.5" mesh="sled_runner" material="sled_runner_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0 -0.0736 -0.0406163" quat="0.707107 0.707107 -0 0" mesh="sled_runner" material="sled_runner_material"/>
+      <geom type="mesh" class="collision" pos="0 -0.0736 -0.0406163" quat="0.707107 0.707107 -0 0" mesh="sled_runner" material="sled_runner_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_8 -->
       <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_37 -->
       <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_38 -->
@@ -492,11 +492,11 @@
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_91 -->
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_92 -->
       <!-- Part homing_top_front_2 -->
-      <geom type="mesh" class="visual" pos="0.0736 0 0.108193" quat="0.5 0.5 0.5 0.5" mesh="homing_top_front" material="homing_top_front_material"/>
-      <geom type="mesh" class="collision" pos="0.0736 0 0.108193" quat="0.5 0.5 0.5 0.5" mesh="homing_top_front" material="homing_top_front_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0 -0.0736 0.108193" quat="0.707107 0.707107 -0 0" mesh="homing_top_front" material="homing_top_front_material"/>
+      <geom type="mesh" class="collision" pos="0 -0.0736 0.108193" quat="0.707107 0.707107 -0 0" mesh="homing_top_front" material="homing_top_front_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part homing_top_rear_2 -->
-      <geom type="mesh" class="visual" pos="0.0736 -0 0.108193" quat="0.5 0.5 0.5 0.5" mesh="homing_top_rear" material="homing_top_rear_material"/>
-      <geom type="mesh" class="collision" pos="0.0736 -0 0.108193" quat="0.5 0.5 0.5 0.5" mesh="homing_top_rear" material="homing_top_rear_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0 -0.0736 0.108193" quat="0.707107 0.707107 -0 0" mesh="homing_top_rear" material="homing_top_rear_material"/>
+      <geom type="mesh" class="collision" pos="-0 -0.0736 0.108193" quat="0.707107 0.707107 -0 0" mesh="homing_top_rear" material="homing_top_rear_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part hex_socket_head_cap_screw_m4x0_70_x_15__84911f1ae5e834e0c657f15509d529c2_12 -->
       <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_93 -->
       <!-- Part m3_5mm_brass_insert_50 -->
@@ -540,17 +540,17 @@
       <!-- Part dc_power_jack_5_5_2_1_body -->
       <!-- Part bolt -->
       <!-- Part cybergear_housing -->
-      <geom type="mesh" class="visual" pos="-0.0814 0.05 0.108193" quat="0.293232 0.64344 -0.293232 -0.64344" mesh="cybergear_housing" material="cybergear_housing_material"/>
-      <geom type="mesh" class="collision" pos="-0.0814 0.05 0.108193" quat="0.293232 0.64344 -0.293232 -0.64344" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0.05 0.0814 0.108193" quat="0.247634 -0.247634 0.662327 0.662327" mesh="cybergear_housing" material="cybergear_housing_material"/>
+      <geom type="mesh" class="collision" pos="0.05 0.0814 0.108193" quat="0.247634 -0.247634 0.662327 0.662327" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part cybergear_housing_2 -->
-      <geom type="mesh" class="visual" pos="-0.0814 -0.05 0.108193" quat="0.638224 0.304417 -0.638224 -0.304417" mesh="cybergear_housing" material="cybergear_housing_material"/>
-      <geom type="mesh" class="collision" pos="-0.0814 -0.05 0.108193" quat="0.638224 0.304417 -0.638224 -0.304417" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0.05 0.0814 0.108193" quat="0.236037 -0.236037 -0.666548 -0.666548" mesh="cybergear_housing" material="cybergear_housing_material"/>
+      <geom type="mesh" class="collision" pos="-0.05 0.0814 0.108193" quat="0.236037 -0.236037 -0.666548 -0.666548" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part cybergear_housing_3 -->
-      <geom type="mesh" class="visual" pos="0.0816 -0.05 0.108193" quat="0.64344 0.293232 0.64344 0.293232" mesh="cybergear_housing" material="cybergear_housing_material"/>
-      <geom type="mesh" class="collision" pos="0.0816 -0.05 0.108193" quat="0.64344 0.293232 0.64344 0.293232" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="-0.05 -0.0816 0.108193" quat="0.662327 0.662327 0.247634 -0.247634" mesh="cybergear_housing" material="cybergear_housing_material"/>
+      <geom type="mesh" class="collision" pos="-0.05 -0.0816 0.108193" quat="0.662327 0.662327 0.247634 -0.247634" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part cybergear_housing_4 -->
-      <geom type="mesh" class="visual" pos="0.0816 0.05 0.108193" quat="0.304417 0.638224 0.304417 0.638224" mesh="cybergear_housing" material="cybergear_housing_material"/>
-      <geom type="mesh" class="collision" pos="0.0816 0.05 0.108193" quat="0.304417 0.638224 0.304417 0.638224" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+      <geom type="mesh" class="visual" pos="0.05 -0.0816 0.108193" quat="0.666548 0.666548 -0.236037 0.236037" mesh="cybergear_housing" material="cybergear_housing_material"/>
+      <geom type="mesh" class="collision" pos="0.05 -0.0816 0.108193" quat="0.666548 0.666548 -0.236037 0.236037" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       <!-- Part jst_s2b_xh_a_1 -->
       <!-- Part jst_s2b_xh_a_1_2 -->
       <!-- Part r_0805_2012metric -->
@@ -629,7 +629,7 @@
       <!-- Part pinsocket_2x20_p254mm_vertical_3 -->
       <!-- Part sw_push_6mm_h5mm_2 -->
       <!-- Link linkage_top_motor -->
-      <body name="linkage_top_motor" pos="-0.0814 -0.05 0.108193" quat="0.616371 -0.346535 0.616371 -0.346535">
+      <body name="linkage_top_motor" pos="-0.05 0.0814 0.108193" quat="0.174994 0.174994 0.685111 -0.685111">
         <!-- Joint from base to linkage_top_motor -->
         <joint axis="0 0 1" name="joint_right_front" type="hinge"/>
         <inertial pos="0.0596763 0.000274119 -0.0407898" mass="0.115346" fullinertia="2.27851e-05 0.000307341 0.000306743 -1.0167e-08 1.56501e-05 -5.6612e-08"/>
@@ -650,21 +650,21 @@
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_45 -->
         <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_3 -->
         <!-- Part linkage_top_motor -->
-        <geom type="mesh" class="visual" pos="0.06 -0 -0.028" quat="0 -0 -1 0" mesh="linkage_top_motor" material="linkage_top_motor_material"/>
-        <geom type="mesh" class="collision" pos="0.06 -0 -0.028" quat="0 -0 -1 0" mesh="linkage_top_motor" material="linkage_top_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+        <geom type="mesh" class="visual" pos="0.06 0 -0.028" quat="0 0 1 0" mesh="linkage_top_motor" material="linkage_top_motor_material"/>
+        <geom type="mesh" class="collision" pos="0.06 0 -0.028" quat="0 0 1 0" mesh="linkage_top_motor" material="linkage_top_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_5 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_46 -->
         <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_11 -->
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_6 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_47 -->
         <!-- Part cybergear_shaft -->
-        <geom type="mesh" class="visual" pos="0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
-        <geom type="mesh" class="collision" pos="0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
+        <geom type="mesh" class="visual" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
+        <geom type="mesh" class="collision" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
         <!-- Link linkage_bottom_motor -->
-        <body name="linkage_bottom_motor" pos="0.12 -0 -0.051" quat="0 0 0 1">
+        <body name="linkage_bottom_motor" pos="0.12 0 -0.051" quat="0 -0 -0 1">
           <!-- Joint from linkage_top_motor to linkage_bottom_motor -->
           <joint axis="0 0 1" name="passive_right_front" type="hinge"/>
-          <inertial pos="0.0456406 -0.118082 -0.00980202" mass="0.198844" fullinertia="0.000903378 0.000202482 0.00106256 0.000316119 -4.49968e-06 1.17928e-05"/>
+          <inertial pos="0.0458916 -0.117985 -0.00980202" mass="0.198844" fullinertia="0.00090203 0.000203829 0.00106256 0.000317607 -4.52474e-06 1.17832e-05"/>
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_95 -->
           <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_48 -->
@@ -675,8 +675,8 @@
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_97 -->
           <!-- Part 6803_2rs -->
           <!-- Part linkage_bottom_motor -->
-          <geom type="mesh" class="visual" pos="-0.0186589 -0.00720036 -0" quat="0 -0.824627 0.565677 -0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material"/>
-          <geom type="mesh" class="collision" pos="-0.0186589 -0.00720036 -0" quat="0 -0.824627 0.565677 -0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="-0.0186436 -0.00724002 -0" quat="0 -0.825228 0.5648 -0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material"/>
+          <geom type="mesh" class="collision" pos="-0.0186436 -0.00724002 -0" quat="0 -0.825228 0.5648 -0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Part 6803_2rs_2 -->
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_98 -->
           <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_3 -->
@@ -687,22 +687,22 @@
           <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_5 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_49 -->
           <!-- Part linkage_shaft -->
-          <geom type="mesh" class="visual" pos="0.0648033 -0.16793 0" quat="0.565677 -0 -0 0.824627" mesh="linkage_shaft" material="linkage_shaft_material"/>
-          <geom type="mesh" class="collision" pos="0.0648033 -0.16793 0" quat="0.565677 -0 -0 0.824627" mesh="linkage_shaft" material="linkage_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="0.0651602 -0.167792 0" quat="0.5648 -0 0 0.825228" mesh="linkage_shaft" material="linkage_shaft_material"/>
+          <geom type="mesh" class="collision" pos="0.0651602 -0.167792 0" quat="0.5648 -0 0 0.825228" mesh="linkage_shaft" material="linkage_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_100 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_2 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_3 -->
           <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_6 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_50 -->
           <!-- Part cybergear_housing_5 -->
-          <geom type="mesh" class="visual" pos="0.0648033 -0.16793 -0.029" quat="0 0.983093 0.183105 0" mesh="cybergear_housing" material="cybergear_housing_material"/>
-          <geom type="mesh" class="collision" pos="0.0648033 -0.16793 -0.029" quat="0 0.983093 0.183105 0" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="0.0651602 -0.167792 -0.029" quat="0 -0.982898 -0.18415 -0" mesh="cybergear_housing" material="cybergear_housing_material"/>
+          <geom type="mesh" class="collision" pos="0.0651602 -0.167792 -0.029" quat="0 -0.982898 -0.18415 -0" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Frame closing_linkage_right_2 -->
-          <site group="3" name="closing_linkage_right_2" pos="0.0648033 -0.16793 0.023" quat="0.183105 0 -0 -0.983093"/>
+          <site group="3" name="closing_linkage_right_2" pos="0.0651602 -0.167792 0.023" quat="0.18415 -0 -0 -0.982898"/>
           <!-- Frame closing_linkage_right_2_z -->
-          <site group="3" name="closing_linkage_right_2_z" pos="0.0648033 -0.16793 0.123" quat="0.183105 0 -0 -0.983093"/>
+          <site group="3" name="closing_linkage_right_2_z" pos="0.0651602 -0.167792 0.123" quat="0.18415 -0 -0 -0.982898"/>
           <!-- Link cybergear_shaft -->
-          <body name="cybergear_shaft" pos="0.0648033 -0.16793 -0.029" quat="0.962906 0 -0 -0.269836">
+          <body name="cybergear_shaft" pos="0.0651602 -0.167792 -0.029" quat="0.295018 -0 -0 0.955492">
             <!-- Joint from linkage_bottom_motor to cybergear_shaft -->
             <joint axis="0 0 1" name="wheel_right" type="hinge" range="-1e+16 1e+16"/>
             <inertial pos="-0 -4.4429e-08 -0.0340163" mass="0.651137" fullinertia="0.00150511 0.00150511 0.0028436 -0 -0 0"/>
@@ -732,21 +732,21 @@
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_59 -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_60 -->
             <!-- Part wheel_hub_2 -->
-            <geom type="mesh" class="visual" pos="-0 0 -0.034" quat="0.707107 0 0 -0.707107" mesh="wheel_hub" material="wheel_hub_material"/>
-            <geom type="mesh" class="collision" pos="-0 0 -0.034" quat="0.707107 0 0 -0.707107" mesh="wheel_hub" material="wheel_hub_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+            <geom type="mesh" class="visual" pos="-0 0 -0.034" quat="0.707107 0 -0 -0.707107" mesh="wheel_hub" material="wheel_hub_material"/>
+            <geom type="mesh" class="collision" pos="-0 0 -0.034" quat="0.707107 0 -0 -0.707107" mesh="wheel_hub" material="wheel_hub_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
             <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_14 -->
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_11 -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_61 -->
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_6 -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_62 -->
             <!-- Part cybergear_shaft_2 -->
-            <geom type="mesh" class="visual" pos="0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
-            <geom type="mesh" class="collision" pos="0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
+            <geom type="mesh" class="visual" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
+            <geom type="mesh" class="collision" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
           </body>
         </body>
       </body>
       <!-- Link linkage_top_other -->
-      <body name="linkage_top_other" pos="-0.0814 0.05 0.108193" quat="0.665407 -0.239235 0.665407 -0.239235">
+      <body name="linkage_top_other" pos="0.05 0.0814 0.108193" quat="0.280681 0.280681 0.649013 -0.649013">
         <!-- Joint from base to linkage_top_other -->
         <joint axis="0 0 1" name="joint_right_rear" type="hinge"/>
         <inertial pos="-0.00113278 0.043968 -0.0536066" mass="0.145596" fullinertia="0.000342733 4.13859e-05 0.000332655 1.95697e-06 2.28678e-06 3.24024e-05"/>
@@ -759,8 +759,8 @@
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_13 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_65 -->
         <!-- Part linkage_top_other -->
-        <geom type="mesh" class="visual" pos="-0 0.06 -0.073" quat="0.707107 0 -0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material"/>
-        <geom type="mesh" class="collision" pos="-0 0.06 -0.073" quat="0.707107 0 -0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+        <geom type="mesh" class="visual" pos="-0 0.06 -0.073" quat="0.707107 0 0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material"/>
+        <geom type="mesh" class="collision" pos="-0 0.06 -0.073" quat="0.707107 0 0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_66 -->
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_14 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_67 -->
@@ -768,21 +768,21 @@
         <!-- Part 6803_2rs_3 -->
         <!-- Part 6803_2rs_4 -->
         <!-- Part cybergear_shaft_3 -->
-        <geom type="mesh" class="visual" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
-        <geom type="mesh" class="collision" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
+        <geom type="mesh" class="visual" pos="0 -0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
+        <geom type="mesh" class="collision" pos="0 -0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
         <!-- Link linkage_bottom_other -->
         <body name="linkage_bottom_other" pos="-0 0.12 -0.051" quat="0 -0.707107 0.707107 -0">
           <!-- Joint from linkage_top_other to linkage_bottom_other -->
           <joint axis="0 0 1" name="passive_right_rear" type="hinge"/>
-          <inertial pos="0.0263729 -0.0796816 -0.0101662" mass="0.120222" fullinertia="0.000537578 7.98754e-05 0.000595045 0.000170127 5.81421e-06 -1.75667e-05"/>
+          <inertial pos="0.0235231 -0.080569 -0.0101662" mass="0.120222" fullinertia="0.00054909 6.83636e-05 0.000595045 0.000153433 5.18593e-06 -1.77623e-05"/>
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_4 -->
           <!-- Part 6803_2rs_5 -->
           <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_15 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_5 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_69 -->
           <!-- Part linkage_bottom_other -->
-          <geom type="mesh" class="visual" pos="0.0282794 -0.0854417 -0.023" quat="0.810622 0 0 -0.58557" mesh="linkage_bottom_other" material="linkage_bottom_other_material"/>
-          <geom type="mesh" class="collision" pos="0.0282794 -0.0854417 -0.023" quat="0.810622 0 0 -0.58557" mesh="linkage_bottom_other" material="linkage_bottom_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="0.0252235 -0.0863931 -0.023" quat="0.800082 0 0 -0.599891" mesh="linkage_bottom_other" material="linkage_bottom_other_material"/>
+          <geom type="mesh" class="collision" pos="0.0252235 -0.0863931 -0.023" quat="0.800082 0 0 -0.599891" mesh="linkage_bottom_other" material="linkage_bottom_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_70 -->
           <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_16 -->
           <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_17 -->
@@ -790,13 +790,13 @@
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_71 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_6 -->
           <!-- Frame closing_linkage_right_1 -->
-          <site group="3" name="closing_linkage_right_1" pos="0.0565588 -0.170883 -0.023" quat="0 -0.810622 0.58557 -0"/>
+          <site group="3" name="closing_linkage_right_1" pos="0.050447 -0.172786 -0.023" quat="0 -0.800082 0.599891 0"/>
           <!-- Frame closing_linkage_right_1_z -->
-          <site group="3" name="closing_linkage_right_1_z" pos="0.0565588 -0.170883 -0.123" quat="0 -0.810622 0.58557 -0"/>
+          <site group="3" name="closing_linkage_right_1_z" pos="0.050447 -0.172786 -0.123" quat="0 -0.800082 0.599891 0"/>
         </body>
       </body>
       <!-- Link linkage_top_motor_2 -->
-      <body name="linkage_top_motor_2" pos="0.0816 0.05 0.108193" quat="0.307122 -0.636927 -0.307122 0.636927">
+      <body name="linkage_top_motor_2" pos="0.05 -0.0816 0.108193" quat="0.653497 -0.653497 0.270077 0.270077">
         <!-- Joint from base to linkage_top_motor_2 -->
         <joint axis="0 0 1" name="joint_left_rear" type="hinge"/>
         <inertial pos="0.0596763 0.000274119 -0.0407898" mass="0.115346" fullinertia="2.27851e-05 0.000307341 0.000306743 -1.0167e-08 1.56501e-05 -5.6612e-08"/>
@@ -817,21 +817,21 @@
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_78 -->
         <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_9 -->
         <!-- Part linkage_top_motor_2 -->
-        <geom type="mesh" class="visual" pos="0.06 0 -0.028" quat="0 0 1 -0" mesh="linkage_top_motor" material="linkage_top_motor_material"/>
-        <geom type="mesh" class="collision" pos="0.06 0 -0.028" quat="0 0 1 -0" mesh="linkage_top_motor" material="linkage_top_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+        <geom type="mesh" class="visual" pos="0.06 0 -0.028" quat="0 -0 -1 0" mesh="linkage_top_motor" material="linkage_top_motor_material"/>
+        <geom type="mesh" class="collision" pos="0.06 0 -0.028" quat="0 -0 -1 0" mesh="linkage_top_motor" material="linkage_top_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_11 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_79 -->
         <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_20 -->
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_25__303423a1f11a6c8eafd84f3ab77341c6_12 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_80 -->
         <!-- Part cybergear_shaft_4 -->
-        <geom type="mesh" class="visual" pos="0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
-        <geom type="mesh" class="collision" pos="0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
+        <geom type="mesh" class="visual" pos="0 0 0" quat="0 -1 -0 -0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
+        <geom type="mesh" class="collision" pos="0 0 0" quat="0 -1 -0 -0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
         <!-- Link linkage_bottom_motor_2 -->
-        <body name="linkage_bottom_motor_2" pos="0.12 0 -0.051" quat="0 0 0 1">
+        <body name="linkage_bottom_motor_2" pos="0.12 0 -0.051" quat="0 0 -0 -1">
           <!-- Joint from linkage_top_motor_2 to linkage_bottom_motor_2 -->
           <joint axis="0 0 1" name="passive_left_rear" type="hinge"/>
-          <inertial pos="0.0379485 -0.120774 -0.00980202" mass="0.198844" fullinertia="0.000941071 0.000164789 0.00106256 0.000268499 -3.73159e-06 1.20579e-05"/>
+          <inertial pos="0.0241657 -0.124268 -0.00980202" mass="0.198844" fullinertia="0.000991148 0.000114712 0.00106256 0.000175243 -2.35589e-06 1.24003e-05"/>
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_101 -->
           <!-- Part hex_thin_nut_grade_a___b_m4__a8228d9ce5dcc05f24da0a2f74d882f3_4 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_81 -->
@@ -842,8 +842,8 @@
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_103 -->
           <!-- Part 6803_2rs_7 -->
           <!-- Part linkage_bottom_motor_2 -->
-          <geom type="mesh" class="visual" pos="-0.0190835 -0.00598491 -0" quat="0 -0.805992 0.591927 0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material"/>
-          <geom type="mesh" class="collision" pos="-0.0190835 -0.00598491 -0" quat="0 -0.805992 0.591927 0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="-0.0196343 -0.00380715 -0" quat="0 0.771478 -0.636256 0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material"/>
+          <geom type="mesh" class="collision" pos="-0.0196343 -0.00380715 -0" quat="0 0.771478 -0.636256 0" mesh="linkage_bottom_motor" material="linkage_bottom_motor_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Part 6803_2rs_8 -->
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_104 -->
           <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_9 -->
@@ -854,22 +854,22 @@
           <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_11 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_82 -->
           <!-- Part linkage_shaft_2 -->
-          <geom type="mesh" class="visual" pos="0.0538642 -0.171752 -0" quat="0.591927 0 -0 0.805992" mesh="linkage_shaft" material="linkage_shaft_material"/>
-          <geom type="mesh" class="collision" pos="0.0538642 -0.171752 -0" quat="0.591927 0 -0 0.805992" mesh="linkage_shaft" material="linkage_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="0.0342643 -0.176709 0" quat="0.636256 -0 0 0.771478" mesh="linkage_shaft" material="linkage_shaft_material"/>
+          <geom type="mesh" class="collision" pos="0.0342643 -0.176709 0" quat="0.636256 -0 0 0.771478" mesh="linkage_shaft" material="linkage_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Part chamfered_plain_washer_normal_m3__e5a23c0dd35250563d53e88d575e1205_106 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_5 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_40__cd482158aed4a19477f36d244ee67751_6 -->
           <!-- Part hex_socket_head_cap_screw_m3x0_50_x_35_x_18__24cfef26c82b46acbc818b2f72dd2532_12 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_83 -->
           <!-- Part cybergear_housing_6 -->
-          <geom type="mesh" class="visual" pos="0.0538642 -0.171752 -0.029" quat="0 -0.988478 -0.151367 -0" mesh="cybergear_housing" material="cybergear_housing_material"/>
-          <geom type="mesh" class="collision" pos="0.0538642 -0.171752 -0.029" quat="0 -0.988478 -0.151367 -0" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="0.0342643 -0.176709 -0.029" quat="0 0.995418 0.0956167 -0" mesh="cybergear_housing" material="cybergear_housing_material"/>
+          <geom type="mesh" class="collision" pos="0.0342643 -0.176709 -0.029" quat="0 0.995418 0.0956167 -0" mesh="cybergear_housing" material="cybergear_housing_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Frame closing_linkage_left_2 -->
-          <site group="3" name="closing_linkage_left_2" pos="0.0538642 -0.171752 0.023" quat="0.151367 0 0 -0.988478"/>
+          <site group="3" name="closing_linkage_left_2" pos="0.0342643 -0.176709 0.023" quat="0.0956167 -0 -0 -0.995418"/>
           <!-- Frame closing_linkage_left_2_z -->
-          <site group="3" name="closing_linkage_left_2_z" pos="0.0538642 -0.171752 0.123" quat="0.151367 0 0 -0.988478"/>
+          <site group="3" name="closing_linkage_left_2_z" pos="0.0342643 -0.176709 0.123" quat="0.0956167 -0 -0 -0.995418"/>
           <!-- Link cybergear_shaft_2 -->
-          <body name="cybergear_shaft_2" pos="0.0538642 -0.171752 -0.029" quat="0.944049 -0 -0 -0.329806">
+          <body name="cybergear_shaft_2" pos="0.0342643 -0.176709 -0.029" quat="0.96724 -0 0 0.253863">
             <!-- Joint from linkage_bottom_motor_2 to cybergear_shaft_2 -->
             <joint axis="0 0 1" name="wheel_left" type="hinge" range="-1e+16 1e+16"/>
             <inertial pos="-0 -4.4429e-08 -0.0340163" mass="0.651137" fullinertia="0.00150511 0.00150511 0.0028436 -0 -0 0"/>
@@ -899,8 +899,8 @@
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_92 -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_93 -->
             <!-- Part wheel_hub_4 -->
-            <geom type="mesh" class="visual" pos="-0 0 -0.034" quat="0.707107 0 -0 -0.707107" mesh="wheel_hub" material="wheel_hub_material"/>
-            <geom type="mesh" class="collision" pos="-0 0 -0.034" quat="0.707107 0 -0 -0.707107" mesh="wheel_hub" material="wheel_hub_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+            <geom type="mesh" class="visual" pos="-0 0 -0.034" quat="0.707107 0 0 -0.707107" mesh="wheel_hub" material="wheel_hub_material"/>
+            <geom type="mesh" class="collision" pos="-0 0 -0.034" quat="0.707107 0 0 -0.707107" mesh="wheel_hub" material="wheel_hub_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
             <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_23 -->
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_18__e564fd43a9a0cf4381d89431aa69fe03_14 -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_94 -->
@@ -913,7 +913,7 @@
         </body>
       </body>
       <!-- Link linkage_top_other_2 -->
-      <body name="linkage_top_other_2" pos="0.0816 -0.05 0.108193" quat="0.208247 -0.675746 -0.208247 0.675746">
+      <body name="linkage_top_other_2" pos="-0.05 -0.0816 0.108193" quat="0.624369 -0.624369 0.331909 0.331909">
         <!-- Joint from base to linkage_top_other_2 -->
         <joint axis="0 0 1" name="joint_left_front" type="hinge"/>
         <inertial pos="-0.00113278 0.043968 -0.0536066" mass="0.145596" fullinertia="0.000342733 4.13859e-05 0.000332655 1.95697e-06 2.28678e-06 3.24024e-05"/>
@@ -926,8 +926,8 @@
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_19 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_98 -->
         <!-- Part linkage_top_other_2 -->
-        <geom type="mesh" class="visual" pos="-0 0.06 -0.073" quat="0.707107 0 0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material"/>
-        <geom type="mesh" class="collision" pos="-0 0.06 -0.073" quat="0.707107 0 0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+        <geom type="mesh" class="visual" pos="0 0.06 -0.073" quat="0.707107 -0 -0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material"/>
+        <geom type="mesh" class="collision" pos="0 0.06 -0.073" quat="0.707107 -0 -0 -0.707107" mesh="linkage_top_other" material="linkage_top_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_99 -->
         <!-- Part hex_socket_head_cap_screw_m4x0_70_x_45__70e91fb654467ff583d67a6581788b99_20 -->
         <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_100 -->
@@ -935,21 +935,21 @@
         <!-- Part 6803_2rs_9 -->
         <!-- Part 6803_2rs_10 -->
         <!-- Part cybergear_shaft_6 -->
-        <geom type="mesh" class="visual" pos="0 -0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
-        <geom type="mesh" class="collision" pos="0 -0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
+        <geom type="mesh" class="visual" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material"/>
+        <geom type="mesh" class="collision" pos="-0 0 0" quat="0 1 0 0" mesh="cybergear_shaft" material="cybergear_shaft_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001" condim="6"/>
         <!-- Link linkage_bottom_other_2 -->
-        <body name="linkage_bottom_other_2" pos="-0 0.12 -0.051" quat="0 -0.707107 0.707107 -0">
+        <body name="linkage_bottom_other_2" pos="0 0.12 -0.051" quat="0 -0.707107 0.707107 -0">
           <!-- Joint from linkage_top_other_2 to linkage_bottom_other_2 -->
           <joint axis="0 0 1" name="passive_left_front" type="hinge"/>
-          <inertial pos="0.027138 -0.0794243 -0.0101662" mass="0.120222" fullinertia="0.000534264 8.31896e-05 0.000595045 0.000174497 5.98287e-06 -1.751e-05"/>
+          <inertial pos="0.0214295 -0.0811509 -0.0101662" mass="0.120222" fullinertia="0.000556709 6.07446e-05 0.000595045 0.000140787 4.72438e-06 -1.78906e-05"/>
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_10 -->
           <!-- Part 6803_2rs_11 -->
           <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_24 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_11 -->
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_102 -->
           <!-- Part linkage_bottom_other_2 -->
-          <geom type="mesh" class="visual" pos="0.0290997 -0.0851658 -0.023" quat="0.813428 0 0 -0.581666" mesh="linkage_bottom_other" material="linkage_bottom_other_material"/>
-          <geom type="mesh" class="collision" pos="0.0290997 -0.0851658 -0.023" quat="0.813428 0 0 -0.581666" mesh="linkage_bottom_other" material="linkage_bottom_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
+          <geom type="mesh" class="visual" pos="0.0229786 -0.0870171 -0.023" quat="0.792249 0 0 -0.610198" mesh="linkage_bottom_other" material="linkage_bottom_other_material"/>
+          <geom type="mesh" class="collision" pos="0.0229786 -0.0870171 -0.023" quat="0.792249 0 0 -0.610198" mesh="linkage_bottom_other" material="linkage_bottom_other_material" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_103 -->
           <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_25 -->
           <!-- Part prevailing_torque_thin_nut_grade_a_m4x0_7__2a6274639aba6a1cf07eb86022e1f0cf_26 -->
@@ -957,9 +957,9 @@
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_104 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_12 -->
           <!-- Frame closing_linkage_left_1 -->
-          <site group="3" name="closing_linkage_left_1" pos="0.0581995 -0.170332 -0.023" quat="0 -0.813428 0.581666 -0"/>
+          <site group="3" name="closing_linkage_left_1" pos="0.0459572 -0.174034 -0.023" quat="0 -0.792249 0.610198 0"/>
           <!-- Frame closing_linkage_left_1_z -->
-          <site group="3" name="closing_linkage_left_1_z" pos="0.0581995 -0.170332 -0.123" quat="0 -0.813428 0.581666 -0"/>
+          <site group="3" name="closing_linkage_left_1_z" pos="0.0459572 -0.174034 -0.123" quat="0 -0.792249 0.610198 0"/>
         </body>
       </body>
     </body>

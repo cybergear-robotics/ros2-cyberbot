@@ -3,6 +3,9 @@
     "outputFormat": "mujoco",
     "robotName": "cyberbot",
     "assemblyName": "robot",
+    "configuration": {
+        "Orientation": "mujoco"
+    },
     "assets_directory": "../assets",
     "ignore": {
         "*": "all",

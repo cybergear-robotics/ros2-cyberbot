@@ -49,7 +49,7 @@ def hardware_description(sdf_path):
 
 
 def prepare_robot_model(description_share, directory, *, floor_clearance=0.0001):
-    """Align the exported MJCF to the controller and add its neutral keyframe."""
+    """Set controller joint references and a neutral keyframe on a runtime copy."""
     import mujoco
 
     source = Path(description_share) / "mjcf/robot.xml"
@@ -64,22 +64,6 @@ def prepare_robot_model(description_share, directory, *, floor_clearance=0.0001)
     if compiler is None:
         raise ValueError("Exported robot MJCF has no compiler element")
     compiler.set("meshdir", str((Path(description_share) / "assets").resolve()))
-
-    # CAD uses +X on the left and -Y forward; the controller and scene use
-    # -Y on the left and -X forward. Rotate the contents, not the free body:
-    # the runtime IMU is attached to the base body in controller coordinates.
-    base_body = root.find("worldbody/body[@name='base']")
-    inertial = base_body.find("inertial")
-    x, y, z = map(float, inertial.get("pos").split())
-    xx, yy, zz, xy, xz, yz = map(float, inertial.get("fullinertia").split())
-    inertial.set("pos", f"{y} {-x} {z}")
-    inertial.set("fullinertia", f"{yy} {xx} {zz} {-xy} {yz} {-xz}")
-    frame = ET.Element("frame", quat="0.7071067811865476 0 0 -0.7071067811865476")
-    for child in list(base_body):
-        if child.tag not in ("inertial", "freejoint"):
-            base_body.remove(child)
-            frame.append(child)
-    base_body.append(frame)
 
     # The CAD body poses already close the four-bars at the assembled pose.
     # Express that pose in the legacy joint coordinates used by the controller.
