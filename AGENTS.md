@@ -155,20 +155,9 @@
 
 ## Tuning Records
 
-- Experiment CLI: `ros2 run cyberbot_balance experiment record --duration 30
-  --profile PROFILE --report GAIN_REPORT --note CONDITIONS`. Start recording
-  before the operator starts RUNNING; it is strictly passive and never calls
-  `/running`, `/idle`, or parameter setters, including on timeout or errors.
-- `experiment running` and `experiment idle` are separate explicit service calls,
-  not part of recording or analysis routines. The operator controls run duration
-  and stops manually. Do not start a hardware run without explicit approval.
-- Use `ros2 run cyberbot_balance experiment analyse latest` for a short digest,
-  `experiment compare latest previous` for deltas. Read the generated
-  `summary.json`/`summary.md` and `run.json` only as needed; do not dump raw bags
-  into context. Pass legacy JSONL paths explicitly. See
-  `cyberbot_balance/EXPERIMENTS.md` for the full workflow. This ROS package is
-  a symlink to `../esp-cyberbot/components/balance`; Python imports use `tuning`.
-
+- Start passive recording before the operator starts RUNNING. Use the explicit
+  service calls above for state changes; do not start a hardware run without
+  approval. Do not dump raw bags into context.
 - Keep tuning artifacts under `docs/lqr_tuning/` using a timestamped YAML
   report and the matching recorded data.
 - After each run, record Q/R values, model inputs, gains, start conditions,
