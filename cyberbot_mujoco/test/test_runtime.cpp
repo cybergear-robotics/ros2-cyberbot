@@ -1,8 +1,11 @@
 #include "cyberbot_mujoco/runtime.hpp"
 
 #include <cmath>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 #include <hardware_interface/component_parser.hpp>
 
@@ -13,45 +16,29 @@ void require(bool condition, const char * message)
   if (!condition) {throw std::runtime_error(message);}
 }
 
-std::string description()
+std::vector<double> values(const char * text)
 {
-  using namespace cyberbot_mujoco;
-  std::string xml = "<robot name='test'><link name='base'/>";
-  for (const auto * name : joint_names) {
-    xml += std::string("<link name='") + name + "_link'/><joint name='" + name +
-      "' type='continuous'><parent link='base'/><child link='" + name + "_link'/></joint>";
-  }
-  xml += "<ros2_control name='MujocoSystem' type='system'>"
-    "<hardware><plugin>cyberbot_mujoco/MujocoSystem</plugin></hardware>";
-  for (size_t i = 0; i < joint_names.size(); ++i) {
-    xml += std::string("<joint name='") + joint_names[i] + "'>";
-    for (const auto * state : {"position", "velocity", "effort"}) {
-      xml += std::string("<state_interface name='") + state + "'/>";
-    }
-    if (i < 4 || i >= 8) {
-      xml += std::string("<command_interface name='") + (i < 4 ? "position" : "effort") + "'/>";
-    }
-    xml += "</joint>";
-  }
-  xml += "<sensor name='imu'>";
-  for (const auto * name : imu_interfaces) {
-    xml += std::string("<state_interface name='") + name + "'/>";
-  }
-  return xml + "</sensor></ros2_control></robot>";
+  std::istringstream input(text);
+  return {std::istream_iterator<double>(input), std::istream_iterator<double>()};
 }
 }  // namespace
 
-// Deliberately independent of ROS discovery. Pass a generated MJCF as the sole argument.
+// Deliberately independent of ROS discovery.
 int main(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);
   try {
-    require(argc >= 2, "Usage: test_runtime generated-model.xml");
+    require(argc == 5, "Usage: test_runtime scene.xml robot.urdf 'qpos ...' 'ctrl ...'");
     using namespace cyberbot_mujoco;
-    Simulation simulation(argv[1]);
+    Simulation simulation(argv[1], values(argv[3]), values(argv[4]));
     MujocoSystem system(simulation);
     hardware_interface::HardwareComponentParams params;
-    params.hardware_info = hardware_interface::parse_control_resources_from_urdf(description())[0];
+    std::ifstream description(argv[2]);
+    require(description.good(), "Could not read the exported URDF");
+    const std::string urdf{std::istreambuf_iterator<char>(description), {}};
+    const auto resources = hardware_interface::parse_control_resources_from_urdf(urdf);
+    require(resources.size() == 1, "Expected one hardware system in the exported URDF");
+    params.hardware_info = resources.front();
     params.clock = std::make_shared<rclcpp::Clock>(RCL_ROS_TIME);
     require(system.init(params) == hardware_interface::CallbackReturn::SUCCESS, "System init failed");
     auto states = system.on_export_state_interfaces();
@@ -85,7 +72,7 @@ int main(int argc, char ** argv)
     simulation.reset();
     system.clear_commands();
     require(data->time == before_reset, "Reset rewound clock");
-    require(std::abs(data->qpos[address] - initial) < 1e-12, "Reset missed neutral keyframe");
+    require(std::abs(data->qpos[address] - initial) < 1e-12, "Reset missed the initial pose");
     require(data->ctrl[actuator] == initial, "Reset did not restore neutral servo hold");
     require(commands[4]->get_optional().value() == 0, "Reset retained wheel torque");
     // Rotate the whole robot and assign body-local angular velocity. Sensor output

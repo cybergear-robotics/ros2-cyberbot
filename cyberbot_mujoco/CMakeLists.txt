@@ -35,7 +35,7 @@ ament_target_dependencies(simulator PUBLIC controller_manager diagnostic_msgs li
 ament_python_install_package(${PROJECT_NAME})
 install(TARGETS simulator model_kinematics DESTINATION lib/${PROJECT_NAME})
 install(TARGETS cyberbot_mujoco_runtime LIBRARY DESTINATION lib)
-install(PROGRAMS tools/generate_model tools/keyboard_teleop tools/optimize_stationary
+install(PROGRAMS tools/keyboard_teleop tools/optimize_stationary
   DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
 install(FILES README.md DESTINATION share/${PROJECT_NAME})
@@ -49,7 +49,7 @@ if(BUILD_TESTING)
     ENV CYBERBOT_MODEL_KINEMATICS=$<TARGET_FILE:model_kinematics>
       PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)
   ament_add_pytest_test(mujoco_runtime test/test_ros_simulation.py TIMEOUT 120
-    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}:${CMAKE_CURRENT_SOURCE_DIR}/test
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}
     ENV CYBERBOT_MODEL_KINEMATICS=$<TARGET_FILE:model_kinematics>
       CYBERBOT_SIMULATOR=$<TARGET_FILE:simulator>
       CYBERBOT_RUNTIME_TEST=$<TARGET_FILE:test_runtime>

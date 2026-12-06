@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
-                       paused=False, duration_s=0.0, model_config=None,
+                       paused=False, duration_s=0.0,
                        tuning_profile=None, disturbance_start_s=-1.0,
                        disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
                        metrics_path=None, video_output=None, video_fps=60.0,
@@ -22,8 +22,6 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     source_share = Path(__file__).resolve().parents[1]
     share = source_share if (source_share / "config/controllers.yaml").is_file() else Path(
         get_package_share_directory("cyberbot_mujoco"))
-    if model_config is not None:
-        raise ValueError("model_config is not supported with the exported MJCF robot.xml")
     model = description_share / "mjcf/robot.xml"
     scene = description_share / "mjcf/scene.xml"
     from .initial_pose import calculate_initial_pose

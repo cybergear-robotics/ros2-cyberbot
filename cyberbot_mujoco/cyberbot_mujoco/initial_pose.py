@@ -4,7 +4,7 @@ import mujoco
 import numpy as np
 from scipy.optimize import least_squares
 
-from .model import ACTIVE_JOINTS, PASSIVE_JOINTS, neutral_joint_positions
+from .kinematics import ACTIVE_JOINTS, PASSIVE_JOINTS, neutral_joint_positions
 
 
 def _set_neutral_linkages(model, data):

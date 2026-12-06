@@ -11,13 +11,14 @@ from pathlib import Path
 import signal
 import subprocess
 import time
-import xml.etree.ElementTree as ET
 
 import pytest
 import yaml
 
-from test_model import helper, xml  # noqa: F401: shared generator fixtures
-from cyberbot_mujoco.model import ACTIVE_JOINTS, JOINT_NAMES, WHEEL_JOINTS
+from ament_index_python.packages import get_package_share_directory
+
+from cyberbot_mujoco.kinematics import JOINT_NAMES
+from cyberbot_mujoco.prepare import prepare_simulation
 
 
 def executable(name, variable):
@@ -34,43 +35,17 @@ def executable(name, variable):
     return str(path)
 
 
-def hardware_description():
-    root = ET.Element("robot", name="cyberbot_runtime_test")
-    ET.SubElement(root, "link", name="base")
-    for name in JOINT_NAMES:
-        ET.SubElement(root, "link", name=name + "_link")
-        joint = ET.SubElement(root, "joint", name=name, type="continuous")
-        ET.SubElement(joint, "parent", link="base")
-        ET.SubElement(joint, "child", link=name + "_link")
-    control = ET.SubElement(root, "ros2_control", name="MujocoSystem", type="system")
-    ET.SubElement(ET.SubElement(control, "hardware"), "plugin").text = "cyberbot_mujoco/MujocoSystem"
-    for name in JOINT_NAMES:
-        joint = ET.SubElement(control, "joint", name=name)
-        for interface in ("position", "velocity", "effort"):
-            ET.SubElement(joint, "state_interface", name=interface)
-        if name in ACTIVE_JOINTS or name in WHEEL_JOINTS:
-            ET.SubElement(joint, "command_interface", name="position" if name in ACTIVE_JOINTS else "effort")
-    sensor = ET.SubElement(control, "sensor", name="imu")
-    for interface in ("orientation.x", "orientation.y", "orientation.z", "orientation.w",
-                      "angular_velocity.x", "angular_velocity.y", "angular_velocity.z",
-                      "linear_acceleration.x", "linear_acceleration.y", "linear_acceleration.z"):
-        ET.SubElement(sensor, "state_interface", name=interface)
-    return ET.tostring(root, encoding="unicode")
-
-
-@pytest.fixture
-def model_path(tmp_path, xml):
-    path = tmp_path / "model.xml"
-    path.write_text(xml)
-    return path
-
-
-def test_native_runtime(model_path):
+def test_native_runtime(tmp_path):
     program = executable("test_runtime", "CYBERBOT_RUNTIME_TEST")
-    subprocess.run([program, str(model_path)], check=True, timeout=30)
+    params = prepare_simulation(tmp_path)
+    simulator = yaml.safe_load(params.read_text())["/sim/simulator"]["ros__parameters"]
+    urdf = Path(get_package_share_directory("cyberbot_description")) / "urdf/robot.urdf"
+    subprocess.run([program, simulator["model_path"], str(urdf),
+                    *[" ".join(map(str, simulator[name])) for name in ("initial_qpos", "initial_ctrl")]],
+                   check=True, timeout=30)
 
 
-def test_ros_pause_reset_and_broadcasters(model_path, tmp_path, monkeypatch):
+def test_ros_pause_reset_and_broadcasters(tmp_path, monkeypatch):
     program = executable("simulator", "CYBERBOT_SIMULATOR")
     # Set the domain before initializing rclpy and before starting the child.
     monkeypatch.setenv("ROS_DOMAIN_ID", os.environ.get("CYBERBOT_TEST_DOMAIN", "182"))
@@ -87,22 +62,7 @@ def test_ros_pause_reset_and_broadcasters(model_path, tmp_path, monkeypatch):
     from rcl_interfaces.srv import GetParameters, SetParameters
     from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
 
-    params = tmp_path / "runtime.yaml"
-    config = {
-        "/sim/simulator": {"ros__parameters": {
-            "model_path": str(model_path), "robot_description": hardware_description(),
-            "headless": True, "realtime": True, "duration_s": 12.0}},
-        "/sim/controller_manager": {"ros__parameters": {
-            "update_rate": 225, "use_sim_time": True,
-            "joint_state_broadcaster": {"type": "joint_state_broadcaster/JointStateBroadcaster", "params_file": [str(params)]},
-            "imu_sensor_broadcaster": {"type": "imu_sensor_broadcaster/IMUSensorBroadcaster", "params_file": [str(params)]},
-            "balance_controller": {"type": "cyberbot_balance/CyberbotController", "params_file": [str(params)]}}},
-        "/sim/joint_state_broadcaster": {"ros__parameters": {"use_sim_time": True}},
-        "/sim/imu_sensor_broadcaster": {"ros__parameters": {
-            "use_sim_time": True, "sensor_name": "imu", "frame_id": "base"}},
-        "/sim/balance_controller": {"ros__parameters": {"use_sim_time": True, "enabled": False}},
-    }
-    params.write_text(yaml.safe_dump(config))
+    params = prepare_simulation(tmp_path, headless=True, duration_s=12.0)
     log_path = tmp_path / "simulator.log"
     with log_path.open("w") as log:
         process = subprocess.Popen([program, "--ros-args", "--params-file", str(params)],
@@ -114,8 +74,8 @@ def test_ros_pause_reset_and_broadcasters(model_path, tmp_path, monkeypatch):
     executor.add_node(node)
     joints, imus, truths, clocks = [], [], [], []
     subscriptions = [
-        node.create_subscription(JointState, "/sim/joint_states", joints.append, qos_profile_sensor_data),
-        node.create_subscription(Imu, "/sim/imu_sensor_broadcaster/imu", imus.append, qos_profile_sensor_data),
+        node.create_subscription(JointState, "/sim/joint_state", joints.append, qos_profile_sensor_data),
+        node.create_subscription(Imu, "/sim/imu/data", imus.append, qos_profile_sensor_data),
         node.create_subscription(Odometry, "/sim/truth/odom", truths.append, qos_profile_sensor_data),
         node.create_subscription(Clock, "/clock", clocks.append, 10),
     ]
@@ -210,18 +170,12 @@ def test_ros_pause_reset_and_broadcasters(model_path, tmp_path, monkeypatch):
     assert process.returncode == 0, log_path.read_text()
 
 
-def test_bounded_headless_runtime(model_path, tmp_path):
+def test_bounded_headless_runtime(tmp_path):
     program = executable("simulator", "CYBERBOT_SIMULATOR")
-    params = tmp_path / "bounded.yaml"
     metrics = tmp_path / "metrics.json"
-    params.write_text(yaml.safe_dump({"/sim/simulator": {"ros__parameters": {
-        "model_path": str(model_path), "robot_description": hardware_description(),
-        "duration_s": 0.05, "realtime": False, "headless": True,
-        "disturbance_start_s": 0.01, "disturbance_duration_s": 0.02,
-        "disturbance_force_n": [10.0, 0.0, 0.0], "metrics_path": str(metrics),
-        "controllers": ["joint_state_broadcaster"]}},
-        "/sim/controller_manager": {"ros__parameters": {"update_rate": 225,
-            "joint_state_broadcaster": {"type": "joint_state_broadcaster/JointStateBroadcaster"}}}}))
+    params = prepare_simulation(tmp_path, headless=True, realtime=False, duration_s=0.05,
+                                disturbance_start_s=0.01, disturbance_duration_s=0.02,
+                                disturbance_force_n=(10.0, 0.0, 0.0), metrics_path=metrics)
     env = dict(os.environ, ROS_DOMAIN_ID="183", ROS_LOCALHOST_ONLY="1")
     env.pop("DISPLAY", None)
     env.pop("WAYLAND_DISPLAY", None)
