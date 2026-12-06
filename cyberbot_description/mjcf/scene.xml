@@ -1,24 +1,55 @@
-<mujoco model="scene">
-    <include file="robot.xml" />
+<?xml version="1.0"?>
+<!-- Static MuJoCo world for the Cyberbot simulation. -->
+<mujoco model="cyberbot_scene">
+  <include file="robot.xml"/>
 
-    <visual>
-        <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />
-        <rgba haze="0.15 0.25 0.35 1" />
-        <global azimuth="160" elevation="-20" />
-    </visual>
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="160" elevation="-20"/>
+  </visual>
 
-    <asset>
-        <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512"
-            height="3072" />
-        <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4"
-            rgb2="0.1 0.2 0.3"
-            markrgb="0.8 0.8 0.8" width="300" height="300" />
-        <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5"
-            reflectance="0.2" />
-    </asset>
+  <asset>
+    <texture name="groundplane_texture" type="2d" builtin="checker"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" mark="edge"
+             markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane_material" texture="groundplane_texture"
+              texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
 
-    <worldbody>
-        <light pos="0 0 3.5" dir="0 0 -1" directional="true" />
-        <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="groundplane" />
-    </worldbody>
+  <worldbody>
+    <light name="sun" pos="0 0 3.5" dir="0 0 -1" directional="true"/>
+    <geom name="ground" type="plane" size="10 10 0.1" pos="0 0 0"
+          material="groundplane_material" contype="1" conaffinity="2"
+          friction="1.0 0.005 0.0001"/>
+
+    <!-- Standard course, aligned with the right wheel. -->
+    <geom name="ramp_2cm_up" type="box" pos="2.724778 0.7675 0.00500493097"
+          quat="0.999753421 0 0.0222057823 0" size="0.225222113 0.65 0.005"
+          rgba="0.72 0.42 0.12 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="ramp_2cm_down" type="box" pos="2.275222 0.7675 0.00500493097"
+          quat="0.999753421 0 -0.0222057823 0" size="0.225222113 0.65 0.005"
+          rgba="0.72 0.42 0.12 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="ramp_5cm_up" type="box" pos="4.07444784 0.7675 0.0200305813"
+          quat="0.998469763 0 0.0553003857 0" size="0.226384628 0.65 0.005"
+          rgba="0.72 0.42 0.12 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="ramp_5cm_down" type="box" pos="3.62555216 0.7675 0.0200305813"
+          quat="0.998469763 0 -0.0553003857 0" size="0.226384628 0.65 0.005"
+          rgba="0.72 0.42 0.12 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="ramp_10cm_up" type="box" pos="5.42391535 0.7675 0.0451190647"
+          quat="0.994028938 0 0.109116772 0" size="0.230488611 0.65 0.005"
+          rgba="0.72 0.42 0.12 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="ramp_10cm_down" type="box" pos="4.97608465 0.7675 0.0451190647"
+          quat="0.994028938 0 -0.109116772 0" size="0.230488611 0.65 0.005"
+          rgba="0.72 0.42 0.12 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="threshold" type="box" pos="6.15 0.7675 0.01" size="0.025 0.65 0.01"
+          rgba="0.78 0.62 0.22 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_0" type="box" pos="6.72 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.66 0.66 0.68 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_1" type="box" pos="6.968 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.58 0.58 0.6 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_2" type="box" pos="7.216 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.66 0.66 0.68 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_3" type="box" pos="7.464 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.58 0.58 0.6 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_4" type="box" pos="7.712 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.66 0.66 0.68 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_5" type="box" pos="7.96 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.58 0.58 0.6 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+    <geom name="tile_6" type="box" pos="8.208 0.7675 0.0015" size="0.12 0.65 0.0015" rgba="0.66 0.66 0.68 1" contype="1" conaffinity="2" friction="1.0 0.005 0.0001"/>
+  </worldbody>
 </mujoco>

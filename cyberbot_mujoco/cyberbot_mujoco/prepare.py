@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from pathlib import Path
+import shutil
 import xml.etree.ElementTree as ET
 
 import yaml
@@ -66,7 +67,10 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     share = source_share if (source_share / "config/controllers.yaml").is_file() else Path(
         get_package_share_directory("cyberbot_mujoco"))
     model = directory / "robot.xml"
-    model.write_text(generate_model(sdf_path, model_config))
+    model.write_text(generate_model(sdf_path, model_config) + "\n")
+    scene = directory / "scene.xml"
+    description_share = Path(get_package_share_directory("cyberbot_description"))
+    shutil.copyfile(description_share / "mjcf/scene.xml", scene)
     params = directory / "runtime.yaml"
     config = yaml.safe_load((share / "config/controllers.yaml").read_text())
     from tuning.lqr import (DEFAULT_SAMPLE_PERIOD_S, INPUT_NAMES, STATE_NAMES,
@@ -98,7 +102,7 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     manager["balance_controller"]["node_options_args"] = [
         "--ros-args", "-r", f"~/imu:={namespace}/imu/data"]
     config["simulator"] = {"ros__parameters": {
-        "namespace": namespace, "model_path": str(model),
+        "namespace": namespace, "model_path": str(scene),
         "robot_description": hardware_description(sdf_path), "headless": headless,
         "realtime": realtime, "paused": paused, "duration_s": duration_s,
         "disturbance_start_s": float(disturbance_start_s),

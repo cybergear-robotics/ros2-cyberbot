@@ -42,15 +42,15 @@
             "friction": 0.5
         },
         "wheel_left": {
-            "type": "revolute",
+            "type": "motor",
             "limits": [-1e16, 1e16],
-            "max_effort": 4.0,
+            "forcerange": 4.0,
             "max_velocity": 30.0
         },
         "wheel_right": {
-            "type": "revolute",
+            "type": "motor",
             "limits": [-1e16, 1e16],
-            "max_effort": 4.0,
+            "forcerange": 4.0,
             "max_velocity": 30.0
         },
         "passive_right_rear": {"actuated": false},
@@ -58,4 +58,18 @@
         "passive_left_rear": {"actuated": false},
         "passive_left_front": {"actuated": false},
     },
+    "geom_properties": {
+        "*": {
+            "collision": {
+                "contype": 2,
+                "conaffinity": 1,
+                "friction": "1.0 0.005 0.0001"
+            }
+        },
+        "cybergear_shaft*": {
+            "collision": {
+                "condim": 6
+            }
+        }
+    }
 }

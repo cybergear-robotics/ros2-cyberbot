@@ -4,6 +4,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -26,6 +27,7 @@ from cyberbot_mujoco.model import (  # noqa: E402
 )
 
 SDF_PATH = WORKSPACE / "cyberbot_description/sdf/robot.sdf"
+SCENE_PATH = WORKSPACE / "cyberbot_description/mjcf/scene.xml"
 
 
 @pytest.fixture(scope="module")
@@ -47,8 +49,10 @@ def xml(helper):
 
 
 @pytest.fixture
-def model(xml):
-    return mujoco.MjModel.from_xml_string(xml)
+def model(xml, tmp_path):
+    (tmp_path / "robot.xml").write_text(xml)
+    shutil.copyfile(SCENE_PATH, tmp_path / "scene.xml")
+    return mujoco.MjModel.from_xml_path(str(tmp_path / "scene.xml"))
 
 
 def sdf_pose(element):
@@ -280,8 +284,8 @@ def test_config_overrides_and_load_api(tmp_path, helper):
         generate_model(SDF_PATH, config, kinematics_helper=helper)
 
 
-def test_standard_obstacle_lane_is_behind_right_wheel_only(xml):
-    root = ET.fromstring(xml)
+def test_standard_obstacle_lane_is_behind_right_wheel_only():
+    root = ET.parse(SCENE_PATH).getroot()
     obstacles = [geom for geom in root.findall("worldbody/geom") if geom.get("name") != "ground"]
     names = {geom.get("name") for geom in obstacles}
     assert {"ramp_2cm_up", "ramp_5cm_up", "ramp_10cm_up", "threshold", "tile_6"} <= names
@@ -299,6 +303,23 @@ def test_standard_obstacle_lane_is_behind_right_wheel_only(xml):
     for name in names:
         geom = model.geom(name)
         assert geom.contype[0] == 1 and geom.conaffinity[0] == 2
+
+
+def test_generated_robot_model_contains_no_world_geometry(xml):
+    robot = ET.fromstring(xml)
+    assert robot.find("worldbody/geom") is None
+    assert robot.find("worldbody/light") is None
+    assert robot.find("worldbody/body") is not None
+
+
+def test_persistent_scene_contains_world_and_standard_course():
+    scene = ET.parse(SCENE_PATH).getroot()
+    assert scene.find("include[@file='robot.xml']") is not None
+    geoms = {geom.get("name"): geom for geom in scene.findall("worldbody/geom")}
+    assert {"ground", "ramp_2cm_up", "ramp_5cm_up", "ramp_10cm_up",
+            "threshold", "tile_6"} <= geoms.keys()
+    assert geoms["ground"].get("contype") == "1"
+    assert geoms["ground"].get("conaffinity") == "2"
 
 
 def test_rotated_inertial_frame(tmp_path, helper):

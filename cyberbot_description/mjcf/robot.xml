@@ -11,7 +11,7 @@
         <geom type="mesh" contype="0" conaffinity="0" group="2"/>
       </default>
       <default class="collision">
-        <geom group="3"/>
+        <geom group="3" contype="2" conaffinity="1" friction="1.0 0.005 0.0001"/>
       </default>
     </default>
   </default>
@@ -708,7 +708,7 @@
             <inertial pos="-0 -4.4429e-08 -0.0340163" mass="0.651137" fullinertia="0.00150511 0.00150511 0.0028436 -0 -0 0"/>
             <!-- Part wheel_tire -->
             <geom type="mesh" class="visual" pos="-0 0 -0.034" quat="0 -0.707107 0.707107 -0" mesh="wheel_tire" material="wheel_tire_material"/>
-            <geom type="mesh" class="collision" pos="-0 0 -0.034" quat="0 -0.707107 0.707107 -0" mesh="wheel_tire" material="wheel_tire_material"/>
+            <geom type="mesh" class="collision" pos="-0 0 -0.034" quat="0 -0.707107 0.707107 -0" mesh="wheel_tire" material="wheel_tire_material" condim="6"/>
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_51 -->
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_2 -->
@@ -865,9 +865,9 @@
           <geom type="mesh" class="visual" pos="0.0474798 -0.173625 -0.029" quat="0 -0.991106 -0.133072 -0" mesh="cybergear_housing" material="cybergear_housing_material"/>
           <geom type="mesh" class="collision" pos="0.0474798 -0.173625 -0.029" quat="0 -0.991106 -0.133072 -0" mesh="cybergear_housing" material="cybergear_housing_material"/>
           <!-- Frame closing_linkage_linkage_2 -->
-          <site group="3" name="closing_linkage_linkage_2" pos="0.0474798 -0.173625 0.023" quat="0.133072 0 0 -0.991106"/>
+          <site group="3" name="closing_linkage_linkage_2_left" pos="0.0474798 -0.173625 0.023" quat="0.133072 0 0 -0.991106"/>
           <!-- Frame closing_linkage_linkage_2_z -->
-          <site group="3" name="closing_linkage_linkage_2_z" pos="0.0474798 -0.173625 0.123" quat="0.133072 0 0 -0.991106"/>
+          <site group="3" name="closing_linkage_linkage_2_z_left" pos="0.0474798 -0.173625 0.123" quat="0.133072 0 0 -0.991106"/>
           <!-- Link cybergear_shaft_2 -->
           <body name="cybergear_shaft_2" pos="0.0474798 -0.173625 -0.029" quat="0.938516 0 -0 -0.345235">
             <!-- Joint from linkage_bottom_motor_2 to cybergear_shaft_2 -->
@@ -875,7 +875,7 @@
             <inertial pos="-0 -4.4429e-08 -0.0340163" mass="0.651137" fullinertia="0.00150511 0.00150511 0.0028436 -0 -0 0"/>
             <!-- Part wheel_tire_2 -->
             <geom type="mesh" class="visual" pos="0 0 -0.034" quat="0 -0.707107 0.707107 0" mesh="wheel_tire" material="wheel_tire_material"/>
-            <geom type="mesh" class="collision" pos="0 0 -0.034" quat="0 -0.707107 0.707107 0" mesh="wheel_tire" material="wheel_tire_material"/>
+            <geom type="mesh" class="collision" pos="0 0 -0.034" quat="0 -0.707107 0.707107 0" mesh="wheel_tire" material="wheel_tire_material" condim="6"/>
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_7 -->
             <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_84 -->
             <!-- Part hex_socket_head_cap_screw_m4x0_70_x_20__832e47d784177ea3f1dabbaab534416e_8 -->
@@ -957,9 +957,9 @@
           <!-- Part chamfered_plain_washer_normal_m4__e030050dae6eb0f8a6ea03c143b26b18_104 -->
           <!-- Part socket_button_head_screw_m4x0_7_x_45__dc7d053e794bee1f4ec7353294de52a4_12 -->
           <!-- Frame closing_linkage_linkage_1 -->
-          <site group="3" name="closing_linkage_linkage_1" pos="0.0535455 -0.171851 -0.023" quat="0 -0.805442 0.592674 0"/>
+          <site group="3" name="closing_linkage_linkage_1_left" pos="0.0535455 -0.171851 -0.023" quat="0 -0.805442 0.592674 0"/>
           <!-- Frame closing_linkage_linkage_1_z -->
-          <site group="3" name="closing_linkage_linkage_1_z" pos="0.0535455 -0.171851 -0.123" quat="0 -0.805442 0.592674 0"/>
+          <site group="3" name="closing_linkage_linkage_1_z_left" pos="0.0535455 -0.171851 -0.123" quat="0 -0.805442 0.592674 0"/>
         </body>
       </body>
     </body>
@@ -996,16 +996,16 @@
   </asset>
   <actuator>
     <position class="cyberbot" name="joint_right_front" joint="joint_right_front"/>
-    <revolute class="cyberbot" name="wheel_right" joint="wheel_right" ctrlrange="-1e+16 1e+16"/>
+    <motor class="cyberbot" name="wheel_right" joint="wheel_right" ctrllimited="true" ctrlrange="-4 4" forcelimited="true" forcerange="-4 4"/>
     <position class="cyberbot" name="joint_right_rear" joint="joint_right_rear"/>
     <position class="cyberbot" name="joint_left_rear" joint="joint_left_rear"/>
-    <revolute class="cyberbot" name="wheel_left" joint="wheel_left" ctrlrange="-1e+16 1e+16"/>
+    <motor class="cyberbot" name="wheel_left" joint="wheel_left" ctrllimited="true" ctrlrange="-4 4" forcelimited="true" forcerange="-4 4"/>
     <position class="cyberbot" name="joint_left_front" joint="joint_left_front"/>
   </actuator>
   <equality>
     <connect site1="closing_linkage_linkage_1" site2="closing_linkage_linkage_2"/>
     <connect site1="closing_linkage_linkage_1_z" site2="closing_linkage_linkage_2_z"/>
-    <connect site1="closing_linkage_linkage_1" site2="closing_linkage_linkage_2"/>
-    <connect site1="closing_linkage_linkage_1_z" site2="closing_linkage_linkage_2_z"/>
+    <connect site1="closing_linkage_linkage_1_left" site2="closing_linkage_linkage_2_left"/>
+    <connect site1="closing_linkage_linkage_1_z_left" site2="closing_linkage_linkage_2_z_left"/>
   </equality>
 </mujoco>
