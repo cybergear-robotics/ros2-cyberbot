@@ -200,8 +200,10 @@ hardware_interface::return_type MujocoSystem::write(
     if (i < 4) {
       const double command = std::isfinite(commands_[i]) ? commands_[i] : targets_[i];
       targets_[i] += std::clamp(command - targets_[i], -slew, slew);
-      targets_[i] = std::clamp(targets_[i], model->actuator_ctrlrange[2 * a],
-        model->actuator_ctrlrange[2 * a + 1]);
+      if (model->actuator_ctrllimited[a]) {
+        targets_[i] = std::clamp(targets_[i], model->actuator_ctrlrange[2 * a],
+          model->actuator_ctrlrange[2 * a + 1]);
+      }
     } else {
       targets_[i] = std::isfinite(commands_[i]) ? std::clamp(commands_[i], -4.0, 4.0) : 0.0;
     }

@@ -1,10 +1,12 @@
 """Verify the installed launch path, not just direct native runtime construction."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 
+import mujoco
 import pytest
 import yaml
 
@@ -44,6 +46,22 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     assert simulator["video_width"] == 640
     assert simulator["video_height"] == 480
     assert Path(simulator["model_path"]).is_file()
+    mujoco_model = mujoco.MjModel.from_xml_path(simulator["model_path"])
+    assert mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_BODY, "base") > 0
+    assert mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_KEY, "neutral") == 0
+    assert mujoco_model.njnt == 11
+    assert mujoco_model.nu == 6
+    key = mujoco_model.key_qpos[0]
+    ctrl = mujoco_model.key_ctrl[0]
+    for actuator_name in ("joint_left_front", "joint_left_rear",
+                          "joint_right_front", "joint_right_rear"):
+        actuator = mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_ACTUATOR,
+                                     actuator_name)
+        joint = mujoco.mj_name2id(mujoco_model, mujoco.mjtObj.mjOBJ_JOINT,
+                                  actuator_name)
+        assert actuator >= 0 and joint >= 0
+        assert ctrl[actuator] == pytest.approx(
+            key[mujoco_model.jnt_qposadr[joint]])
     root = ET.fromstring(simulator["robot_description"])
     control = root.find("ros2_control")
     assert len(control.findall("joint/command_interface")) == 6
@@ -51,6 +69,8 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     assert len(control.findall("sensor/state_interface")) == 10
     assert len(root.findall("joint")) == 10
     assert "/mcu" not in path.read_text()
+
+
 def test_reject_hardware_namespace(tmp_path):
     with pytest.raises(ValueError, match="namespaces"):
         prepare_simulation(tmp_path, namespace="/mcu")
@@ -71,3 +91,18 @@ def test_installed_launch_bounded_without_display(tmp_path):
     assert "process has finished cleanly" in result.stdout
     assert video.stat().st_size > 100
     assert b"ftyp" in video.read_bytes()[:32]
+
+
+def test_installed_launch_balances_from_neutral(tmp_path):
+    env = dict(os.environ, ROS_DOMAIN_ID="185", ROS_LOCALHOST_ONLY="1")
+    metrics_path = tmp_path / "balance.json"
+    result = subprocess.run([
+        "ros2", "launch", "cyberbot_mujoco", "mujoco.launch.py", "headless:=true",
+        "realtime:=false", "duration_s:=10", f"metrics_path:={metrics_path}"],
+        env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0 and metrics_path.is_file(), result.stdout + result.stderr
+    metrics = json.loads(metrics_path.read_text())
+    assert metrics["controller_state"] == "running", metrics
+    assert metrics["controller_reason"] == "none", metrics
+    assert metrics["maximum_pitch_rad"] < 0.1, metrics
+    assert metrics["maximum_roll_rad"] < 0.1, metrics
