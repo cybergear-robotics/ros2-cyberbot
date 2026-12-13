@@ -81,6 +81,8 @@ pkgs.mkShell {
     rosEnv
     pkgs.colcon
     pkgs.cmake
+    pkgs.gnumake
+    ros.gtest-vendor
     pkgs.mujoco
     pkgs.glfw
     pkgs.ffmpeg
@@ -104,6 +106,29 @@ pkgs.mkShell {
     echo "ROS_DISTRO=$ROS_DISTRO"
     echo ""
 
+    # Keep CMake's cached make program independent of Nix store hashes. This
+    # wrapper preserves ordinary colcon commands and adds the stable executable
+    # name only to builds.
+    colcon() {
+      if [ "$1" = "build" ]; then
+        shift
+        local has_cmake_args=0
+        for arg in "$@"; do
+          if [ "$arg" = "--cmake-args" ]; then
+            has_cmake_args=1
+            break
+          fi
+        done
+        if [ "$has_cmake_args" -eq 1 ]; then
+          command colcon build "$@" -DCMAKE_MAKE_PROGRAM=make
+        else
+          command colcon build "$@" --cmake-args -DCMAKE_MAKE_PROGRAM=make
+        fi
+      else
+        command colcon "$@"
+      fi
+    }
+
     cyberbot-build() {
       if (cd ${pkgs.lib.escapeShellArg (toString ./.)} && colcon build "$@"); then
         source ${pkgs.lib.escapeShellArg "${toString ./.}/install/local_setup.bash"}
@@ -118,6 +143,10 @@ pkgs.mkShell {
     else
       echo "Workspace not built yet. Run cyberbot-build."
     fi
+    # The ROS buildEnv exposes gtest_vendor's share files but not its source
+    # tree. Add the package output itself so ament_cmake_gtest can resolve the
+    # matching src/gtest_vendor directory.
+    export CMAKE_PREFIX_PATH="${ros.gtest-vendor}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
     echo "Run cyberbot-build after workspace changes (no build on shell startup)."
   '';
 }
