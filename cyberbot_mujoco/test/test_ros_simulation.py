@@ -1,4 +1,4 @@
-"""Native runtime and isolated DDS smoke tests. No physical robot endpoints are used.
+"""Native runtime, DDS smoke, and behavior tests. No physical robot endpoints are used.
 
 Set CYBERBOT_SIMULATOR and CYBERBOT_RUNTIME_TEST to built executables when testing
 before installation. The smoke test launches its own process in an isolated domain.
@@ -213,3 +213,54 @@ def test_stationary_measurement_window(tmp_path):
     for axis in ("pitch", "roll"):
         assert abs(window[f"mean_{axis}_rad"]) <= window[f"maximum_{axis}_rad"] + 1e-12
         assert window[f"{axis}_rate_rms_rad_s"] >= 0
+
+
+STATIONARY_LIMITS = {
+    "maximum_drift_m": 0.01,
+    "maximum_speed_m_s": 0.02,
+    "maximum_pitch_rad": math.radians(1),
+    "maximum_roll_rad": math.radians(1),
+    "pitch_rate_rms_rad_s": 0.02,
+    "roll_rate_rms_rad_s": 0.08,
+}
+
+
+@pytest.mark.parametrize("start_at_offset, start, domain", [
+    pytest.param(True, 1.0, "186", id="calibrated-pose"),
+    pytest.param(False, 10.0, "187", id="unshifted-neutral-pose"),
+])
+def test_robot_stands_still(tmp_path, start_at_offset, start, domain):
+    program = executable("simulator", "CYBERBOT_SIMULATOR")
+    profile = Path(__file__).resolve().parents[1] / "config/tuning.yaml"
+    metrics = tmp_path / "stationary.json"
+    end = start + 5.0
+    params = prepare_simulation(tmp_path, headless=True, realtime=False, duration_s=end,
+                                stationary_start_s=start, metrics_path=metrics,
+                                tuning_profile=profile, start_at_balance_offset=start_at_offset)
+    env = dict(os.environ, ROS_DOMAIN_ID=domain, ROS_LOCALHOST_ONLY="1")
+    for display in ("DISPLAY", "WAYLAND_DISPLAY"):
+        env.pop(display, None)
+    result = subprocess.run([program, "--ros-args", "--params-file", str(params)], env=env,
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0 and metrics.is_file(), result.stdout + result.stderr
+
+    report = json.loads(metrics.read_text())
+    assert report["disturbance_applied"] is False, report
+    assert (report["controller_state"], report["controller_reason"]) == ("running", "none"), report
+    window = report["stationary"]
+    epsilon = 1e-8  # Simulation-step time is represented as floating point.
+    assert start - epsilon <= window["start_s"] <= start + 1 / 225 + epsilon, window
+    assert end - epsilon <= window["end_s"] <= end + 1 / 225 + epsilon, window
+    assert window["samples"] == pytest.approx((end - start) * 225, abs=1), window
+
+    checks = [(key, window[key], limit) for key, limit in STATIONARY_LIMITS.items()]
+    if not start_at_offset:
+        # A longer warmup must not hide a large excursion or tilt during acquisition.
+        checks.extend([
+            ("full_run.maximum_displacement_m", report["maximum_displacement_m"], 0.10),
+            ("full_run.maximum_pitch_rad", report["maximum_pitch_rad"], math.radians(5)),
+            ("full_run.maximum_roll_rad", report["maximum_roll_rad"], math.radians(5)),
+        ])
+    failures = [f"{key}: measured {value:.6g}, limit {limit:.6g}"
+                for key, value, limit in checks if not 0 <= value <= limit]
+    assert not failures, "Stationary behavior limits exceeded:\n" + "\n".join(failures)

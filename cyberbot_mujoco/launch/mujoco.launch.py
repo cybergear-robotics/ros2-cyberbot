@@ -26,6 +26,7 @@ def start(context):
         realtime=boolean("realtime"), paused=boolean("paused"),
         duration_s=float(LaunchConfiguration("duration_s").perform(context)),
         tuning_profile=LaunchConfiguration("tuning_profile").perform(context) or None,
+        start_at_balance_offset=boolean("start_at_balance_offset"),
         disturbance_start_s=float(LaunchConfiguration("disturbance_start_s").perform(context)),
         disturbance_duration_s=float(LaunchConfiguration("disturbance_duration_s").perform(context)),
         disturbance_force_n=[float(value) for value in
@@ -54,6 +55,7 @@ def generate_launch_description():
         DeclareLaunchArgument("paused", default_value="false"),
         DeclareLaunchArgument("duration_s", default_value="0.0"),
         DeclareLaunchArgument("tuning_profile", default_value=""),
+        DeclareLaunchArgument("start_at_balance_offset", default_value="true"),
         DeclareLaunchArgument("disturbance_start_s", default_value="-1.0"),
         DeclareLaunchArgument("disturbance_duration_s", default_value="0.08"),
         DeclareLaunchArgument("disturbance_force_n", default_value="0.0,0.0,0.0"),

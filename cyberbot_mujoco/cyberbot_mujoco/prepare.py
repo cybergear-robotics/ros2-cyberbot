@@ -7,7 +7,7 @@ import yaml
 
 def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
                        paused=False, duration_s=0.0,
-                       tuning_profile=None, disturbance_start_s=-1.0,
+                       tuning_profile=None, start_at_balance_offset=True, disturbance_start_s=-1.0,
                        disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
                        metrics_path=None, stationary_start_s=-1.0, video_output=None, video_fps=60.0,
                        video_width=1200, video_height=900):
@@ -40,10 +40,12 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
         tuning = load_profile(tuning_profile, defaults=tuning,
                               allowed_parameters=ROS_CONTROLLER_TUNABLE_PARAMETER_NAMES)
     offset_m = tuning.values["balance_offset_m"]
+    # Changing the initial pose must not change the controller's offset reference.
+    initial_offset_m = offset_m if start_at_balance_offset else 0.0
     try:
-        initial_qpos, initial_ctrl = calculate_initial_pose(scene, offset_m=offset_m)
+        initial_qpos, initial_ctrl = calculate_initial_pose(scene, offset_m=initial_offset_m)
     except subprocess.CalledProcessError as error:
-        if offset_m and error.returncode == 1:
+        if initial_offset_m and error.returncode == 1:
             raise ValueError("balance_offset_m is not reachable at neutral height") from error
         raise
     q = tuple(tuning.values[f"cost.q.{name}"] for name in STATE_NAMES)

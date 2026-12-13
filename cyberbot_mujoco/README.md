@@ -118,7 +118,22 @@ ROS_DOMAIN_ID=196 ROS_LOCALHOST_ONLY=1 ros2 launch cyberbot_mujoco mujoco.launch
 Check `controller_state` and compare the `stationary` blocks: maximum horizontal
 drift from the first sample, peak and final horizontal speed, signed mean and peak
 absolute tilt, and RMS angular rates. These are measurements from simulation time
-1 s through 6 s, not pass/fail limits for stationary behavior.
+1 s through 6 s. To reproduce an unshifted start while keeping the same controller
+reference, add `start_at_balance_offset:=false` and extend the run with
+`stationary_start_s:=10 duration_s:=15`.
+
+Run the stationary behavior regressions with the package tests:
+
+```bash
+colcon test --packages-select cyberbot_mujoco --return-code-on-test-failure
+```
+
+The two cases use `tuning.yaml` without a command or pulse. They measure from
+1–6 s with the calibrated start and 10–15 s with the unshifted start. Both enforce
+at most 1 cm drift, 2 cm/s peak speed, 1° absolute pitch and roll, and RMS pitch
+and roll rates of 0.02 and 0.08 rad/s respectively. The unshifted case also limits
+the whole-run excursion to 10 cm and absolute pitch and roll to 5°. These are
+simulation regression limits, not hardware acceptance limits.
 
 ### Reproducible disturbance and stationary optimization
 
