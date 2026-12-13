@@ -4,8 +4,4 @@ build
 *.egg-info/
 .pytest_cache/
 .vscode
-cyberbot_description/keys.sh
 __pycache__
-docs/lqr_tuning
-
-cyberbot_balance
