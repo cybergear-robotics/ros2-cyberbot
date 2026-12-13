@@ -1,0 +1,50 @@
+name: Simulation tests
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulation-tests:
+    name: MuJoCo simulation tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ROS_LOCALHOST_ONLY: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            extra-substituters = https://ros.cachix.org https://attic.iid.ciirc.cvut.cz/ros
+            extra-trusted-public-keys = ros.cachix.org-1:dSyZxI8geDCJrwgvCOHDoAfOm5sV1wCPjBkKL+38Rvo= ros:JR95vUYsShSqfA1VTYoFt1Nz6uXasm5QrcOsGry9f6Q=
+      - name: Build simulation packages and dependencies
+        run: >-
+          nix-shell --run 'colcon build
+          --packages-up-to cyberbot_controller cyberbot_description cyberbot_mujoco
+          --cmake-args -DBUILD_TESTING=ON'
+      - name: Run headless tests and report results
+        run: |
+          nix-shell --run '
+            source install/local_setup.bash || exit
+            colcon test --packages-select cyberbot_controller cyberbot_description cyberbot_mujoco \
+              --return-code-on-test-failure
+            test_status=$?
+            colcon test-result --verbose || exit
+            exit "$test_status"
+          '
+      - name: Upload test results and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulation-test-results
+          path: |
+            build/*/test_results/**/*.xml
+            log/
