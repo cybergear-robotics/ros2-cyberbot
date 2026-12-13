@@ -98,6 +98,10 @@ pkgs.mkShell {
   shellHook = ''
     # Local workspace include/library paths must survive the compiler wrapper.
     export NIX_ENFORCE_PURITY=0
+    # CMake must use the Nix compiler wrappers to pick up the ROS link
+    # dependencies in NIX_LDFLAGS, even when the host provides GCC and ld.
+    export CC="${pkgs.stdenv.cc}/bin/gcc"
+    export CXX="${pkgs.stdenv.cc}/bin/g++"
     export PYTHONPATH="${pythonMujoco}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.numpy}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.pyyaml}/${pkgs.python3.sitePackages}:${pkgs.python3Packages.scipy}/${pkgs.python3.sitePackages}''${PYTHONPATH:+:$PYTHONPATH}"
     export QT_PLUGIN_PATH="${pkgs.qt5.qtbase.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}:${pkgs.qt5.qtwayland.bin}/${pkgs.qt5.qtbase.qtPluginPrefix}''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 
