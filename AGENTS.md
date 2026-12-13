@@ -22,7 +22,7 @@
   `enabled=true` and lifecycle-active alone do not establish that balancing is running.
 - MuJoCo explicitly enables read-only `model_housing_compensation`; the ESP default
   convention remains unchanged. Servo, friction and contact parameters are model assumptions.
-- Tests: `colcon test --packages-select cyberbot_balance cyberbot_mujoco cyberbot_description`.
+- Tests: `colcon test --packages-select cyberbot_controller cyberbot_mujoco cyberbot_description`.
   Model and isolated DDS integration tests require the Nix-provided MuJoCo environment.
 - An unconfigured run falls with zero commanded torque. A correctly applied default
   gain set held the exact neutral start for 10 s but drifted; do not report robust,
@@ -36,13 +36,13 @@
 - Calculate gains without changing the robot:
 
   ```bash
-  ros2 run cyberbot_balance configure --yaml-output lqr.yaml
+  ros2 run cyberbot_controller configure --yaml-output lqr.yaml
   ```
 
 - Apply a complete calculated gain set:
 
   ```bash
-  ros2 run cyberbot_balance configure --apply --yaml-output lqr.yaml
+  ros2 run cyberbot_controller configure --apply --yaml-output lqr.yaml
   ```
 
 - `configure` reads base mass plus pitch, roll, and yaw inertia; both wheel

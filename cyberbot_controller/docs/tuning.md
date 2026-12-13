@@ -1,8 +1,7 @@
 # Cyberbot Balance Tuning Tools
 
-These tools live in `esp-cyberbot/components/balance/tuning/`. The ROS package
-is `cyberbot_balance`, exposed in the ROS workspace by its `cyberbot_balance`
-symlink to this component. Python imports use the top-level `tuning` module.
+These tools live in `cyberbot_controller/tuning/` in this ROS workspace.
+Python imports use the top-level `tuning` module.
 
 See the [LQR reference](lqr.md) for the model and controller parameters.
 
@@ -15,11 +14,11 @@ with base pitch, roll, and yaw inertia. It produces four output rows: mean and
 differential wheel torque, common fore-aft offset rate, and differential leg-height rate.
 
 Enter `nix-shell` in `ros2-cyberbot` and build with
-`cyberbot-build --packages-select cyberbot_balance`, then calculate a candidate
+`cyberbot-build --packages-select cyberbot_controller`, then calculate a candidate
 without modifying the robot:
 
 ```bash
-ros2 run cyberbot_balance configure --yaml-output lqr.yaml
+ros2 run cyberbot_controller configure --yaml-output lqr.yaml
 ```
 
 With the micro-ROS agent running and the MCU available as `/mcu`, apply the
@@ -27,13 +26,13 @@ complete 48-parameter gain matrix plus `balance_pitch_rad` in one request. The M
 after it has received every gain:
 
 ```bash
-ros2 run cyberbot_balance configure --apply --yaml-output lqr.yaml
+ros2 run cyberbot_controller configure --apply --yaml-output lqr.yaml
 ```
 
 Pass your own tuner profile (see the example below) to `configure`:
 
 ```bash
-ros2 run cyberbot_balance configure --profile ./profile.yaml --yaml-output lqr.yaml
+ros2 run cyberbot_controller configure --profile ./profile.yaml --yaml-output lqr.yaml
 ```
 
 `balance_pitch_rad` is a signed manual reference, defaults to zero, and is
@@ -68,13 +67,13 @@ firmware properties; they cannot be changed through a profile or the TUI.
 Start the node in one terminal (without `--profile` it uses defaults):
 
 ```bash
-ros2 run cyberbot_balance lqr_tuner
+ros2 run cyberbot_controller lqr_tuner
 ```
 
 Open the terminal UI in another terminal:
 
 ```bash
-ros2 run cyberbot_balance lqr_tui
+ros2 run cyberbot_controller lqr_tui
 ```
 
 The TUI uses up/down to select a value, `+`/`-` to adjust it, `e` for exact
@@ -104,7 +103,7 @@ sends each stable candidate as 48 gains plus the pitch reference. Explicitly
 select the simulation controller, since the tool's default target remains `/mcu`:
 
 ```bash
-ros2 run cyberbot_balance lqr_tuner --mcu-node /sim/balance_controller --auto-apply-simulation
+ros2 run cyberbot_controller lqr_tuner --mcu-node /sim/balance_controller --auto-apply-simulation
 ```
 
 This option has no robot-state gate and does not enable the simulation controller.
@@ -128,7 +127,7 @@ From `ros2-cyberbot` inside its `nix-shell`, run the migrated suite without
 contacting hardware:
 
 ```bash
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$PWD/cyberbot_balance:$PYTHONPATH" python -m pytest cyberbot_balance/test/test_*.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$PWD/cyberbot_controller:$PYTHONPATH" python -m pytest cyberbot_controller/test/test_*.py
 ```
 
 The solver and profile tests do not require a running MCU. Plugin autoload is

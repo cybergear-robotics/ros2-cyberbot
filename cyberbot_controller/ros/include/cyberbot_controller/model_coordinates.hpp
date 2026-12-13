@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <body_kinematics.h>
 
-namespace cyberbot_balance
+namespace cyberbot_controller
 {
 // Linkages invert body_kinematics_model_joints. SDF wheel axes are +Y/-Y;
 // rolling toward the core's physical forward (-X) requires -Y angular velocity.
@@ -25,4 +25,4 @@ inline bool logical_to_model_linkage(const float logical[4], std::array<double, 
   model = {left.front_rad, left.back_rad, right.front_rad, right.back_rad};
   return true;
 }
-}  // namespace cyberbot_balance
+}  // namespace cyberbot_controller

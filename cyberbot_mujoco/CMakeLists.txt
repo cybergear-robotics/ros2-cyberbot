@@ -3,7 +3,7 @@ project(cyberbot_mujoco LANGUAGES C CXX)
 
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
-find_package(cyberbot_balance REQUIRED)
+find_package(cyberbot_controller REQUIRED)
 find_package(mujoco REQUIRED)
 find_package(glfw3 REQUIRED)
 find_package(PkgConfig REQUIRED)
@@ -18,7 +18,7 @@ find_package(rosgraph_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 
 add_executable(model_kinematics tools/model_kinematics.c)
-target_link_libraries(model_kinematics cyberbot_balance::balance)
+target_link_libraries(model_kinematics cyberbot_controller::balance)
 
 add_library(cyberbot_mujoco_runtime SHARED src/runtime.cpp)
 target_compile_features(cyberbot_mujoco_runtime PUBLIC cxx_std_17)

@@ -1,13 +1,13 @@
 # Cyberbot MuJoCo
 
 MuJoCo is the simulation backend provided by this workspace.
-It executes `cyberbot_balance/CyberbotController` through a small synchronous
+It executes `cyberbot_controller/CyberbotController` through a small synchronous
 ros2_control hardware adapter. There is no second balancing implementation.
 
 ## Build and Start
 
-Keep the firmware repository next to this ROS repository for the existing
-`cyberbot_balance` symlink. Enter `nix-shell` in the ROS repository:
+The `cyberbot_controller` package is part of this workspace; no firmware checkout
+is needed for simulation. Enter `nix-shell` in the ROS repository:
 
 ```bash
 cyberbot-build
@@ -60,7 +60,7 @@ configure the **simulation only**:
 
 ```bash
 ros2 launch cyberbot_mujoco mujoco.launch.py paused:=true
-ros2 run cyberbot_balance configure --mcu-node /sim/balance_controller --apply --yaml-output /tmp/cyberbot-sim-gains.yaml
+ros2 run cyberbot_controller configure --mcu-node /sim/balance_controller --apply --yaml-output /tmp/cyberbot-sim-gains.yaml
 ros2 service call /sim/simulator/resume std_srvs/srv/Trigger '{}'
 ```
 
@@ -98,7 +98,7 @@ is measured along MuJoCo world +X. The estimate uses wheel centers, not simulate
 ground contact forces; it neither changes the start pose nor configures a controller.
 
 The profile `tuning.yaml` uses the estimated offset with a zero pitch reference.
-`parameters.balance_offset_m` is a `cyberbot_balance` ROS controller startup
+`parameters.balance_offset_m` is a `cyberbot_controller` ROS controller startup
 parameter; MuJoCo also uses it for the initial linkage positions. Profiles without
 it retain the zero-offset default. The MCU parameter interface is unchanged.
 
@@ -279,7 +279,7 @@ hardware calibration or a claim of closed-loop stability.
 ## Verification
 
 ```bash
-colcon test --packages-select cyberbot_balance cyberbot_mujoco cyberbot_description
+colcon test --packages-select cyberbot_controller cyberbot_mujoco cyberbot_description
 colcon test-result --test-result-base build/cyberbot_mujoco --verbose
 ```
 

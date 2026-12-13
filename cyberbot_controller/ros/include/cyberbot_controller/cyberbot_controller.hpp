@@ -11,7 +11,7 @@
 #include <realtime_tools/realtime_buffer.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 
-namespace cyberbot_balance
+namespace cyberbot_controller
 {
 class CyberbotController : public controller_interface::ControllerInterface
 {
@@ -73,4 +73,4 @@ private:
   rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr validate_parameters_;
   rclcpp::node_interfaces::PostSetParametersCallbackHandle::SharedPtr apply_parameters_;
 };
-}  // namespace cyberbot_balance
+}  // namespace cyberbot_controller

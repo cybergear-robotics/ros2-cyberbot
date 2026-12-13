@@ -1,12 +1,12 @@
-#include "cyberbot_balance/cyberbot_controller.hpp"
-#include "cyberbot_balance/model_coordinates.hpp"
+#include "cyberbot_controller/cyberbot_controller.hpp"
+#include "cyberbot_controller/model_coordinates.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <pluginlib/class_list_macros.hpp>
 
-namespace cyberbot_balance
+namespace cyberbot_controller
 {
 namespace
 {
@@ -417,6 +417,6 @@ controller_interface::return_type CyberbotController::update(
   status_ = Status::Running;
   return controller_interface::return_type::OK;
 }
-}  // namespace cyberbot_balance
+}  // namespace cyberbot_controller
 
-PLUGINLIB_EXPORT_CLASS(cyberbot_balance::CyberbotController, controller_interface::ControllerInterface)
+PLUGINLIB_EXPORT_CLASS(cyberbot_controller::CyberbotController, controller_interface::ControllerInterface)

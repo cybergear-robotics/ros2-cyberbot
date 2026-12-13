@@ -14,7 +14,7 @@ freshness, command expiry, and coordinate conversion.
 
 # ROS 2 adapter
 
-The `cyberbot_balance/CyberbotController` ros2_control plugin uses the same C
+The `cyberbot_controller/CyberbotController` ros2_control plugin uses the same C
 core. In the MuJoCo launch its default node is `/sim/balance_controller`.
 
 - Commands: position for `joint_left_front`, `joint_left_rear`,

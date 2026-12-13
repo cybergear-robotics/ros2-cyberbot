@@ -1,6 +1,6 @@
-<library path="balance_controller">
-  <class name="cyberbot_balance/CyberbotController"
-         type="cyberbot_balance::CyberbotController"
+<library path="cyberbot_controller">
+  <class name="cyberbot_controller/CyberbotController"
+         type="cyberbot_controller::CyberbotController"
          base_class_type="controller_interface::ControllerInterface">
     <description>Cyberbot custom controller</description>
   </class>

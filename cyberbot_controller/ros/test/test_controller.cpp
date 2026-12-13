@@ -3,35 +3,35 @@
 #include <cmath>
 #include <thread>
 #include <pluginlib/class_loader.hpp>
-#include <cyberbot_balance/cyberbot_controller.hpp>
-#include <cyberbot_balance/model_coordinates.hpp>
+#include <cyberbot_controller/cyberbot_controller.hpp>
+#include <cyberbot_controller/model_coordinates.hpp>
 
-using cyberbot_balance::CyberbotController;
+using cyberbot_controller::CyberbotController;
 
 TEST(Plugin, LoadsFromBalancePackage)
 {
   pluginlib::ClassLoader<controller_interface::ControllerInterface> loader(
     "controller_interface", "controller_interface::ControllerInterface");
-  EXPECT_NO_THROW(loader.createSharedInstance("cyberbot_balance/CyberbotController"));
+  EXPECT_NO_THROW(loader.createSharedInstance("cyberbot_controller/CyberbotController"));
 }
 
 TEST(Coordinates, RoundTripAndPowerSigns)
 {
   const float logical[4] = {-0.2f, -0.4f, -0.3f, -0.5f};
   std::array<double, 4> model;
-  ASSERT_TRUE(cyberbot_balance::logical_to_model_linkage(logical, model));
+  ASSERT_TRUE(cyberbot_controller::logical_to_model_linkage(logical, model));
   for (size_t i = 0; i < 4; ++i) {
-    EXPECT_NEAR(cyberbot_balance::model_to_logical_position(i, model[i]), logical[i], 1e-6);
+    EXPECT_NEAR(cyberbot_controller::model_to_logical_position(i, model[i]), logical[i], 1e-6);
   }
   // Independently checked from the SDF chains in test_description.py: wheel
   // axes L +Y / R -Y, and no slip toward -X requires angular velocity -Y.
-  EXPECT_FLOAT_EQ(cyberbot_balance::model_to_logical_position(4, 2.0), -2.0f);
-  EXPECT_FLOAT_EQ(cyberbot_balance::model_to_logical_position(5, 2.0), 2.0f);
+  EXPECT_FLOAT_EQ(cyberbot_controller::model_to_logical_position(4, 2.0), -2.0f);
+  EXPECT_FLOAT_EQ(cyberbot_controller::model_to_logical_position(5, 2.0), 2.0f);
   const std::array<float, 6> expected_signs{1, -1, -1, 1, -1, 1};
   for (size_t i = 0; i < expected_signs.size(); ++i) {
-    EXPECT_FLOAT_EQ(cyberbot_balance::model_direction[i], expected_signs[i]);
+    EXPECT_FLOAT_EQ(cyberbot_controller::model_direction[i], expected_signs[i]);
     const float model_velocity = expected_signs[i] * 2.0f;
-    const float model_effort = cyberbot_balance::model_direction[i] * 3.0f;
+    const float model_effort = cyberbot_controller::model_direction[i] * 3.0f;
     EXPECT_FLOAT_EQ(model_effort * model_velocity, 6.0f);
   }
 }
@@ -142,7 +142,7 @@ TEST(Controller, StagingFreshnessFaultRearmAndDeactivation)
     ASSERT_TRUE(body_kinematics_get_safe_neutral_angles(&front, &back));
     const float logical[4] = {front, back, front, back};
     std::array<double, 4> model;
-    ASSERT_TRUE(cyberbot_balance::logical_to_model_linkage(logical, model));
+    ASSERT_TRUE(cyberbot_controller::logical_to_model_linkage(logical, model));
     for (size_t i = 0; i < 4; ++i) {states[2 * i] = model[i];}
     std::vector<hardware_interface::CommandInterface> command_handles;
     std::vector<hardware_interface::StateInterface> state_handles;
@@ -316,8 +316,8 @@ TEST(Controller, StagingFreshnessFaultRearmAndDeactivation)
     input.quaternion[2] = std::sin(.01f);
     input.dt_s = BALANCE_SAMPLE_PERIOD_S;
     for (size_t i = 0; i < 6; ++i) {
-      input.joint_position_rad[i] = cyberbot_balance::model_to_logical_position(i, states[2 * i]);
-      input.joint_speed_rad_s[i] = cyberbot_balance::model_direction[i] * states[2 * i + 1];
+      input.joint_position_rad[i] = cyberbot_controller::model_to_logical_position(i, states[2 * i]);
+      input.joint_speed_rad_s[i] = cyberbot_controller::model_direction[i] * states[2 * i + 1];
     }
     balance_config_t config{};
     config.model_housing_compensation = model_housing;
