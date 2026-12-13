@@ -32,11 +32,7 @@ def start(context):
         disturbance_force_n=[float(value) for value in
                              LaunchConfiguration("disturbance_force_n").perform(context).split(",")],
         metrics_path=LaunchConfiguration("metrics_path").perform(context) or None,
-        stationary_start_s=float(LaunchConfiguration("stationary_start_s").perform(context)),
-        video_output=LaunchConfiguration("video_output").perform(context) or None,
-        video_fps=float(LaunchConfiguration("video_fps").perform(context)),
-        video_width=int(LaunchConfiguration("video_width").perform(context)),
-        video_height=int(LaunchConfiguration("video_height").perform(context)))
+        stationary_start_s=float(LaunchConfiguration("stationary_start_s").perform(context)))
     simulator = Node(package="cyberbot_mujoco", executable="simulator", namespace=namespace,
                      name="simulator", output="screen", parameters=[str(params)])
     return [
@@ -61,9 +57,5 @@ def generate_launch_description():
         DeclareLaunchArgument("disturbance_force_n", default_value="0.0,0.0,0.0"),
         DeclareLaunchArgument("metrics_path", default_value=""),
         DeclareLaunchArgument("stationary_start_s", default_value="-1.0"),
-        DeclareLaunchArgument("video_output", default_value=""),
-        DeclareLaunchArgument("video_fps", default_value="60.0"),
-        DeclareLaunchArgument("video_width", default_value="1200"),
-        DeclareLaunchArgument("video_height", default_value="900"),
         OpaqueFunction(function=start),
     ])

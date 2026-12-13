@@ -22,8 +22,7 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     metrics = tmp_path / "metrics.json"
     path = prepare_simulation(tmp_path, paused=True, tuning_profile=profile,
                               disturbance_start_s=1.0, disturbance_force_n=(20.0, 0.0, 0.0),
-                              metrics_path=metrics, video_output=tmp_path / "run.mp4",
-                              video_fps=30, video_width=640, video_height=480)
+                              metrics_path=metrics)
     config = yaml.safe_load(path.read_text())
     assert set(config) == {"/sim/simulator", "/sim/controller_manager",
                            "/sim/joint_state_broadcaster", "/sim/imu_sensor_broadcaster",
@@ -43,10 +42,6 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
     assert simulator["disturbance_start_s"] == pytest.approx(1.0)
     assert simulator["disturbance_force_n"] == [20.0, 0.0, 0.0]
     assert simulator["metrics_path"] == str(metrics)
-    assert simulator["video_output"] == str(tmp_path / "run.mp4")
-    assert simulator["video_fps"] == pytest.approx(30)
-    assert simulator["video_width"] == 640
-    assert simulator["video_height"] == 480
     description = Path(get_package_share_directory("cyberbot_description"))
     assert Path(simulator["model_path"]) == description / "mjcf/scene.xml"
     assert not (tmp_path / "scene.xml").exists()
@@ -125,21 +120,18 @@ def test_reject_invalid_profile_offset(tmp_path, value):
         prepare_simulation(tmp_path, tuning_profile=profile)
 
 
-def test_installed_launch_bounded_without_display(tmp_path):
+def test_installed_launch_bounded_without_display():
     env = dict(os.environ, ROS_DOMAIN_ID="184", ROS_LOCALHOST_ONLY="1")
     env.pop("DISPLAY", None)
     env.pop("WAYLAND_DISPLAY", None)
-    video = tmp_path / "headless.mp4"
     result = subprocess.run([
         "ros2", "launch", "cyberbot_mujoco", "mujoco.launch.py", "headless:=true",
-        "realtime:=false", "duration_s:=0.1", f"video_output:={video}",
-        "video_width:=320", "video_height:=240", "video_fps:=10"],
+        "realtime:=false", "duration_s:=0.1"],
         env=env, capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "MuJoCo running: 225 Hz, 8 substeps, namespace /sim" in result.stdout
-    assert "process has finished cleanly" in result.stdout
-    assert video.stat().st_size > 100
-    assert b"ftyp" in video.read_bytes()[:32]
+    launch_log = f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    assert result.returncode == 0, launch_log
+    assert "MuJoCo running: 225 Hz, 8 substeps, namespace /sim" in result.stdout, launch_log
+    assert "process has finished cleanly" in result.stdout, launch_log
 
 
 def test_installed_launch_balances_from_neutral(tmp_path):

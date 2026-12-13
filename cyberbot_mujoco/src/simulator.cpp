@@ -15,18 +15,8 @@
 #include <utility>
 #include <vector>
 
-#include <cerrno>
-#include <spawn.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-extern char ** environ;
-
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
-#include <EGL/egl.h>
-#include <EGL/eglext.h>
 #include <controller_manager/controller_manager.hpp>
 #include <diagnostic_msgs/msg/diagnostic_array.hpp>
 #include <hardware_interface/component_parser.hpp>
@@ -48,85 +38,6 @@ struct BalanceDisplay
   std::string state{"waiting"};
   std::string reason{"none"};
   std::string core_result{"0"};
-};
-
-class VideoEncoder
-{
-public:
-  VideoEncoder(const std::string & path, int width, int height, double fps)
-  : width_(width), height_(height), pixels_(static_cast<size_t>(width) * height * 3)
-  {
-    int descriptors[2];
-    if (pipe(descriptors) != 0) {throw std::runtime_error("Cannot create FFmpeg pipe");}
-    const std::string size = std::to_string(width) + "x" + std::to_string(height);
-    const std::string rate = std::to_string(fps);
-    std::vector<char *> arguments = {
-      const_cast<char *>("ffmpeg"), const_cast<char *>("-loglevel"), const_cast<char *>("error"),
-      const_cast<char *>("-y"), const_cast<char *>("-f"), const_cast<char *>("rawvideo"),
-      const_cast<char *>("-pixel_format"), const_cast<char *>("rgb24"),
-      const_cast<char *>("-video_size"), const_cast<char *>(size.c_str()),
-      const_cast<char *>("-framerate"), const_cast<char *>(rate.c_str()),
-      const_cast<char *>("-i"), const_cast<char *>("-"), const_cast<char *>("-vf"),
-      const_cast<char *>("vflip"), const_cast<char *>("-an"), const_cast<char *>("-c:v"),
-      const_cast<char *>("libx264"), const_cast<char *>("-preset"), const_cast<char *>("fast"),
-      const_cast<char *>("-crf"), const_cast<char *>("18"), const_cast<char *>("-pix_fmt"),
-      const_cast<char *>("yuv420p"), const_cast<char *>(path.c_str()), nullptr};
-    posix_spawn_file_actions_t actions;
-    posix_spawn_file_actions_init(&actions);
-    posix_spawn_file_actions_adddup2(&actions, descriptors[0], STDIN_FILENO);
-    posix_spawn_file_actions_addclose(&actions, descriptors[0]);
-    posix_spawn_file_actions_addclose(&actions, descriptors[1]);
-    const int spawn_result = posix_spawnp(
-      &pid_, "ffmpeg", &actions, nullptr, arguments.data(), environ);
-    posix_spawn_file_actions_destroy(&actions);
-    if (spawn_result != 0) {
-      close(descriptors[0]);
-      close(descriptors[1]);
-      throw std::runtime_error("Cannot start FFmpeg process");
-    }
-    close(descriptors[0]);
-    stream_ = fdopen(descriptors[1], "wb");
-    if (!stream_) {
-      close(descriptors[1]);
-      finish(false);
-      throw std::runtime_error("Cannot open FFmpeg input stream");
-    }
-  }
-
-  ~VideoEncoder() {finish(false);}
-
-  void capture(const mjrRect & viewport, const mjrContext & context)
-  {
-    if (viewport.width != width_ || viewport.height != height_) {
-      throw std::runtime_error("Video framebuffer size changed during recording");
-    }
-    mjr_readPixels(pixels_.data(), nullptr, viewport, &context);
-    if (std::fwrite(pixels_.data(), 1, pixels_.size(), stream_) != pixels_.size()) {
-      throw std::runtime_error("FFmpeg stopped while recording video");
-    }
-  }
-
-  void finish(bool require_success = true)
-  {
-    if (stream_) {
-      std::fclose(stream_);
-      stream_ = nullptr;
-    }
-    if (pid_ <= 0) {return;}
-    int status = 0;
-    while (waitpid(pid_, &status, 0) < 0 && errno == EINTR) {}
-    pid_ = -1;
-    if (require_success && (!WIFEXITED(status) || WEXITSTATUS(status) != 0)) {
-      throw std::runtime_error("FFmpeg could not encode the requested video");
-    }
-  }
-
-private:
-  int width_;
-  int height_;
-  std::vector<unsigned char> pixels_;
-  FILE * stream_ = nullptr;
-  pid_t pid_ = -1;
 };
 
 void draw_balance_overlay(
@@ -176,15 +87,11 @@ public:
 class Viewer
 {
 public:
-  Viewer(
-    Simulation & simulation, const BalanceDisplay & balance, const std::string & video_path,
-    double video_fps, int width, int height)
-  : simulation_(simulation), balance_(balance), video_path_(video_path), video_fps_(video_fps),
-    video_width_(width), video_height_(height)
+  Viewer(Simulation & simulation, const BalanceDisplay & balance)
+  : simulation_(simulation), balance_(balance)
   {
     if (!glfwInit()) {throw std::runtime_error("GLFW initialization failed; use headless:=true");}
-    if (!video_path.empty()) {glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);}
-    window_ = glfwCreateWindow(width, height, "Cyberbot MuJoCo", nullptr, nullptr);
+    window_ = glfwCreateWindow(1200, 900, "Cyberbot MuJoCo", nullptr, nullptr);
     if (!window_) {
       glfwTerminate();
       throw std::runtime_error("GLFW window creation failed");
@@ -198,7 +105,6 @@ public:
     mjr_defaultContext(&context_);
     mjv_makeScene(simulation_.model(), &scene_, 4000);
     mjr_makeContext(simulation_.model(), &context_, mjFONTSCALE_150);
-    if (!video_path.empty()) {mjr_resizeOffscreen(width, height, &context_);}
     camera_.type = mjCAMERA_TRACKING;
     camera_.trackbodyid = simulation_.base_body();
     camera_.distance = 1.3;
@@ -275,7 +181,7 @@ public:
     glfwTerminate();
   }
 
-  bool render(bool capture_video = false)
+  bool render()
   {
     if (glfwWindowShouldClose(window_)) {return false;}
     mjrRect viewport{0, 0, 0, 0};
@@ -287,24 +193,10 @@ public:
     draw_balance_overlay(simulation_, balance_, viewport, &context_);
     mjr_overlay(mjFONT_NORMAL, mjGRID_BOTTOMLEFT, viewport,
       "Ctrl + left drag", "push selected body (max 60 N)", &context_);
-    if (capture_video && !video_path_.empty()) {
-      mjr_setBuffer(mjFB_OFFSCREEN, &context_);
-      const mjrRect video_viewport{0, 0, video_width_, video_height_};
-      mjr_render(video_viewport, &scene_, &context_);
-      draw_balance_overlay(simulation_, balance_, video_viewport, &context_);
-      if (!encoder_) {
-        encoder_ = std::make_unique<VideoEncoder>(
-          video_path_, video_width_, video_height_, video_fps_);
-      }
-      encoder_->capture(video_viewport, context_);
-      mjr_setBuffer(mjFB_WINDOW, &context_);
-    }
     glfwSwapBuffers(window_);
     glfwPollEvents();
     return true;
   }
-
-  void finish_video() {if (encoder_) {encoder_->finish();}}
 
   void apply_force()
   {
@@ -330,113 +222,8 @@ private:
   mjvPerturb perturb_{};
   mjvScene scene_{};
   mjrContext context_{};
-  std::string video_path_;
-  double video_fps_ = 60.0;
-  int video_width_ = 1200;
-  int video_height_ = 900;
-  std::unique_ptr<VideoEncoder> encoder_;
   double mouse_x_ = 0, mouse_y_ = 0;
   int force_body_ = -1;
-};
-
-class OffscreenRecorder
-{
-public:
-  OffscreenRecorder(
-    Simulation & simulation, const BalanceDisplay & balance, const std::string & video_path,
-    double video_fps, int width, int height)
-  : simulation_(simulation), balance_(balance), viewport_{0, 0, width, height}
-  {
-    try {
-      display_ = eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr);
-      if (display_ == EGL_NO_DISPLAY) {display_ = eglGetDisplay(EGL_DEFAULT_DISPLAY);}
-      EGLint major = 0, minor = 0;
-      if (display_ == EGL_NO_DISPLAY || !eglInitialize(display_, &major, &minor) ||
-        !eglBindAPI(EGL_OPENGL_API))
-      {
-        throw std::runtime_error("Cannot initialize an EGL OpenGL display");
-      }
-      const EGLint config_attributes[] = {
-        EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
-        EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE};
-      EGLConfig config = nullptr;
-      EGLint count = 0;
-      if (!eglChooseConfig(display_, config_attributes, &config, 1, &count) || count != 1) {
-        throw std::runtime_error("Cannot select an EGL framebuffer configuration");
-      }
-      const EGLint surface_attributes[] = {EGL_WIDTH, width, EGL_HEIGHT, height, EGL_NONE};
-      surface_ = eglCreatePbufferSurface(display_, config, surface_attributes);
-      context_egl_ = eglCreateContext(display_, config, EGL_NO_CONTEXT, nullptr);
-      if (surface_ == EGL_NO_SURFACE || context_egl_ == EGL_NO_CONTEXT ||
-        !eglMakeCurrent(display_, surface_, surface_, context_egl_))
-      {
-        throw std::runtime_error("Cannot create an EGL offscreen context");
-      }
-      mjv_defaultCamera(&camera_);
-      mjv_defaultOption(&option_);
-      mjv_defaultScene(&scene_);
-      mjr_defaultContext(&context_);
-      mjv_makeScene(simulation_.model(), &scene_, 4000);
-      scene_ready_ = true;
-      mjr_makeContext(simulation_.model(), &context_, mjFONTSCALE_150);
-      context_ready_ = true;
-      camera_.type = mjCAMERA_TRACKING;
-      camera_.trackbodyid = simulation_.base_body();
-      camera_.distance = 1.3;
-      camera_.azimuth = 130;
-      camera_.elevation = -20;
-      encoder_ = std::make_unique<VideoEncoder>(video_path, width, height, video_fps);
-    } catch (...) {
-      cleanup();
-      throw;
-    }
-  }
-
-  ~OffscreenRecorder() {cleanup();}
-
-  void render()
-  {
-    mjv_updateScene(simulation_.model(), simulation_.data(), &option_, nullptr, &camera_,
-      mjCAT_ALL, &scene_);
-    mjr_render(viewport_, &scene_, &context_);
-    draw_balance_overlay(simulation_, balance_, viewport_, &context_);
-    encoder_->capture(viewport_, context_);
-  }
-
-  void finish_video() {encoder_->finish();}
-
-private:
-  void cleanup()
-  {
-    encoder_.reset();
-    if (context_ready_) {mjr_freeContext(&context_);}
-    if (scene_ready_) {mjv_freeScene(&scene_);}
-    if (display_ != EGL_NO_DISPLAY) {
-      eglMakeCurrent(display_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-      if (context_egl_ != EGL_NO_CONTEXT) {eglDestroyContext(display_, context_egl_);}
-      if (surface_ != EGL_NO_SURFACE) {eglDestroySurface(display_, surface_);}
-      eglTerminate(display_);
-    }
-    display_ = EGL_NO_DISPLAY;
-    context_egl_ = EGL_NO_CONTEXT;
-    surface_ = EGL_NO_SURFACE;
-    context_ready_ = false;
-    scene_ready_ = false;
-  }
-
-  Simulation & simulation_;
-  const BalanceDisplay & balance_;
-  EGLDisplay display_ = EGL_NO_DISPLAY;
-  EGLContext context_egl_ = EGL_NO_CONTEXT;
-  EGLSurface surface_ = EGL_NO_SURFACE;
-  mjvCamera camera_{};
-  mjvOption option_{};
-  mjvScene scene_{};
-  mjrContext context_{};
-  mjrRect viewport_{};
-  bool scene_ready_ = false;
-  bool context_ready_ = false;
-  std::unique_ptr<VideoEncoder> encoder_;
 };
 
 // CM switch services block until update() processes the request. Its executor owns
@@ -491,10 +278,6 @@ int run()
     "disturbance_force_n", {0.0, 0.0, 0.0});
   const auto metrics_path = node->declare_parameter<std::string>("metrics_path", "");
   const double stationary_start = node->declare_parameter("stationary_start_s", -1.0);
-  const auto video_output = node->declare_parameter<std::string>("video_output", "");
-  const double video_fps = node->declare_parameter("video_fps", 60.0);
-  const int video_width = node->declare_parameter("video_width", 1200);
-  const int video_height = node->declare_parameter("video_height", 900);
   const int substeps = node->declare_parameter("physics_substeps", physics_substeps);
   const int rate = node->declare_parameter("control_rate_hz", 225);
   const auto balance_name = node->declare_parameter<std::string>("balance_controller", "balance_controller");
@@ -504,14 +287,12 @@ int run()
     substeps != physics_substeps || rate != 225 || disturbance_force.size() != 3 ||
     !std::isfinite(disturbance_start) || !std::isfinite(disturbance_duration) ||
     disturbance_duration < 0 ||
-    !std::isfinite(video_fps) || video_fps <= 0 || video_fps > 240 ||
-    video_width < 64 || video_height < 64 || video_width % 2 || video_height % 2 ||
     !std::all_of(disturbance_force.begin(), disturbance_force.end(), [](double value) {
       return std::isfinite(value) && std::abs(value) <= 60.0;
     }))
   {
     throw std::runtime_error(
-            "Require valid paths, duration, disturbance, even video size, substeps 8 and 225 Hz");
+            "Require valid paths, duration, disturbance, substeps 8 and 225 Hz");
   }
   if (!std::isfinite(stationary_start) ||
     (stationary_start >= 0 && (metrics_path.empty() || disturbance_start >= 0 ||
@@ -647,17 +428,11 @@ int run()
     response->message = "Resumed";
   });
   std::unique_ptr<Viewer> viewer;
-  std::unique_ptr<OffscreenRecorder> offscreen_recorder;
   if (!headless) {
-    viewer = std::make_unique<Viewer>(
-      simulation, balance_display, video_output, video_fps, video_width, video_height);
-  } else if (!video_output.empty()) {
-    offscreen_recorder = std::make_unique<OffscreenRecorder>(
-      simulation, balance_display, video_output, video_fps, video_width, video_height);
+    viewer = std::make_unique<Viewer>(simulation, balance_display);
   }
   auto deadline = std::chrono::steady_clock::now();
   auto next_frame = deadline;
-  double next_video_frame = simulation.data()->time;
   const auto wall_period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
     std::chrono::duration<double>(control_period));
   const int base_body = simulation.base_body();
@@ -830,12 +605,8 @@ int run()
       manager->write(now(), frozen);
     }
     const auto wall_now = std::chrono::steady_clock::now();
-    if (!video_output.empty() && simulation.data()->time >= next_video_frame) {
-      if (viewer && !viewer->render(true)) {break;}
-      if (offscreen_recorder) {offscreen_recorder->render();}
-      next_video_frame += 1.0 / video_fps;
-    } else if (viewer && wall_now >= next_frame) {
-      if (!viewer->render(false)) {break;}
+    if (viewer && wall_now >= next_frame) {
+      if (!viewer->render()) {break;}
       next_frame = wall_now + std::chrono::milliseconds(16);
     }
     if (realtime && !paused) {
@@ -847,8 +618,6 @@ int run()
       deadline = std::chrono::steady_clock::now();
     }
   }
-  if (viewer) {viewer->finish_video();}
-  if (offscreen_recorder) {offscreen_recorder->finish_video();}
   if (!metrics_path.empty()) {
     if (stationary_start >= 0 && (stationary.samples < 2 || simulation.data()->time < duration)) {
       throw std::runtime_error("Stationary measurement did not complete");
@@ -921,7 +690,6 @@ int main(int argc, char ** argv)
   rclcpp::init(argc, argv, rclcpp::InitOptions(), rclcpp::SignalHandlerOptions::None);
   std::signal(SIGINT, [](int) {cyberbot_mujoco::stop_requested = 1;});
   std::signal(SIGTERM, [](int) {cyberbot_mujoco::stop_requested = 1;});
-  std::signal(SIGPIPE, SIG_IGN);
   int result = 0;
   try {result = cyberbot_mujoco::run();} catch (const std::exception & error) {
     RCLCPP_FATAL(rclcpp::get_logger("simulator"), "%s", error.what());

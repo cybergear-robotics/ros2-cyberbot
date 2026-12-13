@@ -175,35 +175,6 @@ lateral roll test. Parameters remain within a factor of ten of the starting
 weights. The JSON report stores every candidate and whether it became a new best.
 Results remain simulation candidates and are never applied to `/mcu`.
 
-### Video recording
-
-Set `video_output` to encode the MuJoCo camera and status overlay directly as an
-H.264 MP4. Frames follow simulation time, so a non-real-time run still produces
-a correctly timed video:
-
-```bash
-ros2 launch cyberbot_mujoco mujoco.launch.py \
-  tuning_profile:=tuning.yaml duration_s:=6 \
-  disturbance_start_s:=1 disturbance_force_n:=10,0,0 \
-  video_output:=build/impact.mp4
-```
-
-Recording also works without a display. In this mode an EGL offscreen context is
-created only for the requested video:
-
-```bash
-ros2 launch cyberbot_mujoco mujoco.launch.py \
-  headless:=true realtime:=false duration_s:=6 \
-  disturbance_start_s:=1 disturbance_force_n:=10,0,0 \
-  video_output:=build/impact-headless.mp4 \
-  video_width:=1200 video_height:=900 video_fps:=60
-```
-
-The output directory must already exist and be writable. Width and height must
-be even; FPS is limited to 240. FFmpeg must be available (the provided Nix shell
-includes it). Headless runs without `video_output` do not initialize EGL and
-remain the fastest option for optimization.
-
 After resuming, verify that regulation actually started:
 
 ```bash

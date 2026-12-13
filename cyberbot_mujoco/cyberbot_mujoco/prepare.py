@@ -9,8 +9,7 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
                        paused=False, duration_s=0.0,
                        tuning_profile=None, start_at_balance_offset=True, disturbance_start_s=-1.0,
                        disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
-                       metrics_path=None, stationary_start_s=-1.0, video_output=None, video_fps=60.0,
-                       video_width=1200, video_height=900):
+                       metrics_path=None, stationary_start_s=-1.0):
     """Write runtime parameters for the installed MuJoCo scene."""
     from ament_index_python.packages import get_package_share_directory
     if namespace != "/sim" and not namespace.startswith("/sim/"):
@@ -75,9 +74,6 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
         "disturbance_duration_s": float(disturbance_duration_s),
         "disturbance_force_n": [float(value) for value in disturbance_force_n],
         "metrics_path": str(metrics_path) if metrics_path is not None else "",
-        "stationary_start_s": float(stationary_start_s),
-        "video_output": str(video_output) if video_output is not None else "",
-        "video_fps": float(video_fps), "video_width": int(video_width),
-        "video_height": int(video_height)}}
+        "stationary_start_s": float(stationary_start_s)}}
     params.write_text(yaml.safe_dump({f"{namespace}/{name}": values for name, values in config.items()}))
     return params
