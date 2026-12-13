@@ -13,6 +13,7 @@ from ament_index_python.packages import get_package_share_directory
 
 from cyberbot_mujoco.prepare import prepare_simulation
 from tuning.lqr import GAIN_NAMES
+from tuning.tuning import load_profile
 
 
 def test_prepared_interfaces_and_simulation_isolation(tmp_path):
@@ -93,6 +94,35 @@ def test_prepared_interfaces_and_simulation_isolation(tmp_path):
 def test_reject_hardware_namespace(tmp_path):
     with pytest.raises(ValueError, match="namespaces"):
         prepare_simulation(tmp_path, namespace="/mcu")
+
+
+def test_profile_offset_sets_start_pose_and_controller_reference(tmp_path):
+    profile = tmp_path / "offset.yaml"
+    profile.write_text("parameters: {balance_pitch_rad: 0.0, balance_offset_m: -0.0088}\n")
+    default_path = prepare_simulation(tmp_path / "default")
+    path = prepare_simulation(tmp_path / "offset", tuning_profile=profile)
+    config = yaml.safe_load(path.read_text())
+    balance = config["/sim/balance_controller"]["ros__parameters"]
+    assert balance["balance_offset_m"] == pytest.approx(-0.0088)
+    assert balance["balance_pitch_rad"] == 0.0
+    simulator = config["/sim/simulator"]["ros__parameters"]
+    neutral = yaml.safe_load(default_path.read_text())["/sim/simulator"]["ros__parameters"]
+    model = mujoco.MjModel.from_xml_path(simulator["model_path"])
+    data = mujoco.MjData(model)
+    data.qpos[:] = simulator["initial_qpos"]
+    mujoco.mj_forward(model, data)
+    assert data.xquat[model.body("base").id] == pytest.approx([1.0, 0.0, 0.0, 0.0])
+    assert simulator["initial_ctrl"] != neutral["initial_ctrl"]
+    with pytest.raises(ValueError, match="balance_offset_m"):
+        load_profile(profile)
+
+
+@pytest.mark.parametrize("value", [".nan", "true", "0.031"])
+def test_reject_invalid_profile_offset(tmp_path, value):
+    profile = tmp_path / "offset.yaml"
+    profile.write_text(f"parameters: {{balance_offset_m: {value}}}\n")
+    with pytest.raises(ValueError, match="within"):
+        prepare_simulation(tmp_path, tuning_profile=profile)
 
 
 def test_installed_launch_bounded_without_display(tmp_path):

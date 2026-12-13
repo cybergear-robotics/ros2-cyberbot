@@ -1,0 +1,5 @@
+parameters:
+  balance_pitch_rad: 0.0
+  # Logical fore/aft reference at neutral leg height (negative shifts the base rearward).
+  balance_offset_m: -0.00884185
+  cost.q.body_position: 150.0

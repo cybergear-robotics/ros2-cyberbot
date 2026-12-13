@@ -4,11 +4,12 @@ import mujoco
 import numpy as np
 from scipy.optimize import least_squares
 
-from .kinematics import ACTIVE_JOINTS, PASSIVE_JOINTS, neutral_joint_positions
+from .kinematics import (ACTIVE_JOINTS, PASSIVE_JOINTS, neutral_joint_positions,
+                         offset_joint_positions)
 
 
-def _set_neutral_linkages(model, data):
-    neutral = neutral_joint_positions()
+def set_linkage_positions(model, data, positions):
+    """Close the exported linkages from the model's zero pose to the given targets."""
     active = [model.joint(name).qposadr[0] for name in ACTIVE_JOINTS]
     passive = [model.joint(name).qposadr[0] for name in PASSIVE_JOINTS]
     pairs = [(model.site(f"closing_linkage_{side}_1{suffix}").id,
@@ -25,7 +26,7 @@ def _set_neutral_linkages(model, data):
     # the final motor angles can pick the other intersection of the four-bar.
     angles = data.qpos[passive].copy()
     start = data.qpos[active].copy()
-    target = np.array([neutral[name] for name in ACTIVE_JOINTS])
+    target = np.array([positions[name] for name in ACTIVE_JOINTS])
     for fraction in np.linspace(0.0, 1.0, 9)[1:]:
         data.qpos[active] = start + fraction * (target - start)
         angles = least_squares(closure_error, angles).x
@@ -33,11 +34,12 @@ def _set_neutral_linkages(model, data):
             raise ValueError("Exported four-bars cannot close at the requested joint angles")
 
 
-def calculate_initial_pose(scene_path):
+def calculate_initial_pose(scene_path, *, offset_m=0.0):
     """Return initial positions and actuator targets in MuJoCo model order."""
     model = mujoco.MjModel.from_xml_path(str(scene_path))
     data = mujoco.MjData(model)
-    _set_neutral_linkages(model, data)
+    positions = offset_joint_positions(offset_m) if offset_m else neutral_joint_positions()
+    set_linkage_positions(model, data, positions)
     mujoco.mj_forward(model, data)
 
     ground = model.geom("ground").id

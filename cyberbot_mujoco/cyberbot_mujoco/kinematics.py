@@ -19,6 +19,15 @@ JOINT_NAMES = ACTIVE_JOINTS + PASSIVE_JOINTS + WHEEL_JOINTS
 
 def neutral_joint_positions():
     """Return neutral model angles from the C core, not from Python kinematics."""
+    return _model_joint_positions()
+
+
+def offset_joint_positions(offset_m):
+    """Return model angles for equal leg heights and a shared fore/aft offset."""
+    return _model_joint_positions("--offset-m", str(offset_m))
+
+
+def _model_joint_positions(*args):
     helper = (os.environ.get("CYBERBOT_MODEL_KINEMATICS")
               or shutil.which("cyberbot_model_kinematics") or shutil.which("model_kinematics"))
     if not helper:
@@ -32,5 +41,5 @@ def neutral_joint_positions():
     if not helper:
         raise RuntimeError("Shared-core model_kinematics helper not found; build/install it or set "
                            "CYBERBOT_MODEL_KINEMATICS to its executable path")
-    return json.loads(subprocess.run([helper], check=True, capture_output=True,
-                                     text=True, timeout=10).stdout)
+    return json.loads(subprocess.run([helper, *args], check=True, capture_output=True,
+                                    text=True, timeout=10).stdout)

@@ -66,12 +66,59 @@ ros2 service call /sim/simulator/resume std_srvs/srv/Trigger '{}'
 
 Reproducible tuning candidates belong in a tuner profile. A profile name is
 resolved below this package's `config/` directory; an absolute path can also be
-used. The stationary simulation candidate contains a pitch trim and Q/R weights
-selected by the repeatable bidirectional impulse optimization below:
+used. The level stationary profile contains a fore/aft reference and Q/R weights:
 
 ```bash
-ros2 launch cyberbot_mujoco mujoco.launch.py tuning_profile:=stationary_v2.yaml
+ros2 launch cyberbot_mujoco mujoco.launch.py tuning_profile:=tuning.yaml
 ```
+
+### Level balance and undisturbed baseline
+
+With the workspace sourced, estimate whether a **level** base can bring the
+exported robot's center of mass over the axle at neutral leg height:
+
+```bash
+python -m cyberbot_mujoco.equilibrium
+```
+
+After exporting a new description, preview the calibration for an existing profile:
+
+```bash
+python -m cyberbot_mujoco.equilibrium \
+  --scene cyberbot_description/mjcf/scene.xml \
+  --profile cyberbot_mujoco/config/tuning.yaml
+```
+
+Add `--write` to update only `parameters.balance_offset_m` in that file. An invalid
+profile or an unreachable offset leaves the file unchanged. No ROS node is contacted.
+
+This checks reachable common linkage offsets around neutral using the shared
+kinematics. `offset_m` uses the controller convention, whereas `base_x_from_axle_m`
+is measured along MuJoCo world +X. The estimate uses wheel centers, not simulated
+ground contact forces; it neither changes the start pose nor configures a controller.
+
+The profile `tuning.yaml` uses the estimated offset with a zero pitch reference.
+`parameters.balance_offset_m` is a `cyberbot_balance` ROS controller startup
+parameter; MuJoCo also uses it for the initial linkage positions. Profiles without
+it retain the zero-offset default. The MCU parameter interface is unchanged.
+
+Run the same no-command, no-pulse scenario first with defaults and then with a
+simulation profile. Use a free ROS domain and a writable output directory:
+
+```bash
+ROS_DOMAIN_ID=196 ROS_LOCALHOST_ONLY=1 ros2 launch cyberbot_mujoco mujoco.launch.py \
+  headless:=true realtime:=false duration_s:=6 stationary_start_s:=1 \
+  metrics_path:="$PWD/build/stationary-default.json"
+ROS_DOMAIN_ID=196 ROS_LOCALHOST_ONLY=1 ros2 launch cyberbot_mujoco mujoco.launch.py \
+  headless:=true realtime:=false duration_s:=6 stationary_start_s:=1 \
+  metrics_path:="$PWD/build/stationary-profile.json" \
+  tuning_profile:="$PWD/cyberbot_mujoco/config/tuning.yaml"
+```
+
+Check `controller_state` and compare the `stationary` blocks: maximum horizontal
+drift from the first sample, peak and final horizontal speed, signed mean and peak
+absolute tilt, and RMS angular rates. These are measurements from simulation time
+1 s through 6 s, not pass/fail limits for stationary behavior.
 
 ### Reproducible disturbance and stationary optimization
 
@@ -84,7 +131,7 @@ and writes recovery metrics:
 ros2 launch cyberbot_mujoco mujoco.launch.py \
   duration_s:=6 disturbance_start_s:=1 disturbance_duration_s:=0.08 \
   disturbance_force_n:=10,0,0 metrics_path:=/tmp/cyberbot-impact.json \
-  tuning_profile:=stationary_v2.yaml
+  tuning_profile:=tuning.yaml
 ```
 
 The simulation-only optimizer uses CMA-ES in logarithmic parameter space,
@@ -93,7 +140,7 @@ overwriting the input. A parallel unattended run can use a population of eight:
 
 ```bash
 ros2 run cyberbot_mujoco optimize_stationary \
-  --profile "$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/stationary_v2.yaml" \
+  --profile "$(ros2 pkg prefix cyberbot_mujoco)/share/cyberbot_mujoco/config/tuning.yaml" \
   --output /tmp/stationary_optimized.yaml --headless \
   --generations 20 --population 8 --workers 4
 ```
@@ -101,6 +148,8 @@ ros2 run cyberbot_mujoco optimize_stationary \
 Workers receive distinct ROS domains. Without `--headless`, one serial viewer
 shows every direction; replay the final profile visibly after a parallel run.
 `--iterations` remains an alias for `--generations`.
+The stationary search requires a zero pitch reference and leaves the profile's
+fore/aft reference fixed. It optimizes the controller settings, not the pose targets.
 
 The objective combines travelled path, final displacement, settling time,
 pitch/roll RMS, angular-rate RMS and peaks, peak tilt and oscillation reversals. Settling
@@ -119,7 +168,7 @@ a correctly timed video:
 
 ```bash
 ros2 launch cyberbot_mujoco mujoco.launch.py \
-  tuning_profile:=stationary_v2.yaml duration_s:=6 \
+  tuning_profile:=tuning.yaml duration_s:=6 \
   disturbance_start_s:=1 disturbance_force_n:=10,0,0 \
   video_output:=build/impact.mp4
 ```

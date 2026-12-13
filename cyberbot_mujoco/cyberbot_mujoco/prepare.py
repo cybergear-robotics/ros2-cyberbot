@@ -2,13 +2,14 @@
 
 from dataclasses import replace
 from pathlib import Path
+import subprocess
 import yaml
 
 def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=True,
                        paused=False, duration_s=0.0,
                        tuning_profile=None, disturbance_start_s=-1.0,
                        disturbance_duration_s=0.08, disturbance_force_n=(0.0, 0.0, 0.0),
-                       metrics_path=None, video_output=None, video_fps=60.0,
+                       metrics_path=None, stationary_start_s=-1.0, video_output=None, video_fps=60.0,
                        video_width=1200, video_height=900):
     """Write runtime parameters for the installed MuJoCo scene."""
     from ament_index_python.packages import get_package_share_directory
@@ -25,20 +26,26 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     model = description_share / "mjcf/robot.xml"
     scene = description_share / "mjcf/scene.xml"
     from .initial_pose import calculate_initial_pose
-    initial_qpos, initial_ctrl = calculate_initial_pose(scene)
     params = directory / "runtime.yaml"
     config = yaml.safe_load((share / "config/controllers.yaml").read_text())
     from tuning.lqr import (DEFAULT_SAMPLE_PERIOD_S, INPUT_NAMES, STATE_NAMES,
                             calculate_discrete_lqr, controller_parameters,
                             parse_robot_mjcf_inertia)
-    from tuning.tuning import TUNABLE_PARAMETER_NAMES, TuningConfig, load_profile
+    from tuning.tuning import ROS_CONTROLLER_TUNABLE_PARAMETER_NAMES, TuningConfig, load_profile
     tuning = TuningConfig.defaults()
     if tuning_profile is not None:
         tuning_profile = Path(tuning_profile)
         if not tuning_profile.is_file():
             tuning_profile = share / "config" / tuning_profile
         tuning = load_profile(tuning_profile, defaults=tuning,
-                              allowed_parameters=TUNABLE_PARAMETER_NAMES)
+                              allowed_parameters=ROS_CONTROLLER_TUNABLE_PARAMETER_NAMES)
+    offset_m = tuning.values["balance_offset_m"]
+    try:
+        initial_qpos, initial_ctrl = calculate_initial_pose(scene, offset_m=offset_m)
+    except subprocess.CalledProcessError as error:
+        if offset_m and error.returncode == 1:
+            raise ValueError("balance_offset_m is not reachable at neutral height") from error
+        raise
     q = tuple(tuning.values[f"cost.q.{name}"] for name in STATE_NAMES)
     r = tuple(tuning.values[f"cost.r.{name}"] for name in INPUT_NAMES)
     lqr_model = replace(tuning.model(), robot=parse_robot_mjcf_inertia(model))
@@ -47,6 +54,7 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
     config["balance_controller"]["ros__parameters"].update(
         controller_parameters(result, tuning.values["balance_pitch_rad"]))
     config["balance_controller"]["ros__parameters"]["enabled"] = True
+    config["balance_controller"]["ros__parameters"]["balance_offset_m"] = offset_m
     manager = config["controller_manager"]["ros__parameters"]
     for name in ("joint_state_broadcaster", "imu_sensor_broadcaster", "balance_controller"):
         manager[name]["params_file"] = [str(params)]
@@ -65,6 +73,7 @@ def prepare_simulation(directory, *, namespace="/sim", headless=False, realtime=
         "disturbance_duration_s": float(disturbance_duration_s),
         "disturbance_force_n": [float(value) for value in disturbance_force_n],
         "metrics_path": str(metrics_path) if metrics_path is not None else "",
+        "stationary_start_s": float(stationary_start_s),
         "video_output": str(video_output) if video_output is not None else "",
         "video_fps": float(video_fps), "video_width": int(video_width),
         "video_height": int(video_height)}}

@@ -490,6 +490,7 @@ int run()
   const auto disturbance_force = node->declare_parameter<std::vector<double>>(
     "disturbance_force_n", {0.0, 0.0, 0.0});
   const auto metrics_path = node->declare_parameter<std::string>("metrics_path", "");
+  const double stationary_start = node->declare_parameter("stationary_start_s", -1.0);
   const auto video_output = node->declare_parameter<std::string>("video_output", "");
   const double video_fps = node->declare_parameter("video_fps", 60.0);
   const int video_width = node->declare_parameter("video_width", 1200);
@@ -511,6 +512,12 @@ int run()
   {
     throw std::runtime_error(
             "Require valid paths, duration, disturbance, even video size, substeps 8 and 225 Hz");
+  }
+  if (!std::isfinite(stationary_start) ||
+    (stationary_start >= 0 && (metrics_path.empty() || disturbance_start >= 0 ||
+    duration - stationary_start < control_period)))
+  {
+    throw std::runtime_error("Stationary measurement requires a bounded, undisturbed metrics run");
   }
   Simulation simulation(path, initial_qpos, initial_ctrl);
   // Jazzy treats a zero update timestamp as an unavailable simulation clock.
@@ -676,10 +683,19 @@ int run()
   int pitch_oscillations = 0;
   int roll_oscillations = 0;
   bool disturbance_applied = false;
+  struct {
+    size_t samples = 0;
+    double start = 0.0, x = 0.0, y = 0.0, drift = 0.0, speed = 0.0, peak_speed = 0.0;
+    double pitch_sum = 0.0, roll_sum = 0.0, peak_pitch = 0.0, peak_roll = 0.0;
+    double pitch_rate_squared_sum = 0.0, roll_rate_squared_sum = 0.0;
+  } stationary;
   RCLCPP_INFO(node->get_logger(), "MuJoCo running: 225 Hz, 8 substeps, namespace %s", ns.c_str());
   while (rclcpp::ok() && !stop_requested && (duration == 0 || simulation.data()->time < duration)) {
     loop_executor->spin_some();
     if (reset_requested) {
+      if (stationary_start >= 0) {
+        throw std::runtime_error("Reset invalidates the stationary measurement");
+      }
       reset_requested = false;
       bool reactivate = false;
       for (const auto & spec : manager->get_loaded_controllers()) {
@@ -756,6 +772,25 @@ int run()
         2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y));
       const double roll_rate = truth.twist.twist.angular.x;
       const double pitch_rate = truth.twist.twist.angular.y;
+      if (stationary_start >= 0 && data->time >= stationary_start) {
+        if (stationary.samples++ == 0) {
+          stationary.start = data->time;
+          stationary.x = previous_x;
+          stationary.y = previous_y;
+        }
+        stationary.drift = std::max(stationary.drift,
+          std::hypot(previous_x - stationary.x, previous_y - stationary.y));
+        mjtNum world_velocity[6];
+        mj_objectVelocity(simulation.model(), data, mjOBJ_XBODY, body, world_velocity, 0);
+        stationary.speed = std::hypot(world_velocity[3], world_velocity[4]);
+        stationary.peak_speed = std::max(stationary.peak_speed, stationary.speed);
+        stationary.pitch_sum += pitch;
+        stationary.roll_sum += roll;
+        stationary.peak_pitch = std::max(stationary.peak_pitch, std::abs(pitch));
+        stationary.peak_roll = std::max(stationary.peak_roll, std::abs(roll));
+        stationary.pitch_rate_squared_sum += pitch_rate * pitch_rate;
+        stationary.roll_rate_squared_sum += roll_rate * roll_rate;
+      }
       maximum_pitch = std::max(maximum_pitch, std::abs(pitch));
       maximum_roll = std::max(maximum_roll, std::abs(roll));
       maximum_pitch_rate = std::max(maximum_pitch_rate, std::abs(pitch_rate));
@@ -815,6 +850,9 @@ int run()
   if (viewer) {viewer->finish_video();}
   if (offscreen_recorder) {offscreen_recorder->finish_video();}
   if (!metrics_path.empty()) {
+    if (stationary_start >= 0 && (stationary.samples < 2 || simulation.data()->time < duration)) {
+      throw std::runtime_error("Stationary measurement did not complete");
+    }
     std::ofstream output(metrics_path);
     if (!output) {throw std::runtime_error("Cannot write simulation metrics: " + metrics_path);}
     const double disturbance_end = disturbance_start + disturbance_duration;
@@ -848,7 +886,25 @@ int run()
            << ",\n  \"pitch_oscillation_count\": " << pitch_oscillations
            << ",\n  \"roll_oscillation_count\": " << roll_oscillations
            << ",\n  \"controller_state\": \"" << balance_display.state
-           << "\",\n  \"controller_reason\": \"" << balance_display.reason << "\"\n}\n";
+           << "\",\n  \"controller_reason\": \"" << balance_display.reason << '"';
+    if (stationary_start >= 0) {
+      const auto count = static_cast<double>(stationary.samples);
+      output << ",\n  \"stationary\": {\n"
+             << "    \"samples\": " << stationary.samples
+             << ",\n    \"start_s\": " << stationary.start
+             << ",\n    \"end_s\": " << simulation.data()->time
+             << ",\n    \"maximum_drift_m\": " << stationary.drift
+             << ",\n    \"final_speed_m_s\": " << stationary.speed
+             << ",\n    \"maximum_speed_m_s\": " << stationary.peak_speed
+             << ",\n    \"mean_pitch_rad\": " << stationary.pitch_sum / count
+             << ",\n    \"mean_roll_rad\": " << stationary.roll_sum / count
+             << ",\n    \"maximum_pitch_rad\": " << stationary.peak_pitch
+             << ",\n    \"maximum_roll_rad\": " << stationary.peak_roll
+             << ",\n    \"pitch_rate_rms_rad_s\": " << std::sqrt(stationary.pitch_rate_squared_sum / count)
+             << ",\n    \"roll_rate_rms_rad_s\": " << std::sqrt(stationary.roll_rate_squared_sum / count)
+             << "\n  }";
+    }
+    output << "\n}\n";
   }
   manager_executor.stop();
   manager->shutdown_controllers();

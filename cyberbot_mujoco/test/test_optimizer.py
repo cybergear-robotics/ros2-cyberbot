@@ -3,9 +3,27 @@
 from pathlib import Path
 import runpy
 
+import pytest
 
 optimizer = runpy.run_path(Path(__file__).parents[1] / "tools/optimize_stationary")
 metric_score = optimizer["metric_score"]
+level_baseline = optimizer["level_baseline"]
+
+
+def test_optimizer_keeps_level_reference_and_signed_offset_fixed(tmp_path):
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("parameters: {balance_offset_m: -0.0088, cost.q.body_position: 150.0}\n")
+    baseline, search = level_baseline(profile, ["cost.q.body_position"])
+    assert baseline == {"balance_pitch_rad": 0.0, "balance_offset_m": -0.0088,
+                        "cost.q.body_position": 150.0}
+    assert search == {"cost.q.body_position": 150.0}
+    with pytest.raises(ValueError, match="fixed at 0.0"):
+        level_baseline(profile, ["balance_pitch_rad"])
+    with pytest.raises(ValueError, match="not a stationary search variable"):
+        level_baseline(profile, ["balance_offset_m"])
+    profile.write_text("parameters: {balance_pitch_rad: 0.02}\n")
+    with pytest.raises(ValueError, match="requires balance_pitch_rad: 0.0"):
+        level_baseline(profile, ["cost.q.body_position"])
 
 
 def metric():

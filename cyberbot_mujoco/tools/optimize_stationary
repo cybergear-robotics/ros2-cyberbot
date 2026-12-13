@@ -15,7 +15,8 @@ from ament_index_python.packages import get_package_prefix, get_package_share_di
 import yaml
 
 from cyberbot_mujoco.prepare import prepare_simulation
-from tuning.tuning import TUNABLE_PARAMETER_NAMES, TuningConfig, load_profile
+from tuning.tuning import (ROS_CONTROLLER_TUNABLE_PARAMETER_NAMES, TUNABLE_PARAMETER_NAMES,
+                           TuningConfig, load_profile)
 
 
 DEFAULT_PARAMETERS = (
@@ -26,13 +27,14 @@ DEFAULT_PARAMETERS = (
     "cost.r.torque_mean",
     "cost.r.offset_mean",
 )
+SEARCH_PARAMETERS = tuple(name for name in TUNABLE_PARAMETER_NAMES if name != "balance_pitch_rad")
 
 
 def arguments():
     share = Path(get_package_share_directory("cyberbot_mujoco"))
     parser = argparse.ArgumentParser(
         description="Optimize a simulation profile with batch-capable CMA-ES.")
-    parser.add_argument("--profile", type=Path, default=share / "config/stationary_v2.yaml")
+    parser.add_argument("--profile", type=Path, default=share / "config/tuning.yaml")
     parser.add_argument("--output", type=Path, default=Path("stationary_optimized.yaml"))
     parser.add_argument("--generations", "--iterations", dest="generations", type=int, default=20,
                         help="CMA-ES generations; --iterations remains as a compatible alias.")
@@ -87,6 +89,26 @@ def metric_score(metric):
 
 def write_profile(path, parameters):
     path.write_text(yaml.safe_dump({"parameters": parameters}, sort_keys=False), encoding="ascii")
+
+
+def level_baseline(source, names):
+    if "balance_pitch_rad" in names:
+        raise ValueError("balance_pitch_rad is fixed at 0.0 for stationary optimization")
+    unknown = set(names) - set(SEARCH_PARAMETERS)
+    if unknown:
+        raise ValueError(f"parameter is not a stationary search variable: {sorted(unknown)[0]}")
+    config = load_profile(source, TuningConfig.defaults(), ROS_CONTROLLER_TUNABLE_PARAMETER_NAMES)
+    if config.values["balance_pitch_rad"] != 0.0:
+        raise ValueError("stationary optimization requires balance_pitch_rad: 0.0 in the input profile")
+    document = yaml.safe_load(source.read_text(encoding="ascii"))
+    baseline = dict(document["parameters"], balance_pitch_rad=0.0)
+    initial_values = {}
+    for name in names:
+        value = config.values[name]
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"optimized parameter must be finite and positive: {name}")
+        baseline[name] = initial_values[name] = value
+    return baseline, initial_values
 
 
 def run_scenario(profile, args, force, directory, number, domain_id):
@@ -165,27 +187,16 @@ def main():
         raise SystemExit("parallel workers require --headless; replay selected candidates with the viewer")
     if args.domain_id < 0 or args.domain_id + args.workers - 1 > 232:
         raise SystemExit("ROS domain range must remain between 0 and 232")
-    unknown = set(args.parameters) - set(TUNABLE_PARAMETER_NAMES)
-    if unknown:
-        raise SystemExit(f"parameter is not tunable: {sorted(unknown)[0]}")
+    try:
+        baseline, initial_values = level_baseline(args.profile, args.parameters)
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error)) from error
     try:
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="Could not import matplotlib.pyplot.*")
             import cma
     except ImportError as error:
         raise SystemExit("CMA-ES requires the Python 'cma' package; re-enter the provided Nix shell") from error
-
-    document = yaml.safe_load(args.profile.read_text(encoding="ascii"))
-    source_parameters = dict(document.get("parameters", {}))
-    config = load_profile(args.profile, TuningConfig.defaults(), TUNABLE_PARAMETER_NAMES)
-    baseline = dict(source_parameters)
-    initial_values = {}
-    for name in args.parameters:
-        value = config.values[name]
-        if value <= 0:
-            raise SystemExit(f"optimized parameter must be positive: {name}")
-        baseline[name] = value
-        initial_values[name] = value
 
     baseline_result = evaluate(baseline, args, 0, args.domain_id)
     baseline_result["parameters"] = dict(baseline)

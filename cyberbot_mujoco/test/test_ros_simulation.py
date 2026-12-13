@@ -186,3 +186,30 @@ def test_bounded_headless_runtime(tmp_path):
     assert report["disturbance_applied"] is True
     assert report["disturbance_impulse_ns"] == pytest.approx(0.2)
     assert report["path_length_m"] > 0
+
+
+def test_stationary_measurement_window(tmp_path):
+    program = executable("simulator", "CYBERBOT_SIMULATOR")
+    metrics = tmp_path / "stationary.json"
+    start, end = 1.0, 3.0
+    params = prepare_simulation(tmp_path, headless=True, realtime=False, duration_s=end,
+                                stationary_start_s=start, metrics_path=metrics)
+    env = dict(os.environ, ROS_DOMAIN_ID="184", ROS_LOCALHOST_ONLY="1")
+    for display in ("DISPLAY", "WAYLAND_DISPLAY"):
+        env.pop(display, None)
+    result = subprocess.run([program, "--ros-args", "--params-file", str(params)], env=env,
+                            capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(metrics.read_text())
+    assert report["disturbance_applied"] is False
+    assert report["controller_state"] == "running", report
+    window = report["stationary"]
+    assert start <= window["start_s"] <= start + 1 / 225
+    assert end <= window["end_s"] <= end + 1 / 225
+    assert window["samples"] == pytest.approx((end - start) * 225, abs=1)
+    assert all(math.isfinite(value) for value in window.values())
+    assert 0 <= window["maximum_drift_m"] <= report["path_length_m"]
+    assert 0 <= window["final_speed_m_s"] <= window["maximum_speed_m_s"]
+    for axis in ("pitch", "roll"):
+        assert abs(window[f"mean_{axis}_rad"]) <= window[f"maximum_{axis}_rad"] + 1e-12
+        assert window[f"{axis}_rate_rms_rad_s"] >= 0
